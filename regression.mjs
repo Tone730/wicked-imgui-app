@@ -16,6 +16,7 @@ const templatesMod = await import(base + 'templates.js');
 const codegen = await import(base + 'codegen/index.js');
 const doctor = await import(base + 'projectDoctor.js');
 const aiShared = await import(base + 'ai.js');
+const aiTools = await import(base + 'aiTools.js');
 const editorTools = await import(base + 'editorTools.js');
 const htmlMockup = await import(base + 'htmlMockup.js');
 const themeBundle = await import(base + 'themeBundle.js');
@@ -446,8 +447,8 @@ for (const [label, prompt, verify] of batchAiCases) {
 }
 
 // ---- 8c. Source-derived UI kit catalog + offline AI ------------------------
-const kitIds = ['kali-dark', 'cloudy-light', 'givenchy-gold', 'eon-wtf', 'fortnite-external', 'fn-external', 'loader-template', 'hat-ui', 'lazyui-combat', 'imjson-demo', 'vision-menu', 'dear-imgui-styles', 'imgui-candy', 'untitled-theme-editor', 'clean-menu', 'lumin-menu', 'hello-imgui-themes', 'imthemes-browser', 'cupertino-ui', 'imgui-styles-rs', 'cpstyling-lua', 'imkit-design-system'];
-ok('UI kit registry', uikit.UI_KIT_IDS.length === 22 && kitIds.every((id) => uikit.UI_KIT_IDS.includes(id)));
+const kitIds = ['kali-dark', 'cloudy-light', 'givenchy-gold', 'eon-wtf', 'fortnite-external', 'fn-external', 'loader-template', 'hat-ui', 'lazyui-combat', 'imjson-demo', 'vision-menu', 'dear-imgui-styles', 'imgui-candy', 'untitled-theme-editor', 'clean-menu', 'lumin-menu', 'hello-imgui-themes', 'imthemes-browser', 'cupertino-ui', 'imgui-styles-rs', 'cpstyling-lua', 'imkit-design-system', 'imthemes-everforest', 'imthemes-discord', 'imthemes-purple-comfy'];
+ok('UI kit registry', uikit.UI_KIT_IDS.length === 25 && kitIds.every((id) => uikit.UI_KIT_IDS.includes(id)));
 check('every UI kit carries attribution metadata', () => uikit.listKits().every((k) => k.license && k.repo && k.author && k.attribution));
 
 //---- Third-party licence notices -------------------------------------------
@@ -586,7 +587,7 @@ check('new design systems detected in AI requests', () => {
   return ids.includes('hat-ui') && ids.includes('lazyui-combat');
 });
 check('premade registry builds every template', () => {
-  if (premade.PREMADE_TEMPLATES.length !== 25) return 'expected 25 templates';
+  if (premade.PREMADE_TEMPLATES.length !== 28) return 'expected 28 templates';
   return premade.PREMADE_TEMPLATES.every((t) => {
     try { const p = premade.buildPremade(t.id); return p && p.pages && p.pages.length > 0; }
     catch { return false; }
@@ -888,9 +889,212 @@ check('expanded font list + text styles are available', () => {
     && model.WIDGETS.text.props.some(x => x.key === 'textStyle');
 });
 
+// ---- AI local tools: offline registry + plan/act/verify loop ----------------
+check('AI local tools: catalog exposes fourteen tools + workflow', () => {
+  const names = aiTools.AI_TOOLS.map(t => t.name);
+  return JSON.stringify(names) === JSON.stringify([
+    'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
+    'menu', 'widget', 'usage', 'snippet', 'batch',
+  ])
+    && aiTools.AI_TOOL_WORKFLOWS.some(w => w.name === 'doctor.fix')
+    && aiTools.toolCatalogText().includes('LOCAL TOOLS');
+});
+check('AI local tools: doctor reports duplicate ids read-only', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [
+    model.createWidget('button', 'btn_same', 10, 10),
+    model.createWidget('button', 'btn_same', 10, 50),
+  ] }];
+  p.startPage = 'main';
+  const before = JSON.stringify(p);
+  const r = aiTools.runAiTool(p, { tool: 'doctor' });
+  return r.ok && r.findings.some(f => /duplicate/i.test(f.message)) && JSON.stringify(p) === before;
+});
+check('AI local tools: validate rejects a broken schema', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [model.createWidget('button', '1bad', 10, 10)] }];
+  p.startPage = 'missing';
+  const r = aiTools.runAiTool(p, { tool: 'validate' });
+  return r.ok && r.findings.some(f => /invalid id/i.test(f.message)) && r.findings.some(f => /start page/i.test(f.message));
+});
+check('tool bulkEdit renames and preserves raw/custom code', () => {
+  const raw = { id: 'raw_a', type: 'raw', x: 10, y: 10, w: 100, h: 30, code: '// @widget' };
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [
+    model.createWidget('button', 'b', 10, 50, { text: 'Play now' }), raw,
+  ] }];
+  p.startPage = 'main';
+  const r = aiTools.runAiTool(p, { tool: 'bulkEdit', args: { op: 'rename', from: 'Play', to: 'Launch' } });
+  return r.ok && r.project.pages[0].widgets[0].text === 'Launch now'
+    && r.project.pages[0].widgets[1].code === '// @widget'
+    && p.pages[0].widgets[0].text === 'Play now';
+});
+check('tool applyKit builds a repeatable project from a bundled kit', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [] }];
+  p.startPage = 'main';
+  const r = aiTools.runAiTool(p, { tool: 'applyKit', args: { kind: 'kit', id: 'kali-dark' } });
+  return r.ok && r.project.pages.length > 0 && r.project.kit === 'kali-dark';
+});
+check('doctor.fix runs plan→act→verify and clears geometry warnings', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [model.createWidget('button', 'b', -20, -10)] }];
+  p.startPage = 'main';
+  const r = aiTools.runAiTool(p, { tool: 'doctor.fix' });
+  return r.ok && JSON.stringify(r.steps.map(s => s.tool)) === JSON.stringify(['doctor', 'bulkEdit', 'doctor'])
+    && r.steps[2].counts.error === 0 && r.project.pages[0].widgets[0].x >= 0;
+});
+check('AI local tools: router ignores questions and routes design intents', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [] }];
+  p.startPage = 'main';
+  return ['what is a toast action?', 'how does the login flow work?', 'explain this widget']
+    .every(s => aiTools.detectToolRequest(s, p) === null)
+    && aiTools.detectToolRequest('audit and fix my menu', p)?.tool === 'doctor.fix'
+    && aiTools.detectToolRequest('add a slider named Volume', p)?.tool === 'addWidget'
+    && aiTools.detectToolRequest('make it purple with rounded buttons', p)?.tool === 'theme'
+    && aiTools.detectToolRequest('make a Settings tab with 3 toggles', p)?.tool === 'page'
+    && aiTools.parseToolCall('{"tool":"validate","args":{}}')?.tool === 'validate';
+});
+check('design tool addWidget creates a reviewable project', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [] }];
+  p.startPage = 'main';
+  const r = aiTools.runAiTool(p, { tool: 'addWidget', args: { type: 'slider', text: 'Volume' } });
+  return r.ok && r.project.pages[0].widgets.length === 1
+    && /^sld_/.test(r.project.pages[0].widgets[0].id)
+    && p.pages[0].widgets.length === 0;
+});
+check('design tool page seeds widgets in one call', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [] }];
+  p.startPage = 'main';
+  const r = aiTools.runAiTool(p, { tool: 'page', args: { op: 'add', name: 'Settings', widgets: [{ type: 'toggle' }] } });
+  return r.ok && r.project.pages.length === 2
+    && r.project.pages[1].name === 'Settings'
+    && r.project.pages[1].widgets.length === 1;
+});
+check('design tool theme applies preset, colour and effect', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [] }];
+  p.startPage = 'main';
+  const r = aiTools.runAiTool(p, { tool: 'theme', args: { preset: 'cyber-soda', color: { accent: '#ff00aa' }, effect: 'stars' } });
+  return r.ok && r.project.style.accent === '#ff00aa'
+    && r.project.background.effect === 'stars'
+    && r.project.style.preset === 'cyber-soda';
+});
+check('design tool action and code stay deterministic and preserve markers', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [model.createWidget('button', 'b', 10, 10, { text: 'Save' })] }];
+  p.startPage = 'main';
+  const a = aiTools.runAiTool(p, { tool: 'action', args: { widget: 'Save', type: 'toast', fields: { text: 'Saved' } } });
+  const c = aiTools.runAiTool(p, { tool: 'code', args: { op: 'create', type: 'custom', code: '// @widget\nImGui::Text("hi");\n// @endwidget' } });
+  return a.ok && a.project.pages[0].widgets[0].actions[0].type === 'toast'
+    && c.ok && c.project.pages[0].widgets[1].code.includes('@widget')
+    && c.project.pages[0].widgets[1].code.includes('@endwidget');
+});
+
+check('AI local tools: slash commands and compound plans route locally', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [] }];
+  p.startPage = 'main';
+  const single = aiTools.parseSlashCommand('/theme cyber-soda');
+  const plan = aiTools.detectToolRequest('add a slider and a toast button', p);
+  const slashPlan = aiTools.detectToolRequest('/doctor; /theme cyber-soda', p);
+  const run = aiTools.runAiTool(p, plan);
+  return single?.tool === 'theme'
+    && plan?.tool === 'batch' && plan.args.calls.length === 3
+    && slashPlan?.tool === 'batch' && slashPlan.args.calls.length === 2
+    && run.ok && run.steps.length === 3 && run.project.pages[0].widgets.length === 2;
+});
+check('AI local tools: doctor.fix repairs structural findings', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [
+    model.createWidget('button', 'dup', 10, 10),
+    model.createWidget('button', 'dup', 10, 50, { actions: [{ type: 'goto', page: 'gone' }] }),
+  ] }];
+  p.pages.push({ id: 'main', name: 'Dup', widgets: [] });
+  p.startPage = 'deleted';
+  const r = aiTools.runAiTool(p, { tool: 'doctor.fix' });
+  const labels = r.steps.filter(s => s.label).map(s => s.label);
+  return r.ok && r.project.startPage === 'main'
+    && r.project.pages[0].widgets[1].id === 'dup_2'
+    && r.project.pages[1].id === 'main_2'
+    && ['duplicate', 'startPage', 'actions'].every(l => labels.includes(l))
+    && r.findings.filter(f => f.severity === 'error').length === 0
+    && p.startPage === 'deleted';
+});
+check('AI local tools: doctor.fix balances markers and lifts contrast', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [{ id: 'raw_a', type: 'raw', x: 10, y: 10, w: 80, h: 30,
+    code: '// @widget raw_a\nint x=1;\n// @widget extra\nint y=2;\n// @endwidget\n// @endpage' }] }];
+  p.startPage = 'main';
+  p.style.text = '#000000';
+  p.window.bg = '#000000';
+  const r = aiTools.runAiTool(p, { tool: 'doctor.fix' });
+  const labels = r.steps.filter(s => s.label).map(s => s.label);
+  return r.ok && labels.includes('markers') && labels.includes('contrast')
+    && r.project.pages[0].widgets[0].code.includes('// @page')
+    && r.findings.every(f => !/unbalanced @|low contrast/i.test(f.message));
+});
+check('design tools duplicate/move/resize/remove and explain value reads', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [
+    model.createWidget('button', 'OK', 10, 10, { w: 80, h: 30 }),
+    model.createWidget('slider', 'Volume', 10, 50),
+  ] }];
+  p.startPage = 'main';
+  const dup = aiTools.runAiTool(p, { tool: 'widget', args: { op: 'duplicate', widget: 'OK' } });
+  const moved = aiTools.runAiTool(p, { tool: 'widget', args: { op: 'move', widget: 'Volume', x: 40, y: 90 } });
+  const resized = aiTools.runAiTool(p, { tool: 'widget', args: { op: 'resize', widget: 'OK', w: 120, h: 40 } });
+  const removed = aiTools.runAiTool(p, { tool: 'widget', args: { op: 'remove', widget: 'OK' } });
+  const usage = aiTools.runAiTool(p, { tool: 'usage' });
+  return dup.ok && dup.project.pages[0].widgets.length === 3
+    && moved.project.pages[0].widgets[1].x === 40
+    && resized.project.pages[0].widgets[0].w === 120
+    && removed.project.pages[0].widgets.length === 1
+    && usage.ok && usage.snippets.some(s => s.cpp === 'kv::GetFloat("Volume")')
+    && usage.diff === undefined;
+});
+check('AI local tools: menu preset builds GUI/DUI/IMGUI/NUI/UI layouts', () => {
+  const p = model.createProject({ name: 'T' });
+  const before = JSON.stringify(p);
+  const r = aiTools.runAiTool(p, { tool: 'menu', args: { type: 'nui', name: 'Plug', title: 'Plug' } });
+  const types = r.project?.pages?.[0]?.widgets?.map(w => w.type) || [];
+  const call = aiTools.detectToolRequest('make a glass NUI menu', p);
+  return r.ok && r.stats.style === 'webglass' && r.stats.pages === 3
+    && ['image', 'switch', 'slider', 'combo', 'divider', 'button', 'statusbar'].every(t => types.includes(t))
+    && r.project.menu.style === 'webglass' && !!r.diff && JSON.stringify(p) === before
+    && call.tool === 'menu' && call.args.type === 'nui';
+});
+check('AI local tools: usage and snippet cover seven languages read-only', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [
+    model.createWidget('slider', 'Volume', 10, 10),
+    model.createWidget('checkbox', 'GodMode', 10, 50),
+  ] }];
+  p.startPage = 'main';
+  const u = aiTools.runAiTool(p, { tool: 'usage' });
+  const s = aiTools.runAiTool(p, { tool: 'snippet', args: { op: 'react', widget: 'GodMode', language: 'python' } });
+  return u.ok && u.languages.length === 7 && u.languages.includes('typescript')
+    && u.snippets[0].go === 'wicked.GetFloat("Volume")'
+    && s.ok && s.code.includes('wicked.get_bool("GodMode")')
+    && u.diff === undefined && s.diff === undefined;
+});
+check('AI local tools: write results carry a reviewable project diff', () => {
+  const p = model.createProject({ name: 'T' });
+  p.pages = [{ id: 'main', name: 'Main', widgets: [] }];
+  p.startPage = 'main';
+  const r = aiTools.runAiTool(p, { tool: 'addWidget', args: { type: 'slider', text: 'Volume' } });
+  const lines = aiTools.formatToolDiff(r.diff);
+  return r.ok && r.diff && r.diff.widgets.added.length === 1
+    && lines.length >= 1 && lines[0].kind === 'add'
+    && aiTools.runAiTool(p, { tool: 'doctor' }).diff === undefined;
+});
+
 // ---- Visual regression: kit-board PNG baselines ----------------------------
 // Folded into the main gate so `node regression.mjs` alone cannot miss palette
-// or label drift across the 118 shipped kit boards.
+// or label drift across the 124 shipped kit boards.
 const { checkVisualRegression } = await import('./visual-regression.mjs');
 const visual = checkVisualRegression({ log: false });
 for (const name of visual.expected) {

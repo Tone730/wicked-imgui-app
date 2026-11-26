@@ -13,9 +13,14 @@ load-bearing strings, so an edit that drops one fails the QA gate.
 | `app/src/shared/uikit.js` | **Data + kit knowledge** (source of truth). `KIT_CREDITS`, `listKits()`, `findKitControl()`, `kitPatchFromRequest()`, `lexiconPatchFromRequest()`, `kitAnswerFromRequest()`. | Yes — data-only. Prefer changes here over the minified provider. |
 | `app/src/shared/ai.js` | **Prompt engineering + patch application**. `editSystemPrompt()`, `screenshotSystemPrompt()`, `askSystemPrompt()`, `parseAiJson()`, `applyAiResult()`, `compactProject()`. | Minified but readable-ish; change one string at a time. |
 | `app/src/main/ai.cjs` | **Provider layer** (66 KB, 11 lines). Provider catalog, `pLocal` (built-in offline), `localAiAnswer()`, `localAiEdit()` regex fallbacks, network providers. | Highest risk — minified. Use the recipe below. |
+| `app/src/shared/aiTools.js` | **Local offline tool registry**. `AI_TOOLS`, `AI_TOOL_WORKFLOWS`, `toolCatalogText()`, `detectToolRequest()`, `parseToolCall()`, `runAiTool()`, plus the pure `diffProjects()` / `formatToolDiff()` change summary. Pure — no network, no eval, no IPC. | Yes — data + pure functions. Reuse existing shared modules. |
+| `app/src/renderer/js/editor/ai.js` | **Chat UI + tool wiring**. Suggestion chips, tool-result cards + diff preview, `pToolFlow()` dry-run gate, prompt catalog injection, Apply/Discard/Undo reuse. | Minified — change one literal at a time (recipe below). |
+| `app/src/renderer/js/store.js` | **Settings defaults**, including `aiDryRun`. | Minified single line — change one literal at a time. |
+| `app/src/renderer/js/editor/aitab.js` | **AI settings tab**, including the Dry run toggle (`ai.optDryRun`). | Minified single line — change one literal at a time. |
+| `app/src/renderer/styles/editor.css` | `.ai-tool-diff` / `.ai-dry-run` result-card styling. | Yes — plain CSS. |
 
 `uikit.js` is a shared source of truth: the provider imports it lazily and never executes
-project code from it. Never duplicate kit/palette data into `ai.cjs`.
+project code from it. Never duplicate kit/palette data into `ai.cjs` or `aiTools.js`.
 
 ## Behavioural contract (all offline, no key required)
 
@@ -39,6 +44,59 @@ project code from it. Never duplicate kit/palette data into `ai.cjs`.
    the base AI. `findKitControl()` is exact-match-first. Array labels are expanded into
    individual controls by the kit data, not by ad-hoc provider regex.
 6. **Preserve user code.** `raw` widgets and custom-widget `code` are returned unchanged.
+7. **Local tools run before the model.** `detectToolRequest()` is a deterministic,
+   natural-language router called at the top of the renderer send handler. When it
+   matches, the request is handled fully offline — no provider call, no key, no network.
+   `parseToolCall()` handles tool JSON emitted by a remote model that followed
+   `toolCatalogText()` (both on typed input and in the model's answer).
+8. **Fourteen tools + one workflow.** `doctor` (read-only audit via `checkProject`
+   plus contrast and stale-start-page checks), `validate` (schema check), `bulkEdit`
+   (align/distribute/offset/set/lock/hide/rename/group/ungroup/fixGeometry),
+   `applyKit` (kit/premade/template), `addWidget` (validated widget specs, safe
+   generated IDs, auto-placement), `page` (add/rename/remove/reorder/select,
+   optionally seeded with widgets), `theme` (preset/colour/effect/font/rounding),
+   `action` (toast/goto/webhook/etc.), `code` (read/write/clear/create, Markdown
+   fences stripped, `@widget`/`@page` markers preserved), `menu` (reusable
+   GUI/DUI/IMGUI/NUI/UI presets including the glass/web `nui` layout), `widget`
+   (duplicate/remove/move/resize one widget), `usage` (widget value reads in seven
+   languages) and `snippet` (read/react/set examples in seven languages). The
+   `batch` tool runs up to 12 local tools in order against one threaded project;
+   `$last`, `$lastWidget`, `it` and `$lastPage` resolve to ids found by earlier steps.
+   Slash shortcuts (`/doctor`, `/fix`, `/validate`, `/bulk`, `/kit`, `/widget`,
+   `/menu`, `/edit`, `/usage`, `/snippet`, `/page`, `/theme`, `/action`, `/code`) map to the
+   same tools; separate several with `;` or `|` for a plan. Natural compound
+   requests using "then" or "a … and a …" also build a `batch` plan.
+   The composite `doctor.fix` is a **plan → act → verify** loop: doctor → targeted
+   repairs (geometry, duplicate IDs, unbalanced markers, missing/stale start page,
+   broken actions and references, low contrast) → doctor again. It never mutates the
+   input project and returns a reviewable diff. Every tool returns a structured
+   result with a human `summary`.
+8a. **Language coverage is AI-facing only.** Export targets remain C++/C#/Rust with
+   all load-bearing identifiers intact. `usage` and `snippet` additionally emit
+   illustrative JavaScript/TypeScript/Python/Go examples through a generic `wicked`
+   adapter; they are never built or executed by the app and say so in their output.
+8b. **Interface presets stay on the buildable path.** `menus.js` owns `MENU_TYPES`;
+   the `nui` preset models a glass/web overlay with banner, tabs, themed switches,
+   ranges, divider and status footer using existing widget types. Wording such as
+   "GUI", "DUI", "IMGUI", "NUI", "web menu", "Sosa-style" and "NexusVibes" routes to
+   this preset. Its `webglass` style presets live in `stylePresets.js` and only set
+   props that C++/C#/Rust codegen already understands. `banner`, `divider`, `footer`
+   and `panel` are menu item types; generated menu source keeps the existing markers.
+9. **Writes are reviewable.** Tools that change the project return a full `project` for
+   the existing preview → Apply/Discard/Undo flow. `bulkEdit.set` only accepts the
+   whitelist `x, y, w, h, opacity, locked, hidden, text` — never arbitrary keys.
+   `addWidget.props` and `action.fields` are filtered to keys valid for the target
+   widget/action type. `code` never executes source text; it only stores it.
+10. **Catalog is Ask-mode only.** `toolCatalogText()` is appended to the Ask system
+    prompt in `withOptions()`; the Edit patch format and its load-bearing strings are
+    untouched. Ask-mode chips advertise audit, add-widget, new-page and theme intents;
+    each chip text must still route through `detectToolRequest()`.
+ 11. **Diff preview + dry run.** Every write result carries a pure `diff` (pages/widgets/
+    settings/actions added, removed, changed; `formatToolDiff()` renders it as compact
+    `+ / ~ / -` lines on the tool card). Read-only tools (`doctor`, `validate`, `code read`,
+    `usage`, `snippet`) carry no `diff` and no `project`. With `aiDryRun` on, `pToolFlow()` shows the diff and
+    a "Dry run — nothing was applied" badge but **never** sets `pending`, so no Apply
+    button appears and the project is untouched. Default off; toggle lives in AI settings.
 
 ## Load-bearing strings (enforced by `test-ai-contract.js`)
 
@@ -57,6 +115,21 @@ project code from it. Never duplicate kit/palette data into `ai.cjs`.
 `app/src/shared/uikit.js`:
 - `findKitControl`, `lexiconPatchFromRequest`, `kitPatchFromRequest`,
   `kitAnswerFromRequest`, `KIT_CREDITS`, `listKits`
+
+`app/src/shared/aiTools.js`:
+- `AI_TOOLS`, `AI_TOOL_WORKFLOWS`, `toolCatalogText`, `detectToolRequest`,
+  `parseToolCall`, `runAiTool`, `doctor.fix`, `bulkEdit`, `applyKit`,
+  `addWidget`, `page`, `theme`, `action`, `code`, `widget`, `usage`, `snippet`, `batch`,
+  `withMarkers`, `cleanCodeSnippet`, `diffProjects`, `formatToolDiff`,
+  `parseSlashCommand`, `detectToolPlan`, `AI_TOOLS_VERSION = 6`
+
+`app/src/renderer/js/editor/ai.js` (minified — structural needles only):
+- `toolCatalogText`, `detectToolRequest`, `parseToolCall`, `runAiTool`,
+  `aiChipRow`, `pToolFlow`, `ai-tool-card`, `ai-tool-findings`,
+  `formatToolDiff`, `aiDryRun`, `ai-tool-diff`, `ai-dry-run`
+
+`app/src/renderer/js/store.js`, `aitab.js`, `styles/editor.css` (dry-run wiring):
+- `'aiDryRun':![]`, `ai.optDryRun`, `v('aiDryRun')`, `.ai-tool-diff`, `.ai-dry-run`
 
 ## Safe edit recipe
 
@@ -78,5 +151,10 @@ project code from it. Never duplicate kit/palette data into `ai.cjs`.
 
 ```
 node test-ai-contract.js     # structural needles + syntax of the provider
+node test-ai-tools.mjs        # offline tool registry + diff + plan/act/verify loop behaviour
 npm test                      # full gate, including all AI behaviour tests
 ```
+
+On Windows use `npm.cmd test` (bare `npm` is a PowerShell alias that breaks here).
+Piping its stderr through `Select-String` can make the shell report exit 1 even when QA
+passes; `npm.cmd test | Out-Null; $LASTEXITCODE` is the reliable success check.

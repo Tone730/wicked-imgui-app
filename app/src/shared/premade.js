@@ -677,6 +677,24 @@ export const PREMADE_TEMPLATES = [
     tags: ['theme', 'palette', 'design-system', 'token', 'exact'], size: [1200, 760],
     approximate: false, build: () => buildKitProject('imkit-design-system'),
   },
+  {
+    id: 'imthemes-everforest', name: 'Everforest (ImThemes)', author: 'DestroyerDarkNess / Patitotective/ImThemes (MIT, static source)',
+    description: 'Nature-friendly dark ImGui theme with sage frames, olive accents and exact rgba() palette/style boards transcribed from themes.toml.',
+    tags: ['theme', 'palette', 'green', 'dark', 'exact'], size: [900, 620],
+    approximate: false, build: () => buildKitProject('imthemes-everforest'),
+  },
+  {
+    id: 'imthemes-discord', name: 'Discord Dark (ImThemes)', author: 'BttrDrgn / Patitotective/ImThemes (MIT, static source)',
+    description: 'Discord-style charcoal theme with blurple accent, green check marks and exact rgba() palette/style boards transcribed from themes.toml.',
+    tags: ['theme', 'palette', 'blurple', 'dark', 'exact'], size: [900, 620],
+    approximate: false, build: () => buildKitProject('imthemes-discord'),
+  },
+  {
+    id: 'imthemes-purple-comfy', name: 'Purple Comfy (ImThemes)', author: 'RegularLunar / Patitotective/ImThemes (MIT, static source)',
+    description: 'Rounded dark purple theme forked from Comfy, with violet accents, low disabled alpha and exact rgba() palette/style boards transcribed from themes.toml.',
+    tags: ['theme', 'palette', 'purple', 'dark', 'exact'], size: [900, 620],
+    approximate: false, build: () => buildKitProject('imthemes-purple-comfy'),
+  },
 ];
 
 export function buildPremade(id) {

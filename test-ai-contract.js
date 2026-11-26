@@ -18,6 +18,11 @@ const artifacts = {
   provider: 'app/src/main/ai.cjs',
   prompts: 'app/src/shared/ai.js',
   catalog: 'app/src/shared/uikit.js',
+  tools: 'app/src/shared/aiTools.js',
+  renderer: 'app/src/renderer/js/editor/ai.js',
+  settings: 'app/src/renderer/js/store.js',
+  aitab: 'app/src/renderer/js/editor/aitab.js',
+  styles: 'app/src/renderer/styles/editor.css',
   suite: 'regression.mjs',
 };
 
@@ -41,10 +46,35 @@ const needles = {
     'findKitControl', 'lexiconPatchFromRequest', 'kitPatchFromRequest',
     'kitAnswerFromRequest', 'KIT_CREDITS', 'listKits',
   ],
+  tools: [
+    'AI_TOOLS', 'AI_TOOL_WORKFLOWS', 'toolCatalogText', 'detectToolRequest',
+    'parseToolCall', 'runAiTool', "'doctor'", "'validate'", "'bulkEdit'",
+    "'applyKit'", "'addWidget'", "'page'", "'theme'", "'action'", "'code'", "'menu'", "'widget'", "'usage'", "'snippet'", "'batch'",
+    "'doctor.fix'", 'withMarkers', 'cleanCodeSnippet',
+    'diffProjects', 'formatToolDiff', 'parseSlashCommand', 'detectToolPlan', 'AI_TOOLS_VERSION = 7',
+  ],
+  renderer: [
+    'toolCatalogText', 'detectToolRequest', 'parseToolCall', 'runAiTool',
+    'aiChipRow', 'pToolFlow', 'ai-tool-card', 'ai-tool-findings',
+    "label:'Add widget'", "label:'New page'", "label:'Theme'",
+    'formatToolDiff', 'aiDryRun', 'ai-tool-diff', 'ai-dry-run',
+  ],
+  settings: ["'aiDryRun':![]"],
+  aitab: ['ai.optDryRun', "v('aiDryRun')"],
+  styles: ['.ai-tool-diff', '.ai-dry-run'],
   suite: [
     'batch AI ', 'rename across pages', 'restyle all pages', 'convert widget types',
     'lexicon patch inserts a new-kit sampled control', 'UI kit knowledge in AI prompts',
     'local AI add widget', 'advanced AI ',
+    'AI local tools:', 'doctor.fix', 'tool bulkEdit', 'tool applyKit',
+    'AI local tools: catalog exposes fourteen tools', 'design tool addWidget',
+    'design tool theme applies preset', 'design tool action and code',
+    'slash commands and compound plans route locally', 'doctor.fix repairs structural findings',
+    'doctor.fix balances markers and lifts contrast',
+    'design tools duplicate/move/resize/remove and explain value reads',
+    'usage and snippet cover seven languages read-only',
+    'menu preset builds GUI/DUI/IMGUI/NUI/UI layouts',
+    'write results carry a reviewable project diff',
   ],
 };
 

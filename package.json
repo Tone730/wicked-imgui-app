@@ -7,6 +7,7 @@
     "test": "node qa.mjs",
     "test:regression": "node regression.mjs",
     "test:ai-contract": "node test-ai-contract.js",
+    "test:ai-tools": "node test-ai-tools.mjs",
     "test:visual": "node visual-regression.mjs",
     "test:browser": "node browser-visual.mjs",
     "browser:update": "node browser-visual.mjs --update",

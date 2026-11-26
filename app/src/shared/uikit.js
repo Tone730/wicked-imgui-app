@@ -1616,8 +1616,8 @@ export const UI_KITS = {
     keybinds: ['17 themes + ImGuiTheme_Count sentinel', 'Theme selector cycles i % nbThemes starting at index 3'],
   },
 
-  // Five additional MIT-licensed design systems (v2.9.0). Kept in a dedicated
-  // data module so the exact source-derived float RGBA values stay auditable.
+  // Eight additional MIT-licensed design systems (v2.9.0 + v2.10.0). Kept in a
+  // dedicated data module so the exact source-derived float RGBA values stay auditable.
   ...NEW_KITS,
 };
 
@@ -1811,6 +1811,9 @@ export function kitSuggestions() {
     'Showcase the Rust imgui_styles Embrace the Darkness and Dracula boards',
     'Recreate the CPStyling.lua red and cyan theme board with custom CP controls',
     'Show the ImKit blueprint, pastel-pop and sticker worlds',
+    'Build the ImThemes Everforest palette with sage frames and olive accents',
+    'Recreate the ImThemes Discord Dark board with blurple and green accents',
+    'Open the ImThemes Purple Comfy board with its low disabled alpha',
     'Add a "Skeletons JointsTTTT" checkbox from the HAT kit',
     'Add a "Maximum range" slider from the LazyUI combat kit',
     'Add an "Aimbot Smoothing" slider from the Hackermarket kit',

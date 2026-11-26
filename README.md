@@ -32,6 +32,8 @@ A standalone, locally rebuilt ImGui interface builder. The working tree contains
 - Ten additional design-time widgets: badge, stat, rating, stepper, breadcrumb, chip, timeline, avatar, progressring, and toggle, with property controls, style presets, preview renderers, and generated-code mappings to existing runtime calls only.
 - Seven additional global themes: Wicked Violet, Cyber Soda, Paper, Neon Noir, Arctic Glass, Sunset Ember, and Deep Ocean plus the original palette. Additional toast presets (Outline, Rainbow, Compact, Celebrate), per-widget style presets, and background effects (Rings, Confetti, Hearts, Comet).
 - Four additional project templates: Setup Wizard, Loader Splash, Settings, and Branded Loader plus the originals. All generated markers are preserved.
+- v2.10 additions: three more MIT-sourced ImThemes kits (Everforest, Discord Dark, Purple Comfy), three matching global themes and premades, five new button styles (Velvet, Material, Squircle, Glass button, Link button), four new templates (Command palette, Release notes, Update loader, Maintenance loader), and three more offline AI prompts. Every upstream palette/style value was transcribed from the public MIT feed; no remote code runs in the app.
+- Interface design tooling: local AI can apply reusable GUI/DUI/IMGUI/NUI/UI presets, including a glass/web `nui` layout with banner, themed tabs, switches, sliders, divider and status footer. Matching `webglass` style presets use only existing widget props, so exported C++/C#/Rust projects stay on the buildable path.
 - Expanded workflow limits, autosave choices, command-palette actions (with arrow-key/Enter navigation), grid/snap/alignment/distribute tools, duplicate page, Project Doctor (`Ctrl+Shift+D`) with duplicate-ID/bounds/reachability/marker checks, settings import/export, shortcut editor, asset cleanup, custom blocks, and workspace maintenance tools.
 - Export fixes: generated C++ asset registration now emits `KavroRegisterAssets`, `kavro_impl.cpp` defines `KAVRO_IMPLEMENTATION`, and Rust generated code imports the `Wicked` compatibility alias. The offline C++ stub also provides `kv::AddAsset`.
 - Offline runtime source stubs under `app/src/runtimes/` let Export Source and runtime-file views work without the encrypted `runtimes.pak` license key.
@@ -110,7 +112,7 @@ The shipped portable build is **unsigned** and hash-verified. `sign.ps1` will si
 
 ```
 npm test                 # every gate, fully offline (npm.cmd test on Windows PowerShell)
-node regression.mjs      # functional suite + all 118 kit-board baselines
+node regression.mjs      # functional suite + all 124 kit-board baselines
 node visual-regression.mjs --update   # regenerate PNG baselines after an intentional palette/label change
 ```
 
@@ -130,7 +132,7 @@ npm run test:browser     # verify (prints SKIP and exits 0 if no browser is inst
 ```
 
 It screenshots a few representative kit boards as real DOM/CSS in headless Chromium
-and compares them to PNG baselines, complementing the dependency-free 118-board gate.
+and compares them to PNG baselines, complementing the dependency-free 124-board gate.
 Baselines are machine-specific because fonts differ, so regenerate them on the target
 machine. Set `BROWSER_EXECUTABLE` to drive a system Chrome/Edge instead of a download.
 

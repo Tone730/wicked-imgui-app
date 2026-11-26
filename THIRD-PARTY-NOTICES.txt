@@ -5,14 +5,14 @@ This build bundles palettes, font roles, control strings and style data
 transcribed from the design systems listed below. Every upstream source was
 examined statically: no downloaded archive, template or binary was executed.
 
-Bundled kits: 22
-  13 ship an MIT licence (full verbatim text reproduced below)
+Bundled kits: 25
+  16 ship an MIT licence (full verbatim text reproduced below)
   9 are source samples with no licence in the upstream archive
 
 A machine-readable copy of each text is also in licenses/<kit-id>.txt.
 
 -------------------------------------------------------------------------------
-[1/22] Kali.dev Loader (kali-dark)
+[1/25] Kali.dev Loader (kali-dark)
 Author:  Kali.dev (archive author not stated)
 Licence: Source sample (no licence in archive)
 Source:  KaliLoader/SRC/main.cpp (local archive)
@@ -23,7 +23,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[2/22] Cloudy UI (cloudy-light)
+[2/25] Cloudy UI (cloudy-light)
 Author:  cloudy-ui (archive author not stated)
 Licence: Source sample (no licence in archive)
 Source:  cloudy-ui/cloudy-ui/main.cpp (local archive)
@@ -34,7 +34,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[3/22] Givenchy Standalone Menu (givenchy-gold)
+[3/25] Givenchy Standalone Menu (givenchy-gold)
 Author:  Givenchy (archive author not stated)
 Licence: Source sample (no licence in archive)
 Source:  Givenchy/overlay/gui.cpp + gui/settings/* (local archive)
@@ -45,7 +45,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[4/22] Eon.WTF Menu (exact) (eon-wtf)
+[4/25] Eon.WTF Menu (exact) (eon-wtf)
 Author:  Eon.WTF remake (archive author not stated)
 Licence: Source sample (password-protected archive)
 Source:  Eon_Fortnite_External_Remake.zip / ship/Fortnite_Menu_2_Syntax (local archive)
@@ -56,7 +56,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[5/22] Fortnite External (purple) (fortnite-external)
+[5/25] Fortnite External (purple) (fortnite-external)
 Author:  Fortnite External remake (archive author not stated)
 Licence: Source sample (password-protected archive)
 Source:  Random_Remake.zip / ship/Fortnite_External_Remake (local archive)
@@ -67,7 +67,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[6/22] FN External (Hackermarket) (fn-external)
+[6/25] FN External (Hackermarket) (fn-external)
 Author:  Hackermarket UI (archive author not stated)
 Licence: Source sample (no licence in archive)
 Source:  7prwqxn (1).rar / hackermarket_ui / ui/pages.cpp + ui/theme.h (local archive)
@@ -78,7 +78,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[7/22] Orange Loader Template (loader-template)
+[7/25] Orange Loader Template (loader-template)
 Author:  project name example (archive author not stated)
 Licence: Source sample (no licence in archive)
 Source:  project name.rar / examples/example_win32_directx9/main.cpp + main.h (local archive)
@@ -89,7 +89,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[8/22] HAT UI Kit (hat-ui)
+[8/25] HAT UI Kit (hat-ui)
 Author:  HAT UI (archive author not stated)
 Licence: Source sample (no licence in archive)
 Source:  7505bf9.zip / hat / examples/example_win32_directx11/main.cpp + menu_i.cpp (local archive)
@@ -100,7 +100,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[9/22] LazyUI Combat Dashboard (lazyui-combat)
+[9/25] LazyUI Combat Dashboard (lazyui-combat)
 Author:  Lazy UIs / merkurydev (archive author per premade metadata)
 Licence: Source sample (no licence in archive)
 Source:  free-imgui-fw.iannis-main (1).zip / free-imgui / Menu/generated/* (local archive)
@@ -111,7 +111,7 @@ palette and control strings are included as a source sample only; no
 licence text is asserted on behalf of the upstream author.
 
 -------------------------------------------------------------------------------
-[10/22] ImJson Theme Demo (imjson-demo)
+[10/25] ImJson Theme Demo (imjson-demo)
 Author:  2023 Mole
 Licence: MIT
 Source:  https://github.com/moleium/imjson
@@ -140,7 +140,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[11/22] Vision Menu (imgui-menu-clone) (vision-menu)
+[11/25] Vision Menu (imgui-menu-clone) (vision-menu)
 Author:  2026 Sharim / GHX4T
 Licence: MIT
 Source:  https://github.com/SharimAli/imgui-menu-clone
@@ -169,7 +169,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[12/22] Dear ImGui Styles Collection (dear-imgui-styles)
+[12/25] Dear ImGui Styles Collection (dear-imgui-styles)
 Author:  2022 Graphics Programming; individual palette authors credited in source
 Licence: MIT (upstream snippets)
 Source:  https://github.com/GraphicsProgramming/dear-imgui-styles
@@ -198,7 +198,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[13/22] ImguiCandy Themes (imgui-candy)
+[13/25] ImguiCandy Themes (imgui-candy)
 Author:  2021 Raais N.
 Licence: MIT
 Source:  https://github.com/Raais/ImguiCandy
@@ -227,7 +227,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[14/22] Untitled ImGui Theme Editor (untitled-theme-editor)
+[14/25] Untitled ImGui Theme Editor (untitled-theme-editor)
 Author:  2023-2026 Heapforge Ltd.
 Licence: MIT
 Source:  https://github.com/MadLadSquad/UntitledImGuiTheme
@@ -256,7 +256,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[15/22] Clean ImGui Menu (Evicted) (clean-menu)
+[15/25] Clean ImGui Menu (Evicted) (clean-menu)
 Author:  vayn1337; upstream Dear ImGui by Omar Cornut
 Licence: MIT (upstream Dear ImGui 2014-2022 Omar Cornut)
 Source:  https://github.com/vayn1337/Clean-imgui-menu
@@ -285,7 +285,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[16/22] Lumin Free ImGui Menu (lumin-menu)
+[16/25] Lumin Free ImGui Menu (lumin-menu)
 Author:  2026 Lumin contributors
 Licence: MIT
 Source:  https://github.com/poncippg-spec/Lumin-Free-Imgui-Menu
@@ -314,7 +314,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[17/22] hello_imgui Theme Library (hello-imgui-themes)
+[17/25] hello_imgui Theme Library (hello-imgui-themes)
 Author:  2019-2020 Pascal Thomet; child themes credited in source
 Licence: MIT
 Source:  https://github.com/pthom/hello_imgui
@@ -343,7 +343,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[18/22] ImThemes Browser (imthemes-browser)
+[18/25] ImThemes Browser (imthemes-browser)
 Author:  2022 Patitotective
 Licence: MIT
 Source:  https://github.com/Patitotective/ImThemes
@@ -372,7 +372,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[19/22] Cupertino UI (imgui-apple) (cupertino-ui)
+[19/25] Cupertino UI (imgui-apple) (cupertino-ui)
 Author:  2026 MisterJerkins
 Licence: MIT
 Source:  https://github.com/MisterJerkins/imgui-apple
@@ -401,7 +401,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[20/22] imgui_styles (Rust) (imgui-styles-rs)
+[20/25] imgui_styles (Rust) (imgui-styles-rs)
 Author:  2023 Viktor Polevoi
 Licence: MIT
 Source:  https://github.com/iddm/imgui_styles
@@ -430,7 +430,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[21/22] CPStyling.lua (cpstyling-lua)
+[21/25] CPStyling.lua (cpstyling-lua)
 Author:  2021 Mingming Cui
 Licence: MIT
 Source:  https://github.com/Nats-ji/CPStyling.lua
@@ -459,7 +459,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-[22/22] ImKit Design System (imkit-design-system)
+[22/25] ImKit Design System (imkit-design-system)
 Author:  2026 AOKIMOTOHIDE
 Licence: MIT
 Source:  https://github.com/AokiMotohide/imgui-modern-kit
@@ -468,6 +468,93 @@ Note:    imgui-modern-kit — Copyright (c) 2026 AOKIMOTOHIDE. MIT License. Worl
 MIT License
 
 Copyright (c) 2026 AOKIMOTOHIDE
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+[23/25] ImThemes Everforest (imthemes-everforest)
+Author:  DestroyerDarkNess (theme); 2022 Patitotective (feed)
+Licence: MIT
+Source:  https://github.com/Patitotective/ImThemes
+Note:    ImThemes — Copyright (c) 2022 Patitotective. MIT License. Everforest theme by DestroyerDarkNess. Exact rgba() palette and numeric style fields transcribed from themes.toml.
+-------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2022 Patitotective
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+[24/25] ImThemes Discord Dark (imthemes-discord)
+Author:  BttrDrgn (theme); 2022 Patitotective (feed)
+Licence: MIT
+Source:  https://github.com/Patitotective/ImThemes
+Note:    ImThemes — Copyright (c) 2022 Patitotective. MIT License. Discord (Dark) theme by BttrDrgn. Exact rgba() palette and numeric style fields transcribed from themes.toml.
+-------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2022 Patitotective
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+[25/25] ImThemes Purple Comfy (imthemes-purple-comfy)
+Author:  RegularLunar (theme); 2022 Patitotective (feed)
+Licence: MIT
+Source:  https://github.com/Patitotective/ImThemes
+Note:    ImThemes — Copyright (c) 2022 Patitotective. MIT License. Purple Comfy theme by RegularLunar, forked from Comfy by Giuseppe. Exact rgba() palette and numeric style fields transcribed from themes.toml.
+-------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2022 Patitotective
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

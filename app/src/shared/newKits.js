@@ -1,4 +1,4 @@
-// newKits.js — five additional MIT-licensed design systems (v2.9.0).
+// newKits.js — eight additional MIT-licensed design systems (v2.9.0 + v2.10.0).
 //
 // Every value below was transcribed from a public MIT source's own files by
 // static reading only (raw LICENSE + palette/theme files via HTTPS). No source
@@ -419,6 +419,172 @@ export const NEW_KITS = {
       },
     ],
   },
+
+  // Three further themes from the same MIT feed (v2.10.0). Only palettes,
+  // numeric style fields and source metadata are transcribed; no upstream code.
+  'imthemes-everforest': {
+    id: 'imthemes-everforest',
+    name: 'ImThemes Everforest',
+    source: 'Patitotective/ImThemes (MIT, 2022 Patitotective) / themes.toml, theme "Everforest" by DestroyerDarkNess',
+    summary: 'Nature-friendly dark ImGui theme. Exact rgba() palette rows and numeric style fields transcribed from the upstream themes.toml entry; no source code was copied or executed.',
+    preset: 'imthemes-everforest', premade: 'imthemes-everforest',
+    window: { width: 900, height: 620, rounding: 6, titleHeight: 0 },
+    palette: {
+      text: rgba(223 / 255, 222 / 255, 214 / 255, 1),
+      dim: rgba(149 / 255, 146 / 255, 133 / 255, 1),
+      windowBg: rgba(60 / 255, 56 / 255, 54 / 255, 1),
+      frame: rgba(80 / 255, 73 / 255, 69 / 255, 1),
+      frameHover: rgba(102 / 255, 92 / 255, 84 / 255, 1),
+      border: rgba(80 / 255, 73 / 255, 69 / 255, 1),
+      accent: rgba(152 / 255, 151 / 255, 26 / 255, 1),
+      accentHover: rgba(189 / 255, 183 / 255, 107 / 255, 1),
+      button: rgba(102 / 255, 92 / 255, 84 / 255, 1),
+      buttonHover: rgba(124 / 255, 111 / 255, 100 / 255, 1),
+      title: rgba(60 / 255, 56 / 255, 54 / 255, 1),
+      check: rgba(152 / 255, 151 / 255, 26 / 255, 1),
+    },
+    fonts: [],
+    fontNote: 'The upstream themes.toml entry declares no font path or numeric font size.',
+    board: true,
+    screens: [
+      {
+        id: 'everforest_colors', name: 'Everforest colours',
+        controls: board([
+          ['Text = rgba(223,222,214,1)', rgba(223 / 255, 222 / 255, 214 / 255, 1)],
+          ['TextDisabled = rgba(149,146,133,1)', rgba(149 / 255, 146 / 255, 133 / 255, 1)],
+          ['WindowBg = rgba(60,56,54,1)', rgba(60 / 255, 56 / 255, 54 / 255, 1)],
+          ['Border = rgba(80,73,69,1)', rgba(80 / 255, 73 / 255, 69 / 255, 1)],
+          ['FrameBg = rgba(80,73,69,1)', rgba(80 / 255, 73 / 255, 69 / 255, 1)],
+          ['FrameBgHovered = rgba(102,92,84,1)', rgba(102 / 255, 92 / 255, 84 / 255, 1)],
+          ['FrameBgActive = rgba(124,111,100,1)', rgba(124 / 255, 111 / 255, 100 / 255, 1)],
+          ['TitleBgActive = rgba(80,73,69,1)', rgba(80 / 255, 73 / 255, 69 / 255, 1)],
+          ['CheckMark = rgba(152,151,26,1)', rgba(152 / 255, 151 / 255, 26 / 255, 1)],
+          ['Button = rgba(102,92,84,1)', rgba(102 / 255, 92 / 255, 84 / 255, 1)],
+          ['ButtonHovered = rgba(124,111,100,1)', rgba(124 / 255, 111 / 255, 100 / 255, 1)],
+          ['ButtonActive = rgba(189,183,107,1)', rgba(189 / 255, 183 / 255, 107 / 255, 1)],
+          ['Tab = rgba(80,73,69,1)', rgba(80 / 255, 73 / 255, 69 / 255, 1)],
+        ]),
+      },
+      {
+        id: 'everforest_style', name: 'Everforest style fields',
+        controls: lines([
+          'author = DestroyerDarkNess', 'tags = [rounded]',
+          'windowRounding = 6.0', 'frameRounding = 3.0', 'frameBorderSize = 1.0',
+          'itemSpacing = [8.0, 4.0]', 'grabRounding = 2.0', 'tabRounding = 4.0',
+        ]),
+      },
+    ],
+  },
+
+  'imthemes-discord': {
+    id: 'imthemes-discord',
+    name: 'ImThemes Discord Dark',
+    source: 'Patitotective/ImThemes (MIT, 2022 Patitotective) / themes.toml, theme "Discord (Dark)" by BttrDrgn',
+    summary: 'Discord-style dark ImGui theme. Exact rgba() palette rows and numeric style fields transcribed from the upstream themes.toml entry; no source code was copied or executed.',
+    preset: 'imthemes-discord', premade: 'imthemes-discord',
+    window: { width: 900, height: 620, rounding: 0, titleHeight: 0 },
+    palette: {
+      text: rgba(1, 1, 1, 1),
+      dim: rgba(127 / 255, 127 / 255, 127 / 255, 1),
+      windowBg: rgba(54 / 255, 57 / 255, 63 / 255, 1),
+      popupBg: rgba(20 / 255, 20 / 255, 20 / 255, 240 / 255),
+      frame: rgba(79 / 255, 84 / 255, 92 / 255, 1),
+      frameHover: rgba(104 / 255, 109 / 255, 115 / 255, 1),
+      border: rgba(109 / 255, 109 / 255, 127 / 255, 128 / 255),
+      accent: rgba(88 / 255, 101 / 255, 242 / 255, 1),
+      accentHover: rgba(59 / 255, 165 / 255, 93 / 255, 1),
+      button: rgba(79 / 255, 84 / 255, 92 / 255, 1),
+      buttonHover: rgba(104 / 255, 109 / 255, 115 / 255, 1),
+      title: rgba(47 / 255, 49 / 255, 54 / 255, 1),
+      check: rgba(59 / 255, 165 / 255, 93 / 255, 1),
+    },
+    fonts: [],
+    fontNote: 'The upstream themes.toml entry declares no font path or numeric font size.',
+    board: true,
+    screens: [
+      {
+        id: 'discord_colors', name: 'Discord Dark colours',
+        controls: board([
+          ['Text = rgba(255,255,255,1)', rgba(1, 1, 1, 1)],
+          ['TextDisabled = rgba(127,127,127,1)', rgba(127 / 255, 127 / 255, 127 / 255, 1)],
+          ['WindowBg = rgba(54,57,63,1)', rgba(54 / 255, 57 / 255, 63 / 255, 1)],
+          ['PopupBg = rgba(20,20,20,0.94)', rgba(20 / 255, 20 / 255, 20 / 255, 240 / 255)],
+          ['Border = rgba(109,109,127,0.5)', rgba(109 / 255, 109 / 255, 127 / 255, 128 / 255)],
+          ['FrameBg = rgba(79,84,92,1)', rgba(79 / 255, 84 / 255, 92 / 255, 1)],
+          ['FrameBgActive = rgba(88,101,242,1)', rgba(88 / 255, 101 / 255, 242 / 255, 1)],
+          ['TitleBg = rgba(47,49,54,1)', rgba(47 / 255, 49 / 255, 54 / 255, 1)],
+          ['TitleBgActive = rgba(32,34,37,1)', rgba(32 / 255, 34 / 255, 37 / 255, 1)],
+          ['CheckMark = rgba(59,165,93,1)', rgba(59 / 255, 165 / 255, 93 / 255, 1)],
+          ['Button = rgba(79,84,92,1)', rgba(79 / 255, 84 / 255, 92 / 255, 1)],
+          ['ButtonHovered = rgba(104,109,115,1)', rgba(104 / 255, 109 / 255, 115 / 255, 1)],
+          ['Tab = rgba(47,49,54,1)', rgba(47 / 255, 49 / 255, 54 / 255, 1)],
+          ['TabActive = rgba(66,70,77,1)', rgba(66 / 255, 70 / 255, 77 / 255, 1)],
+        ]),
+      },
+      {
+        id: 'discord_style', name: 'Discord Dark style fields',
+        controls: lines([
+          'author = BttrDrgn', 'tags = [dark]',
+          'windowRounding = 0.0', 'frameRounding = 0.0', 'frameBorderSize = 0.0',
+          'itemSpacing = [8.0, 4.0]', 'grabRounding = 0.0', 'tabRounding = 0.0',
+        ]),
+      },
+    ],
+  },
+
+  'imthemes-purple-comfy': {
+    id: 'imthemes-purple-comfy',
+    name: 'ImThemes Purple Comfy',
+    source: 'Patitotective/ImThemes (MIT, 2022 Patitotective) / themes.toml, theme "Purple Comfy" by RegularLunar (forked from Comfy by Giuseppe)',
+    summary: 'Dark purple rounded ImGui theme. Exact rgba() palette rows and numeric style fields transcribed from the upstream themes.toml entry; original Comfy credit preserved.',
+    preset: 'imthemes-purple-comfy', premade: 'imthemes-purple-comfy',
+    window: { width: 900, height: 620, rounding: 10, titleHeight: 0 },
+    palette: {
+      text: rgba(1, 1, 1, 1),
+      dim: rgba(1, 1, 1, 92 / 255),
+      windowBg: rgba(25 / 255, 25 / 255, 25 / 255, 1),
+      frame: rgba(40 / 255, 40 / 255, 40 / 255, 1),
+      frameHover: rgba(97 / 255, 108 / 255, 146 / 255, 140 / 255),
+      border: rgba(128 / 255, 77 / 255, 1, 140 / 255),
+      accent: rgba(128 / 255, 77 / 255, 1, 140 / 255),
+      accentHover: rgba(128 / 255, 77 / 255, 1, 1),
+      button: rgba(128 / 255, 77 / 255, 1, 140 / 255),
+      buttonHover: rgba(128 / 255, 77 / 255, 1, 1),
+      title: rgba(25 / 255, 25 / 255, 25 / 255, 1),
+      check: rgba(128 / 255, 77 / 255, 1, 140 / 255),
+    },
+    fonts: [],
+    fontNote: 'The upstream themes.toml entry declares no font path or numeric font size.',
+    board: true,
+    screens: [
+      {
+        id: 'purple_comfy_colors', name: 'Purple Comfy colours',
+        controls: board([
+          ['Text = rgba(255,255,255,1)', rgba(1, 1, 1, 1)],
+          ['TextDisabled = rgba(255,255,255,0.36)', rgba(1, 1, 1, 92 / 255)],
+          ['WindowBg = rgba(25,25,25,1)', rgba(25 / 255, 25 / 255, 25 / 255, 1)],
+          ['Border = rgba(128,77,255,0.55)', rgba(128 / 255, 77 / 255, 1, 140 / 255)],
+          ['FrameBg = rgba(40,40,40,1)', rgba(40 / 255, 40 / 255, 40 / 255, 1)],
+          ['FrameBgHovered = rgba(97,108,146,0.55)', rgba(97 / 255, 108 / 255, 146 / 255, 140 / 255)],
+          ['FrameBgActive = rgba(128,77,255,0.55)', rgba(128 / 255, 77 / 255, 1, 140 / 255)],
+          ['TitleBg = rgba(25,25,25,1)', rgba(25 / 255, 25 / 255, 25 / 255, 1)],
+          ['CheckMark = rgba(128,77,255,0.55)', rgba(128 / 255, 77 / 255, 1, 140 / 255)],
+          ['Button = rgba(128,77,255,0.55)', rgba(128 / 255, 77 / 255, 1, 140 / 255)],
+          ['Header = rgba(128,77,255,0.55)', rgba(128 / 255, 77 / 255, 1, 140 / 255)],
+          ['Tab = rgba(128,77,255,0.55)', rgba(128 / 255, 77 / 255, 1, 140 / 255)],
+        ]),
+      },
+      {
+        id: 'purple_comfy_style', name: 'Purple Comfy style fields',
+        controls: lines([
+          'author = RegularLunar', 'forkedFrom = Comfy (Giuseppe)',
+          'tags = [dark, purple, rounded]', 'alpha = 0.1',
+          'windowRounding = 10.0', 'frameRounding = 5.0', 'frameBorderSize = 0.0',
+          'itemSpacing = [5.0, 4.0]', 'grabRounding = 5.0', 'tabRounding = 5.0',
+        ]),
+      },
+    ],
+  },
 };
 
 export const NEW_KIT_CREDITS = {
@@ -446,5 +612,20 @@ export const NEW_KIT_CREDITS = {
     license: 'MIT', repo: 'https://github.com/AokiMotohide/imgui-modern-kit',
     author: '2026 AOKIMOTOHIDE',
     attribution: 'imgui-modern-kit — Copyright (c) 2026 AOKIMOTOHIDE. MIT License. World tokens transcribed from examples/gallery/worlds/*.theme and gallery page names from examples/gallery/*.cpp.',
+  },
+  'imthemes-everforest': {
+    license: 'MIT', repo: 'https://github.com/Patitotective/ImThemes',
+    author: 'DestroyerDarkNess (theme); 2022 Patitotective (feed)',
+    attribution: 'ImThemes — Copyright (c) 2022 Patitotective. MIT License. Everforest theme by DestroyerDarkNess. Exact rgba() palette and numeric style fields transcribed from themes.toml.',
+  },
+  'imthemes-discord': {
+    license: 'MIT', repo: 'https://github.com/Patitotective/ImThemes',
+    author: 'BttrDrgn (theme); 2022 Patitotective (feed)',
+    attribution: 'ImThemes — Copyright (c) 2022 Patitotective. MIT License. Discord (Dark) theme by BttrDrgn. Exact rgba() palette and numeric style fields transcribed from themes.toml.',
+  },
+  'imthemes-purple-comfy': {
+    license: 'MIT', repo: 'https://github.com/Patitotective/ImThemes',
+    author: 'RegularLunar (theme); 2022 Patitotective (feed)',
+    attribution: 'ImThemes — Copyright (c) 2022 Patitotective. MIT License. Purple Comfy theme by RegularLunar, forked from Comfy by Giuseppe. Exact rgba() palette and numeric style fields transcribed from themes.toml.',
   },
 };

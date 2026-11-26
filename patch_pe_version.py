@@ -37,7 +37,7 @@ TARGETS = {
         ("FileDescription", "Wicked Update"),
         ("FileVersion", VERSION),
         ("InternalName", "WickedUpdate"),
-        ("LegalCopyright", "© 2026 Wicked"),
+        ("LegalCopyright", "© Wicked"),
         ("OriginalFilename", "WickedUpdate.exe"),
         ("ProductName", "Wicked"),
         ("ProductVersion", VERSION),

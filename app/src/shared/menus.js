@@ -6,6 +6,7 @@
 // projects stay buildable without any new runtime dependency. Menus can also be
 // saved to a local library and reused across projects.
 import { createProject, createPage, createWidget, uid, clone } from './model.js';
+import { STYLE_PRESETS, applyStylePreset } from './stylePresets.js';
 
 export const MENU_FORMAT = 'wicked-menu';
 export const MENU_VERSION = 1;
@@ -131,14 +132,131 @@ export const MENU_TYPES = {
       ] },
     ],
   },
+  radial: {
+    label: 'Radial', icon: 'circle-dot',
+    description: 'A compact ring of quick actions with a central status readout.',
+    layout: 'grid', itemWidgets: { toggle: 'switch', slider: 'progress', button: 'iconbutton', combo: 'combo', label: 'stat' },
+    categories: [
+      { id: 'core', name: 'Core', items: [
+        { id: 'toggle_menu', label: 'Toggle', type: 'toggle' },
+        { id: 'power', label: 'Power', type: 'button' },
+        { id: 'charge', label: 'Charge', type: 'slider', value: 50, min: 0, max: 100 },
+      ] },
+      { id: 'status', name: 'Status', items: [
+        { id: 'mode', label: 'Mode', type: 'label', value: 'Ready' },
+        { id: 'ping', label: 'Ping', type: 'label', value: '18 ms' },
+      ] },
+    ],
+  },
+  overlay: {
+    label: 'Overlay', icon: 'layers',
+    description: 'A transparent always-on-top readout with a few inline controls.',
+    layout: 'hud', itemWidgets: { toggle: 'checkbox', slider: 'progress', button: 'button', combo: 'combo', label: 'stat' },
+    categories: [
+      { id: 'readout', name: 'Overlay', items: [
+        { id: 'visible', label: 'Visible', type: 'toggle' },
+        { id: 'fps', label: 'FPS', type: 'label', value: '60' },
+        { id: 'opacity', label: 'Opacity', type: 'slider', value: 85, min: 10, max: 100 },
+      ] },
+    ],
+  },
+  inventory: {
+    label: 'Inventory', icon: 'package',
+    description: 'Categorised item grids for weapons, armour and consumables.',
+    layout: 'tabbed', itemWidgets: { toggle: 'switch', slider: 'slider', button: 'button', combo: 'combo', label: 'text' },
+    categories: [
+      { id: 'weapons', name: 'Weapons', items: [
+        { id: 'primary', label: 'Primary', type: 'combo', value: 'Rifle' },
+        { id: 'ammo', label: 'Ammo', type: 'slider', value: 120, min: 0, max: 300 },
+      ] },
+      { id: 'armor', name: 'Armour', items: [
+        { id: 'helmet', label: 'Helmet', type: 'toggle' },
+        { id: 'vest', label: 'Vest', type: 'toggle' },
+      ] },
+      { id: 'consumables', name: 'Consumables', items: [
+        { id: 'use_med', label: 'Use Medkit', type: 'button' },
+        { id: 'auto_heal', label: 'Auto Heal', type: 'toggle' },
+      ] },
+    ],
+  },
+  loadout: {
+    label: 'Loadout', icon: 'swords',
+    description: 'A sidebar of saveable primary, secondary and gear configurations.',
+    layout: 'sidebar', itemWidgets: { toggle: 'switch', slider: 'slider', button: 'button', combo: 'combo', label: 'text' },
+    categories: [
+      { id: 'primary', name: 'Primary', items: [
+        { id: 'weapon', label: 'Weapon', type: 'combo', value: 'Rifle' },
+        { id: 'scope', label: 'Zoom', type: 'slider', value: 2, min: 1, max: 8 },
+      ] },
+      { id: 'secondary', name: 'Secondary', items: [
+        { id: 'sidearm', label: 'Sidearm', type: 'combo', value: 'Pistol' },
+        { id: 'quickdraw', label: 'Quick Draw', type: 'toggle' },
+      ] },
+      { id: 'gear', name: 'Gear', items: [
+        { id: 'save', label: 'Save Loadout', type: 'button' },
+        { id: 'load', label: 'Load Loadout', type: 'button' },
+      ] },
+    ],
+  },
+  quest: {
+    label: 'Quest', icon: 'scroll-text',
+    description: 'Track objectives and rewards in a clean mission sidebar.',
+    layout: 'sidebar', itemWidgets: { toggle: 'checkbox', slider: 'progress', button: 'button', combo: 'combo', label: 'stat' },
+    categories: [
+      { id: 'objectives', name: 'Objectives', items: [
+        { id: 'main_quest', label: 'Main Quest', type: 'toggle' },
+        { id: 'progress', label: 'Progress', type: 'slider', value: 30, min: 0, max: 100 },
+      ] },
+      { id: 'rewards', name: 'Rewards', items: [
+        { id: 'claim', label: 'Claim Reward', type: 'button' },
+        { id: 'xp', label: 'XP Bonus', type: 'label', value: '+10%' },
+      ] },
+    ],
+  },
+  nui: {
+    label: 'NUI / Web', icon: 'globe',
+    description: 'Glassmorphic web/NUI overlay — banner, themed tabs, toggles, ranges, divider and status footer.',
+    style: 'webglass',
+    layout: 'tabbed',
+    itemWidgets: {
+      toggle: 'switch', slider: 'slider', button: 'button', combo: 'combo', label: 'text',
+      divider: 'divider', banner: 'image', footer: 'statusbar', panel: 'panel',
+    },
+    categories: [
+      { id: 'main', name: 'Main', items: [
+        { id: 'banner', label: 'Menu banner', type: 'banner', preset: 'webglass', x: 24, y: 36, w: 340, h: 72 },
+        { id: 'enabled', label: 'Enabled', type: 'toggle', preset: 'webglass', x: 40, y: 120, w: 300, h: 28 },
+        { id: 'power', label: 'Power', type: 'slider', value: 75, min: 0, max: 100, preset: 'webglass', x: 40, y: 162, w: 300, h: 28 },
+        { id: 'mode', label: 'Mode', type: 'combo', value: 'Ready', preset: 'webglass', x: 40, y: 204, w: 300, h: 30 },
+        { id: 'actions_divider', label: 'Actions', type: 'divider', preset: 'webglass', x: 40, y: 246, w: 300, h: 20 },
+        { id: 'apply', label: 'Apply', type: 'button', preset: 'webglass', x: 40, y: 278, w: 300, h: 34 },
+        { id: 'status', label: 'Status', value: 'Online', type: 'footer', preset: 'webglass', x: 24, y: 330, w: 340, h: 30 },
+      ] },
+      { id: 'visuals', name: 'Visuals', items: [
+        { id: 'glass', label: 'Glass Panels', type: 'toggle', preset: 'webglass', x: 40, y: 60, w: 300, h: 28 },
+        { id: 'blur', label: 'Blur Strength', type: 'slider', value: 9, min: 0, max: 20, preset: 'webglass', x: 40, y: 102, w: 300, h: 28 },
+        { id: 'accent', label: 'Accent', type: 'combo', value: 'White', preset: 'webglass', x: 40, y: 144, w: 300, h: 30 },
+        { id: 'visuals_divider', label: 'Rendering', type: 'divider', preset: 'webglass', x: 40, y: 186, w: 300, h: 20 },
+        { id: 'fps', label: 'FPS', type: 'label', value: '60', preset: 'webglass', x: 40, y: 218, w: 300, h: 28 },
+        { id: 'status_visuals', label: 'Renderer', value: 'ImGui', type: 'footer', preset: 'webglass', x: 24, y: 330, w: 340, h: 30 },
+      ] },
+      { id: 'misc', name: 'Misc', items: [
+        { id: 'notifications', label: 'Notifications', type: 'toggle', preset: 'webglass', x: 40, y: 60, w: 300, h: 28 },
+        { id: 'sound', label: 'Sound Volume', type: 'slider', value: 80, min: 0, max: 100, preset: 'webglass', x: 40, y: 102, w: 300, h: 28 },
+        { id: 'misc_divider', label: 'Session', type: 'divider', preset: 'webglass', x: 40, y: 144, w: 300, h: 20 },
+        { id: 'notify', label: 'Send Notification', type: 'button', preset: 'webglass', x: 40, y: 176, w: 300, h: 34 },
+        { id: 'status_misc', label: 'Session', value: 'Active', type: 'footer', preset: 'webglass', x: 24, y: 330, w: 340, h: 30 },
+      ] },
+    ],
+  },
 };
 
-export const MENU_ITEM_TYPES = ['toggle', 'slider', 'button', 'combo', 'label'];
+export const MENU_ITEM_TYPES = ['toggle', 'slider', 'button', 'combo', 'label', 'divider', 'banner', 'footer', 'panel'];
 export const MENU_LAYOUTS = ['tabbed', 'sidebar', 'grid', 'hud'];
 export const MENU_TOGGLE_KEYS = ['Insert', 'Home', 'F1', 'F2', 'F5', 'F8', 'F9', 'F11', 'Tab', 'Backquote'];
 
 /** Build a menu definition from a preset id or a partial definition. */
-export function createMenu({ type = 'trainer', name, title, key = 'Insert', style = 'modern', categories } = {}) {
+export function createMenu({ type = 'trainer', name, title, key = 'Insert', style, categories } = {}) {
   const preset = MENU_TYPES[type] || MENU_TYPES.trainer;
   return {
     format: MENU_FORMAT,
@@ -148,7 +266,7 @@ export function createMenu({ type = 'trainer', name, title, key = 'Insert', styl
     name: name || preset.label + ' Menu',
     title: title || preset.label,
     key,
-    style,
+    style: style || preset.style || 'modern',
     layout: preset.layout,
     categories: clone(categories || preset.categories),
   };
@@ -179,6 +297,12 @@ export function normalizeMenu(menu) {
       ...(it.min !== undefined ? { min: it.min } : {}),
       ...(it.max !== undefined ? { max: it.max } : {}),
       ...(it.action ? { action: it.action } : {}),
+      ...(it.preset ? { preset: String(it.preset) } : {}),
+      ...(it.props && typeof it.props === 'object' ? { props: clone(it.props) } : {}),
+      ...(Number.isFinite(Number(it.x)) ? { x: Number(it.x) } : {}),
+      ...(Number.isFinite(Number(it.y)) ? { y: Number(it.y) } : {}),
+      ...(Number.isFinite(Number(it.w)) ? { w: Number(it.w) } : {}),
+      ...(Number.isFinite(Number(it.h)) ? { h: Number(it.h) } : {}),
     })),
   }));
   return m;
@@ -193,6 +317,19 @@ export function applyMenuToProject(project, menu) {
   const m = normalizeMenu(menu);
   const preset = MENU_TYPES[m.type];
   const map = preset.itemWidgets;
+  const decorate = (w, it) => {
+    const spec = (STYLE_PRESETS[w.type] || []).find((s) => s.id === it.preset);
+    if (spec) applyStylePreset(w, spec);
+    if (it.props && typeof it.props === 'object') w.props = { ...w.props, ...clone(it.props) };
+    if (w.type === 'divider') w.props.caption = it.label;
+    if (w.type === 'statusbar') {
+      w.props.left = it.label;
+      w.props.right = it.value == null ? '' : String(it.value);
+    }
+    if (w.type === 'image') w.text = it.label;
+    for (const k of ['x', 'y', 'w', 'h']) if (Number.isFinite(it[k])) w[k] = it[k];
+    return w;
+  };
   const p = project && typeof project === 'object' ? project : createProject({ name: m.name, type: 'loader' });
   if (!p.window || !p.titlebar) {
     const base = createProject({ name: m.name, type: p.type || 'loader' });
@@ -207,7 +344,7 @@ export function applyMenuToProject(project, menu) {
       const cols = m.layout === 'grid' ? 3 : 1;
       c.items.forEach((it, ii) => {
         const type = it.type === 'label' && map.label === 'stat' ? 'stat' : (map[it.type] || 'text');
-        const w = createWidget(type, 'mi_' + it.id, 20 + (ii % cols) * 180, 40 + Math.floor(ii / cols) * 56, { text: it.label });
+        const w = decorate(createWidget(type, 'mi_' + it.id, 20 + (ii % cols) * 180, 40 + Math.floor(ii / cols) * 56, { text: it.label }), it);
         if (type === 'slider' && typeof it.value === 'number') w.props.value = it.value;
         if (type === 'stat' && it.value !== undefined) w.text = String(it.value);
         page.widgets.push(w);
@@ -216,7 +353,7 @@ export function applyMenuToProject(project, menu) {
       const y0 = m.layout === 'sidebar' ? 56 : 44;
       c.items.forEach((it, ii) => {
         const type = map[it.type] || 'text';
-        const w = createWidget(type, 'mi_' + it.id, m.layout === 'sidebar' ? 150 : 24, y0 + ii * 54, { text: it.label });
+        const w = decorate(createWidget(type, 'mi_' + it.id, m.layout === 'sidebar' ? 150 : 24, y0 + ii * 54, { text: it.label }), it);
         if (type === 'slider' && typeof it.value === 'number') w.props.value = it.value;
         if (type === 'combo' && it.value !== undefined) w.text = String(it.value);
         page.widgets.push(w);
@@ -278,6 +415,10 @@ export function menuSource(menu, language = 'cpp') {
         else if (it.type === 'slider') lines.push('    kv::MenuSlider("' + escape(it.id) + '", "' + escape(it.label) + '", ' + (Number(it.min) || 0) + ', ' + (Number(it.max) || 100) + ');');
         else if (it.type === 'combo') lines.push('    kv::MenuCombo("' + escape(it.id) + '", "' + escape(it.label) + '");');
         else if (it.type === 'button') lines.push('    if (kv::MenuButton("' + escape(it.id) + '", "' + escape(it.label) + '")) { /* ' + escape(it.action || 'action') + ' */ }');
+        else if (it.type === 'divider') lines.push('    kv::MenuLabel("──── ' + escape(it.label) + ' ────");');
+        else if (it.type === 'banner') lines.push('    // banner: ' + escape(it.label));
+        else if (it.type === 'footer') lines.push('    kv::MenuLabel("' + escape(it.label) + ': ' + escape(String(it.value == null ? '' : it.value)) + '");');
+        else if (it.type === 'panel') lines.push('    // panel: ' + escape(it.label));
         else lines.push('    kv::MenuLabel("' + escape(it.label) + '");');
       }
       lines.push('  }');
@@ -303,6 +444,10 @@ export function menuSource(menu, language = 'cpp') {
         else if (it.type === 'slider') lines.push('      Kv.MenuSlider("' + escape(it.id) + '", "' + escape(it.label) + '", ' + (Number(it.min) || 0) + 'f, ' + (Number(it.max) || 100) + 'f);');
         else if (it.type === 'combo') lines.push('      Kv.MenuCombo("' + escape(it.id) + '", "' + escape(it.label) + '");');
         else if (it.type === 'button') lines.push('      if (Kv.MenuButton("' + escape(it.id) + '", "' + escape(it.label) + '")) { /* action */ }');
+        else if (it.type === 'divider') lines.push('      Kv.MenuLabel("──── ' + escape(it.label) + ' ────");');
+        else if (it.type === 'banner') lines.push('      // banner: ' + escape(it.label));
+        else if (it.type === 'footer') lines.push('      Kv.MenuLabel("' + escape(it.label) + ': ' + escape(String(it.value == null ? '' : it.value)) + '");');
+        else if (it.type === 'panel') lines.push('      // panel: ' + escape(it.label));
         else lines.push('      Kv.MenuLabel("' + escape(it.label) + '");');
       }
       lines.push('    }');
@@ -330,6 +475,10 @@ export function menuSource(menu, language = 'cpp') {
         else if (it.type === 'slider') lines.push('    k.menu_slider(ui, "' + escape(it.id) + '", "' + escape(it.label) + '", ' + (Number(it.min) || 0) + 'f32, ' + (Number(it.max) || 100) + 'f32);');
         else if (it.type === 'combo') lines.push('    k.menu_combo(ui, "' + escape(it.id) + '", "' + escape(it.label) + '");');
         else if (it.type === 'button') lines.push('    if k.menu_button(ui, "' + escape(it.id) + '", "' + escape(it.label) + '") { /* action */ }');
+        else if (it.type === 'divider') lines.push('    k.menu_label(ui, "──── ' + escape(it.label) + ' ────");');
+        else if (it.type === 'banner') lines.push('    // banner: ' + escape(it.label));
+        else if (it.type === 'footer') lines.push('    k.menu_label(ui, "' + escape(it.label) + ': ' + escape(String(it.value == null ? '' : it.value)) + '");');
+        else if (it.type === 'panel') lines.push('    // panel: ' + escape(it.label));
         else lines.push('    k.menu_label(ui, "' + escape(it.label) + '");');
       }
       lines.push('  }');
