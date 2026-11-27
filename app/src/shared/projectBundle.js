@@ -38,7 +38,7 @@ export function createProjectBundle(project,assets=[]){
     format:BUNDLE_FORMAT,
     version:BUNDLE_VERSION,
     exported:new Date().toISOString(),
-    generator:'Wicked ImGui Maker (offline)',
+    generator:'Wicked-Builder (offline)',
     project:clone(project||{}),
     assets:normalized,
   };

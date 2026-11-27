@@ -37,7 +37,7 @@ struct FontReq { float size; bool bold; int family; int asset; };
 
 struct WindowCfg {
     int width = 1280, height = 720;
-    const char* title = "Wicked ImGui Maker";
+    const char* title = "Wicked-Builder";
     bool borderless = false, resizable = true, topmost = false, centered = true;
     float rounding = 8.0f, borderSize = 1.0f;
     unsigned borderColor = 0u, bg = 0xff11151eu, bg2 = 0u;

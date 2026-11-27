@@ -1,4 +1,4 @@
-# Authenticode signing for Wicked Imgui binaries.
+# Authenticode signing for Wicked-Builder binaries.
 # No certificate configured = explicit no-op, never a fake "signed" claim.
 param(
   [Parameter(Mandatory = $true)][string]$Exe,

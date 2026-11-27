@@ -40,7 +40,7 @@ export const themeFloat = (n) => { const v = themeChannel(n); return Number.isIn
 export const themeConstName = (name) => name['replace'](/([A-Z])/g, '_$1')['toUpperCase']();
 export function creditsText() {
   const lines = String(kitCreditsText() || '').split('\n').filter((l) => l.trim());
-  return ['Wicked ImGui Maker bundles design references from the following sources.',
+  return ['Wicked-Builder bundles design references from the following sources.',
     'Palettes, labels and geometry were transcribed by static analysis; no source code was copied or executed.',
     '', ...lines];
 }

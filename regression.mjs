@@ -1,4 +1,4 @@
-// Functional regression suite for Wicked ImGui Maker.
+// Functional regression suite for Wicked-Builder.
 // Run with: node regression.mjs
 // This file is intentionally dynamic: it discovers every widget/theme/effect/
 // template/preset from the shipped modules, so newly added ids are covered

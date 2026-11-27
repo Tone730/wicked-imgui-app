@@ -18,15 +18,15 @@ if (-not (Test-Path $dist)) {
 }
 
 $mainExe = Join-Path $dist 'Kavro.exe'
-$brandedExe = Join-Path $dist 'Wicked ImGui Maker.exe'
+$brandedExe = Join-Path $dist 'Wicked-Builder.exe'
 if ((Test-Path $mainExe) -and -not (Test-Path $brandedExe)) {
-  Rename-Item $mainExe 'Wicked ImGui Maker.exe'
+  Rename-Item $mainExe 'Wicked-Builder.exe'
 }
 
 $oldUpdater = Join-Path $dist 'resources\updater\KavroUpdate.exe'
-$newUpdater = Join-Path $dist 'resources\updater\WickedUpdate.exe'
+$newUpdater = Join-Path $dist 'resources\updater\WickedBuilderUpdate.exe'
 if ((Test-Path $oldUpdater) -and -not (Test-Path $newUpdater)) {
-  Rename-Item $oldUpdater 'WickedUpdate.exe'
+  Rename-Item $oldUpdater 'WickedBuilderUpdate.exe'
 }
 
 python (Join-Path $root 'build_asar.py') `

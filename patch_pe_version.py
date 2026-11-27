@@ -22,17 +22,17 @@ FIXED_MS = (_major << 16) | (_minor & 0xFFFF)
 FIXED_LS = ((_rest[0] if _rest else 0) & 0xFFFF) << 16
 
 TARGETS = {
-    "Wicked ImGui Maker.exe": [
+    "Wicked-Builder.exe": [
         ("CompanyName", "Wicked"),
-        ("FileDescription", "Wicked ImGui"),
+        ("FileDescription", "Wicked-Builder"),
         ("FileVersion", VERSION),
         ("InternalName", "Wicked"),
-        ("LegalCopyright", "Copyright © 2026 Wicked"),
-        ("OriginalFilename", "Wicked.exe"),
-        ("ProductName", "Wicked"),
+        ("LegalCopyright", "© Wicked"),
+        ("OriginalFilename", "Wicked-Builder.exe"),
+        ("ProductName", "Wicked-Builder"),
         ("ProductVersion", VERSION),
     ],
-    "WickedUpdate.exe": [
+    "WickedBuilderUpdate.exe": [
         ("CompanyName", "Wicked"),
         ("FileDescription", "Wicked Update"),
         ("FileVersion", VERSION),
@@ -222,7 +222,7 @@ def patch(path: pathlib.Path, fields: list[tuple[str, str]]) -> None:
 def main() -> int:
     dist = ROOT / "dist"
     for name, fields in TARGETS.items():
-        subdir = pathlib.Path("resources/updater") if name == "WickedUpdate.exe" else pathlib.Path()
+        subdir = pathlib.Path("resources/updater") if name == "WickedBuilderUpdate.exe" else pathlib.Path()
         target = dist / subdir / name
         if not target.is_file():
             print(f"skip missing {target}")

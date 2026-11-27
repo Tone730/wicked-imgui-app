@@ -1,4 +1,4 @@
-# Wicked ImGui Maker
+# Wicked-Builder
 
 A standalone, locally rebuilt ImGui interface builder. The working tree contains the application source, the unpacked Electron runtime, and local scripts used to rebuild the packaged app.
 
@@ -50,11 +50,11 @@ Copy-Item runtime dist -Recurse -Force
 
 # 2. Repack the edited application source and refresh the embedded ASAR hash
 python build_asar.py app dist/resources/app.asar dist/resources/app.asar.unpacked
-python patch_integrity.py dist/resources/app.asar "dist\Wicked ImGui Maker.exe"
+python patch_integrity.py dist/resources/app.asar "dist\Wicked-Builder.exe"
 
 # 3. Validate and run the rebranded app
 python validate.py
-& ".\dist\Wicked ImGui Maker.exe"
+& ".\dist\Wicked-Builder.exe"
 ```
 
 No third-party installer is required or performed; `dist\` is self-contained.
@@ -72,11 +72,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 `
   -UpdateFeedUrl "https://your-host/downloads/latest.json"
 ```
 
-Expected result: a packed ASAR, an updated `ElectronAsar` integrity hash in `Wicked ImGui Maker.exe`, `validation passed`, and `Build complete`.
+Expected result: a packed ASAR, an updated `ElectronAsar` integrity hash in `Wicked-Builder.exe`, `validation passed`, and `Build complete`.
 
 `validate.py` checks every app JavaScript/CJS file with `node --check`, verifies the local Pro account and unlocked plan, confirms the offline runtime stubs and local AI provider are present, checks all new widgets/themes/effects/templates/presets, and confirms the embedded ASAR hash agrees with `dist\resources\app.asar`.
 
-A 10-second smoke test of `dist\Wicked ImGui Maker.exe` leaves the app running with no stderr output and no fatal stdout errors.
+A 10-second smoke test of `dist\Wicked-Builder.exe` leaves the app running with no stderr output and no fatal stdout errors.
 
 The matching website remake is at `C:\Users\Wick\wicked-imgui`. Its Downloads page serves the portable ZIP generated from `dist\` by `tools\package-app.ps1`, including size, SHA-256, and the release “What’s new” list.
 
@@ -91,7 +91,7 @@ Run `node test-updater.js` to exercise the feed reader against the generated `do
 
 The feed URL is baked into `app\update-feed.json` by `build.ps1 -UpdateFeedUrl <url>`, or can be overridden at runtime with `WICKED_UPDATE_URL`. Publishing the same folder from GitHub Releases, Cloudflare R2 or any static host is enough; there is no paid update service.
 
-Because the distributed build is a portable ZIP, the updater verifies the download with the published checksum and opens the download folder. Extract the ZIP and run `Wicked ImGui Maker.exe` to finish the update. No silent/background replacement is claimed. A future signed installer artifact with an Ed25519 signature can use the existing Wicked Update launcher for one-click install.
+Because the distributed build is a portable ZIP, the updater verifies the download with the published checksum and opens the download folder. Extract the ZIP and run `Wicked-Builder.exe` to finish the update. No silent/background replacement is claimed. A future signed installer artifact with an Ed25519 signature can use the existing Wicked Update launcher for one-click install.
 
 If the feed is not configured — or a localhost feed is unreachable — the app reports an honest offline state and continues to work fully offline.
 

@@ -1,4 +1,4 @@
-"""Static validation for the rebranded Wicked ImGui Maker build."""
+"""Static validation for the rebranded Wicked-Builder build."""
 
 from __future__ import annotations
 
@@ -422,8 +422,8 @@ for rel in runtime_files:
     if not (APP / "src" / "runtimes" / rel).exists():
         errors.append(f"offline runtime source missing: {rel}")
 
-main_exe = DIST / "Wicked ImGui Maker.exe"
-updater_exe = DIST / "resources" / "updater" / "WickedUpdate.exe"
+main_exe = DIST / "Wicked-Builder.exe"
+updater_exe = DIST / "resources" / "updater" / "WickedBuilderUpdate.exe"
 if not main_exe.exists():
     errors.append("dist main executable missing")
 if not updater_exe.exists():
@@ -449,11 +449,11 @@ else:
         header_digest = hashlib.sha256(data[16 : 16 + json_size]).hexdigest()
         if (
             b"wicked-imgui-maker" not in data
-            and b"Wicked ImGui Maker" not in data
+            and b"Wicked-Builder" not in data
         ):
             warnings.append("app.asar payload does not show rebranded package identity")
 
-        exe = DIST / "Wicked ImGui Maker.exe"
+        exe = DIST / "Wicked-Builder.exe"
         if exe.exists():
             exe_data = exe.read_bytes()
             record = re.search(

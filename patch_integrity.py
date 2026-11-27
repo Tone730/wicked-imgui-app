@@ -45,6 +45,6 @@ def patch(exe: pathlib.Path, new_hash: str) -> None:
 if __name__ == "__main__":
     root = pathlib.Path(__file__).resolve().parent
     asar = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "dist/resources/app.asar"
-    exe = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else root / "dist/Wicked ImGui Maker.exe"
+    exe = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else root / "dist/Wicked-Builder.exe"
     digest = header_hash(asar)
     patch(exe, digest)

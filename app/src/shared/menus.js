@@ -1,4 +1,4 @@
-// menus.js - reusable overlay-menu system for Wicked ImGui Maker.
+// menus.js - reusable overlay-menu system for Wicked-Builder.
 //
 // A "menu" is a structured definition (title, toggle key, style, categories and
 // items) that can be applied to any project. Applying a menu creates real pages

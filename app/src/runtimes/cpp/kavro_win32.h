@@ -18,7 +18,7 @@
 #include <windows.h>
 
 #define KAVRO_WND_CLASS_NAME "KavroOfflineStub"
-#define KAVRO_WND_TITLE      "Wicked ImGui Maker (offline stub)"
+#define KAVRO_WND_TITLE      "Wicked-Builder (offline stub)"
 #define KAVRO_WND_STYLE      (WS_OVERLAPPEDWINDOW)
 #define KAVRO_HIWORD(x)      ((unsigned short)(((unsigned long)(x)) >> 16))
 

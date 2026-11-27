@@ -1,4 +1,4 @@
-"""Repack the Wicked ImGui Maker source tree into an Electron ASAR archive.
+"""Repack the Wicked-Builder source tree into an Electron ASAR archive.
 
 Usage: python build_asar.py [source_dir] [output_asar] [unpacked_dir]
 

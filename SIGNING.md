@@ -29,7 +29,7 @@ Install the Windows SDK, then sign the EXE **before** packaging the ZIP:
 cd C:\Users\Wick\WickedImguiMaker
 # Certificate from the Windows certificate store:
 $env:SIGNING_CERT_THUMBPRINT = 'YOUR_THUMBPRINT_HEX'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\sign.ps1 -Exe ".\dist\Wicked ImGui Maker.exe"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\sign.ps1 -Exe ".\dist\Wicked-Builder.exe"
 
 # Or a PFX file:
 $env:SIGNING_CERT_FILE = 'C:\secure\wicked.pfx'

@@ -54,7 +54,7 @@ public static partial class Kv
         public sealed class WindowCfg
         {
             public int width = 1280, height = 720;
-            public string title = "Wicked ImGui Maker";
+            public string title = "Wicked-Builder";
             public bool borderless, resizable = true, topmost, centered = true;
             public float rounding = 8f, borderSize = 1f;
             public uint borderColor, bg = 0xff11151e, bg2;

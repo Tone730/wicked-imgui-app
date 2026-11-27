@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Wicked ImGui Maker — local full-access account provider.
+ * Wicked-Builder — local full-access account provider.
  *
  * This file intentionally replaces the original license/account client.  The
  * portable build has no backend dependency: every account action resolves to

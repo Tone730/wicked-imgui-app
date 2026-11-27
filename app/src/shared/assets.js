@@ -1,4 +1,4 @@
-// assets.js — offline image/asset support for Wicked ImGui Maker.
+// assets.js — offline image/asset support for Wicked-Builder.
 // Images are stored as data URLs inside the project so every project stays a
 // single, portable, offline JSON file. Helpers also emit compact byte-array
 // source snippets for the C++/C#/Rust exporters.

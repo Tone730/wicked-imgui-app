@@ -1,5 +1,5 @@
 'use strict';
-// Wicked ImGui Maker — self-hosted generic-feed updater.
+// Wicked-Builder — self-hosted generic-feed updater.
 //
 // Reads the free update manifest written by tools\attach-release.ps1:
 //   downloads\latest.json  {version, file, url, bytes, sha256, sha512, notes, channel, kind}

@@ -1,0 +1,10 @@
+/* Screenshot Importer UI — offline CV layout reconstruction */
+.screenshot-importer { display: flex; flex-direction: column; gap: 10px; }
+.screenshot-pick { display: flex; gap: 8px; align-items: center; }
+.screenshot-preview { border: 1px solid #333; border-radius: 6px; overflow: hidden; max-width: 600px; max-height: 400px; background: #111; }
+.screenshot-preview img { display: block; max-width: 100%; max-height: 100%; }
+.screenshot-analysis { font-size: 11px; color: #888; }
+.screenshot-analysis-title { font-weight: 600; color: #ccc; margin-bottom: 4px; }
+.screenshot-analysis-row { padding: 2px 4px; border-bottom: 1px solid #222; font-family: monospace; }
+.screenshot-analysis-row:hover { background: #222; }
+.screenshot-analysis-more { font-style: italic; opacity: 0.7; }
