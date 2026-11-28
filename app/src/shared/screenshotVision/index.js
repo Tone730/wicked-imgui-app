@@ -1,10 +1,4 @@
-import { spawn } from "child_process";
-import { join } from "path";
-import { existsSync } from "fs";
 import { createProject, createPage, createWidget } from "../model.js";
-
-const PYTHON = process.env.WICKED_PYTHON || "python";
-const ANALYZE_PY = join(process.cwd(), "app", "src", "shared", "screenshotVision", "analyze.py");
 
 /** Map detected widget type to a Wicked widget id and default props. */
 export function widgetSpec(type, x, y, w, h, color, brightness) {
@@ -49,6 +43,11 @@ export function widgetSpec(type, x, y, w, h, color, brightness) {
   return spec;
 }
 
+/** Convert an already-analyzed CV result into a Wicked project JSON. */
+export function importAnalysisToProject(analysis, projectName = "From Screenshot") {
+  return analysisToProject(analysis, projectName);
+}
+
 /** Convert CV analysis result into a Wicked project JSON. */
 export function analysisToProject(result, projectName = "From Screenshot") {
   const { window: win, widgets, image } = result || {};
@@ -91,37 +90,4 @@ export function analysisToProject(result, projectName = "From Screenshot") {
   }
 
   return project;
-}
-
-/** Analyze an image file and return the CV result JSON. */
-export async function analyzeImage(imagePath) {
-  return new Promise((resolve, reject) => {
-    if (!existsSync(imagePath)) {
-      reject(new Error("Image not found: " + imagePath));
-      return;
-    }
-    const py = spawn(PYTHON, [ANALYZE_PY, imagePath], { stdio: ["pipe", "pipe", "pipe"] });
-    let stdout = "";
-    let stderr = "";
-    py.stdout.on("data", (d) => { stdout += d.toString(); });
-    py.stderr.on("data", (d) => { stderr += d.toString(); });
-    py.on("close", (code) => {
-      if (code !== 0) {
-        reject(new Error("Python analysis failed (code " + code + "): " + stderr));
-        return;
-      }
-      try {
-        resolve(JSON.parse(stdout));
-      } catch (e) {
-        reject(new Error("Invalid JSON from analyzer: " + stdout.slice(0, 200)));
-      }
-    });
-  });
-}
-
-/** Analyze an image and return a Wicked project JSON. */
-export async function importImageToProject(imagePath, projectName) {
-  const result = await analyzeImage(imagePath);
-  const project = analysisToProject(result, projectName);
-  return { result, project };
 }

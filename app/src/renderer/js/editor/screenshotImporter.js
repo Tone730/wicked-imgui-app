@@ -1,4 +1,4 @@
-import{h}from'../dom.js';import{icon}from'../icons.js';import{modal,toast}from'../ui.js';import{t}from'../i18n.js';import{api}from'../api.js';import{importImageToProject, widgetSpec}from'../../../shared/screenshotVision/index.js';
+import{h}from'../dom.js';import{icon}from'../icons.js';import{modal,toast}from'../ui.js';import{t}from'../i18n.js';import{api}from'../api.js';import{importAnalysisToProject, widgetSpec}from'../../../shared/screenshotVision/index.js';
 
 /** Open a modal that lets the user pick a screenshot/mockup image,
  *  run offline CV analysis, and import the detected widgets into the project. */
@@ -32,7 +32,9 @@ export async function openScreenshotImporter(project, onProjectReady) {
     if (!analysis) return;
     try {
       const name = selectedFile?.name?.replace(/\.[^/.]+$/, '') || 'From Screenshot';
-      const { project: newProject } = importImageToProject(analysis, name);
+      const project = importAnalysisToProject(analysis, name);
+      onProjectReady(project);
+      toast({ type: 'success', message: t('screenshot.imported', 'Imported {n} widgets', { n: project.pages[0].widgets.length }) });
       onProjectReady(newProject);
       toast({ type: 'success', message: t('screenshot.imported', 'Imported {n} widgets', { n: newProject.pages[0].widgets.length }) });
     } catch (e) {
