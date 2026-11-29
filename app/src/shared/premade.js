@@ -526,6 +526,144 @@ function givenchy() {
   return p;
 }
 
+/* ---------------------------- Game ESP Premade --------------------------- */
+function gameESP() {
+  const p = base('Game ESP Menu', {
+    accent: '#00E0B8', accent2: '#8B5CF6', bg: '#0A0A0A',
+    frame: '#1A1A1A', text: '#FFFFFF', border: '#333333',
+  }, 'inter', 700, 500);
+  p.pages = [];
+  addPage(p, 'esp_main', 'ESP', [
+    W('tabs', 'esp_tabs', 'Box|Skeleton|Distance|Health', 20, 14, {}, { w: 660 }),
+    W('panel', 'esp_box', 'Player ESP', 20, 58, {}, { w: 316, h: 200 }),
+    W('checkbox', 'esp_box_en', 'Box ESP', 36, 88, { value: true }, { anim: fade(0) }),
+    W('checkbox', 'esp_skeleton', 'Skeleton', 36, 118, { value: true }, { anim: fade(1) }),
+    W('checkbox', 'esp_names', 'Player Names', 36, 148, { value: true }, { anim: fade(2) }),
+    W('checkbox', 'esp_dist', 'Distance', 36, 178, { value: true }, { anim: fade(3) }),
+    W('colorpicker', 'esp_box_col', 'Box Color', 196, 88, { value: '#00E0B8' }, { anim: fade(4) }),
+    W('colorpicker', 'esp_skel_col', 'Skeleton Color', 196, 128, { value: '#FF00FF' }, { anim: fade(5) }),
+    W('slider', 'esp_range', 'Render Distance', 36, 208, { min: 50, max: 1000, value: 300 }, { w: 280, anim: fade(6) }),
+    W('button', 'esp_apply', 'Apply ESP', 36, 250, 140, 34, { variant: 'gradient', bg: '#00E0B8' }, { anim: fade(7) }),
+    W('panel', 'esp_settings', 'Settings', 356, 58, {}, { w: 324, h: 200 }),
+    W('checkbox', 'esp_team', 'Team Check', 372, 88, { value: true }, { anim: fade(8) }),
+    W('checkbox', 'esp_visible', 'Visible Only', 372, 118, {}, { anim: fade(9) }),
+    W('slider', 'esp_opacity', 'ESP Opacity', 372, 148, { min: 0, max: 100, value: 100 }, { w: 280, anim: fade(10) }),
+    W('button', 'esp_save', 'Save Config', 372, 250, 140, 34, { variant: 'outline' }, { anim: fade(11) }),
+  ]);
+  p.startPage = 'esp_main';
+  p.fonts = [{ name: 'Inter', source: 'Google Fonts', license: 'OFL-1.1' }];
+  return p;
+}
+
+/* ------------------------ Game Aimbot Premade ------------------------ */
+function gameAimbot() {
+  const p = base('Game Aimbot Menu', {
+    accent: '#FF00FF', accent2: '#00FFFF', bg: '#0F0F1A',
+    frame: '#1A1A2A', text: '#FFFFFF', border: '#444444',
+  }, 'orbitron', 720, 520);
+  p.pages = [];
+  addPage(p, 'aim_main', 'Aimbot', [
+    W('tabs', 'aim_tabs', 'General|Silent|Checks', 20, 14, {}, { w: 680 }),
+    W('panel', 'aim_general', 'General', 20, 58, {}, { w: 320, h: 220 }),
+    W('checkbox', 'aim_en', 'Aimbot Enabled', 36, 88, { value: true }, { anim: fade(0) }),
+    W('checkbox', 'aim_silent', 'Silent Aim', 36, 118, {}, { anim: fade(1) }),
+    W('checkbox', 'aim_pred', 'Prediction', 36, 148, { value: true }, { anim: fade(2) }),
+    W('slider', 'aim_fov', 'FOV Radius', 36, 178, { min: 0, max: 800, value: 200 }, { w: 280, anim: fade(3) }),
+    W('slider', 'aim_smooth', 'Smoothing', 36, 218, { min: 1, max: 20, value: 5 }, { w: 280, anim: fade(4) }),
+    W('slider', 'aim_maxdist', 'Max Distance', 36, 258, { min: 10, max: 500, value: 200 }, { w: 280, anim: fade(5) }),
+    W('panel', 'aim_checks', 'Checks', 364, 58, {}, { w: 336, h: 220 }),
+    W('checkbox', 'aim_vis', 'Visible Check', 380, 88, { value: true }, { anim: fade(6) }),
+    W('checkbox', 'aim_team', 'Team Check', 380, 118, {}, { anim: fade(7) }),
+    W('checkbox', 'aim_knocked', 'Knocked Check', 380, 148, {}, { anim: fade(8) }),
+    W('combo', 'aim_bone', 'Target Bone', 380, 178, {}, { w: 280 }),
+    W('hotkey', 'aim_key', 'Aimbot Key', 380, 218, { key: 'Mouse4' }, { anim: fade(9) }),
+    W('button', 'aim_apply', 'Apply Aimbot', 380, 250, 280, 34, { variant: 'gradient', bg: '#FF00FF', bg2: '#00FFFF' }, { anim: fade(10) }),
+  ]);
+  p.startPage = 'aim_main';
+  p.fonts = [{ name: 'Orbitron', source: 'Google Fonts', license: 'OFL-1.1' }];
+  return p;
+}
+
+/* ------------------------ Game Wallhack Premade ------------------------ */
+function gameWallhack() {
+  const p = base('Game Wallhack Menu', {
+    accent: '#FF4444', accent2: '#FF8844', bg: '#151515',
+    frame: '#1E1E1E', text: '#FF4444', border: '#444444',
+  }, 'rajdhani', 680, 480);
+  p.pages = [];
+  addPage(p, 'wall_main', 'Wallhack', [
+    W('tabs', 'wall_tabs', 'ESP|Chams|Settings', 20, 14, {}, { w: 640 }),
+    W('panel', 'wall_esp', 'ESP', 20, 58, {}, { w: 300, h: 180 }),
+    W('checkbox', 'wall_en', 'Enable Wallhack', 36, 88, { value: true }, { anim: fade(0) }),
+    W('checkbox', 'wall_chams', 'Chams', 36, 118, { value: true }, { anim: fade(1) }),
+    W('checkbox', 'wall_xray', 'X-Ray', 36, 148, {}, { anim: fade(2) }),
+    W('colorpicker', 'wall_col_vis', 'Visible Color', 36, 178, { value: '#00E0B8' }, { anim: fade(3) }),
+    W('colorpicker', 'wall_col_hid', 'Hidden Color', 36, 218, { value: '#FF0000' }, { anim: fade(4) }),
+    W('panel', 'wall_settings', 'Settings', 340, 58, {}, { w: 320, h: 180 }),
+    W('slider', 'wall_range', 'Render Distance', 356, 88, { min: 50, max: 500, value: 200 }, { w: 280, anim: fade(5) }),
+    W('slider', 'wall_opacity', 'Opacity', 356, 128, { min: 0, max: 100, value: 100 }, { w: 280, anim: fade(6) }),
+    W('checkbox', 'wall_items', 'Item ESP', 356, 158, { value: true }, { anim: fade(7) }),
+    W('checkbox', 'wall_vehicles', 'Vehicle ESP', 356, 188, {}, { anim: fade(8) }),
+    W('button', 'wall_apply', 'Apply Wallhack', 356, 220, 280, 34, { variant: 'gradient', bg: '#FF4444', bg2: '#FF8844' }, { anim: fade(9) }),
+  ]);
+  p.startPage = 'wall_main';
+  p.fonts = [{ name: 'Rajdhani', source: 'Google Fonts', license: 'OFL-1.1' }];
+  return p;
+}
+
+/* ------------------------- Game Radar Premade ------------------------- */
+function gameRadar() {
+  const p = base('Game Radar Menu', {
+    accent: '#00E0B8', accent2: '#00FFFF', bg: '#0A0A0A',
+    frame: '#1A1A1A', text: '#00E0B8', border: '#333333',
+  }, 'jetbrains', 640, 460);
+  p.pages = [];
+  addPage(p, 'radar_main', 'Radar', [
+    W('tabs', 'radar_tabs', 'Radar|Settings', 20, 14, {}, { w: 600 }),
+    W('panel', 'radar_canvas', 'Radar Canvas', 20, 58, {}, { w: 280, h: 280 }),
+    W('text', 'radar_label', 'Players', 40, 80, 40, 16, { color: '#00E0B8' }, { anim: fade(0) }),
+    W('checkbox', 'radar_en', 'Enable Radar', 36, 350, { value: true }, { anim: fade(1) }),
+    W('checkbox', 'radar_chests', 'Show Chests', 36, 380, { value: true }, { anim: fade(2) }),
+    W('slider', 'radar_size', 'Radar Size', 36, 410, { min: 100, max: 500, value: 280 }, { w: 280, anim: fade(3) }),
+    W('panel', 'radar_settings', 'Settings', 320, 58, {}, { w: 300, h: 280 }),
+    W('checkbox', 'radar_enemy', 'Enemy Dots', 336, 88, { value: true }, { anim: fade(4) }),
+    W('checkbox', 'radar_ally', 'Ally Dots', 336, 118, {}, { anim: fade(5) }),
+    W('slider', 'radar_range', 'Radar Range', 336, 148, { min: 50, max: 500, value: 150 }, { w: 280, anim: fade(6) }),
+    W('colorpicker', 'radar_col_enemy', 'Enemy Color', 336, 188, { value: '#FF0000' }, { anim: fade(7) }),
+    W('colorpicker', 'radar_col_ally', 'Ally Color', 336, 228, { value: '#00E0B8' }, { anim: fade(8) }),
+    W('button', 'radar_apply', 'Apply Radar', 336, 260, 280, 34, { variant: 'gradient', bg: '#00E0B8', bg2: '#00FFFF' }, { anim: fade(9) }),
+  ]);
+  p.startPage = 'radar_main';
+  p.fonts = [{ name: 'JetBrains Mono', source: 'Google Fonts', license: 'OFL-1.1' }];
+  return p;
+}
+
+/* ------------------------ Game No Recoil Premade ------------------------ */
+function gameNoRecoil() {
+  const p = base('Game No Recoil Menu', {
+    accent: '#00FF00', accent2: '#00CC00', bg: '#1A1A1A',
+    frame: '#252525', text: '#00FF00', border: '#444444',
+  }, 'jetbrains', 660, 440);
+  p.pages = [];
+  addPage(p, 'recoil_main', 'No Recoil', [
+    W('tabs', 'recoil_tabs', 'Recoil|Spread|Fire Rate', 20, 14, {}, { w: 620 }),
+    W('panel', 'recoil_general', 'Recoil Control', 20, 58, {}, { w: 300, h: 200 }),
+    W('checkbox', 'recoil_en', 'No Recoil', 36, 88, { value: true }, { anim: fade(0) }),
+    W('checkbox', 'recoil_nospread', 'No Spread', 36, 118, {}, { anim: fade(1) }),
+    W('checkbox', 'recoil_rapid', 'Rapid Fire', 36, 148, {}, { anim: fade(2) }),
+    W('slider', 'recoil_x', 'Recoil X', 36, 178, { min: 0, max: 100, value: 0 }, { w: 280, anim: fade(3) }),
+    W('slider', 'recoil_y', 'Recoil Y', 36, 218, { min: 0, max: 100, value: 0 }, { w: 280, anim: fade(4) }),
+    W('panel', 'recoil_settings', 'Settings', 340, 58, {}, { w: 300, h: 200 }),
+    W('checkbox', 'recoil_all_weapons', 'All Weapons', 356, 88, { value: true }, { anim: fade(5) }),
+    W('checkbox', 'recoil_ads_only', 'ADS Only', 356, 118, {}, { anim: fade(6) }),
+    W('slider', 'recoil_intensity', 'Intensity', 356, 148, { min: 0, max: 100, value: 50 }, { w: 280, anim: fade(7) }),
+    W('hotkey', 'recoil_key', 'Toggle Key', 356, 188, { key: 'Insert' }, { anim: fade(8) }),
+    W('button', 'recoil_apply', 'Apply Recoil', 356, 220, 280, 34, { variant: 'gradient', bg: '#00FF00', bg2: '#00CC00' }, { anim: fade(9) }),
+  ]);
+  p.startPage = 'recoil_main';
+  p.fonts = [{ name: 'JetBrains Mono', source: 'Google Fonts', license: 'OFL-1.1' }];
+  return p;
+}
 export const PREMADE_TEMPLATES = [
   {
     id: 'hackermarket', name: 'Hackermarket UI', author: 'Syntax (UI remake)',
@@ -694,6 +832,36 @@ export const PREMADE_TEMPLATES = [
     description: 'Rounded dark purple theme forked from Comfy, with violet accents, low disabled alpha and exact rgba() palette/style boards transcribed from themes.toml.',
     tags: ['theme', 'palette', 'purple', 'dark', 'exact'], size: [900, 620],
     approximate: false, build: () => buildKitProject('imthemes-purple-comfy'),
+  },
+  {
+    id: 'game-esp', name: 'Game ESP Menu', author: 'Wicked-Builder (premade)',
+    description: 'Player ESP with box, skeleton, names, distance and color pickers. 700×500 inter font menu.',
+    tags: ['dark', 'cyan', 'esp', 'game', 'premade'], size: [700, 500],
+    approximate: false, build: gameESP,
+  },
+  {
+    id: 'game-aimbot', name: 'Game Aimbot Menu', author: 'Wicked-Builder (premade)',
+    description: 'Aimbot with FOV radius, smoothing, max distance, visible/team/knocked checks and target bone. 720×520 orbitron font menu.',
+    tags: ['dark', 'purple', 'aimbot', 'game', 'premade'], size: [720, 520],
+    approximate: false, build: gameAimbot,
+  },
+  {
+    id: 'game-wallhack', name: 'Game Wallhack Menu', author: 'Wicked-Builder (premade)',
+    description: 'Wallhack with visible/hidden chams, X-ray toggle and render distance. 680×480 rajdhani font menu.',
+    tags: ['dark', 'red', 'wallhack', 'game', 'premade'], size: [680, 480],
+    approximate: false, build: gameWallhack,
+  },
+  {
+    id: 'game-radar', name: 'Game Radar Menu', author: 'Wicked-Builder (premade)',
+    description: '2D radar with enemy/ally dots, range and size sliders. 640×460 jetbrains font menu.',
+    tags: ['dark', 'cyan', 'radar', 'game', 'premade'], size: [640, 460],
+    approximate: false, build: gameRadar,
+  },
+  {
+    id: 'game-norecoil', name: 'Game No Recoil Menu', author: 'Wicked-Builder (premade)',
+    description: 'No recoil with X/Y sliders, no spread, rapid fire and intensity control. 660×440 jetbrains font menu.',
+    tags: ['dark', 'green', 'recoil', 'game', 'premade'], size: [660, 440],
+    approximate: false, build: gameNoRecoil,
   },
 ];
 
