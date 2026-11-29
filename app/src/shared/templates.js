@@ -317,12 +317,21 @@ const BUILDERS={
     y.pages[0].widgets.push(W('panel','pnl_cal',30,75,240,200,'',{rounding:8}));
     y.pages[0].widgets.push(W('button','btn_cal_today',30,285,60,28,'Today',{variant:'ghost'}));
   },
-  'window:filebrowser':function(y){
-    y.pages=[createPage('filebrowser','File Browser')];
-    y.startPage='filebrowser';
-    y.pages[0].widgets.push(W('text','lbl_fb_title',30,40,200,24,'File Browser',{fontSize:18,bold:true}));
-    y.pages[0].widgets.push(W('list','lst_files',30,75,240,150,'Documents|Downloads|Projects|Desktop',{itemHeight:26}));
-    y.pages[0].widgets.push(W('button','btn_fb_refresh',30,235,60,28,'Refresh',{variant:'ghost'}));
+    'window:filebrowser':function(y){
+    y.pages=[createPage('fbrw','File Browser')];
+    y.startPage='fbrw';
+    y.background={effect:'waves',count:40,opacity:0.27};
+    y.pages[0].widgets.push(W('text','fbrw_title',110,22,180,24,'File Browser',{fontSize:18,bold:true,color:'#FF6B35',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','fbrw_side',20,56,130,234,'',{rounding:8,shadow:true},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','fbrw_items',28,64,114,200,'.. (up)|projects/|dist/|assets/|notes.txt',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','fbrw_find',160,56,120,26,'',{placeholder:'Search...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','fbrw_c1',160,92,58,22,'4 items',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','fbrw_c2',224,92,56,22,'Sort A-Z',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','fbrw_detail',160,124,120,60,'C:\Users\Wick\projects - double-click to open, right-click for menu.',{fontSize:10,color:'#8B93A7'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','fbrw_hk',160,192,120,22,'Rename: F2',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','fbrw_use',160,224,120,28,'Open',{variant:'gradient',bg:'#FF6B35',bg2:'#CDDC39'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','fbrw_back',160,258,120,24,'Up One Level',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','fbrw_xtra',120,292,140,18,'Quick Toggle: G',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
   'window:terminal':function(y){
     y.pages=[createPage('terminal','Terminal')];
@@ -357,19 +366,42 @@ const BUILDERS={
     y.pages[0].widgets.push(W('button','btn_media_play',120,120,60,28,'Play',{variant:'gradient',bg:'#00E0B8'}));
     y.pages[0].widgets.push(W('button','btn_media_pause',190,120,60,28,'Pause',{variant:'ghost'}));
   },
-  'window:taskmanager':function(y){
-    y.pages=[createPage('task','Task Manager')];
-    y.startPage='task';
-    y.pages[0].widgets.push(W('text','lbl_task_title',30,40,200,24,'Task Manager',{fontSize:18,bold:true}));
-    y.pages[0].widgets.push(W('list','lst_tasks',30,75,240,150,'explorer.exe|chrome.exe|taskmgr.exe|Wicked-Builder.exe',{itemHeight:26}));
-    y.pages[0].widgets.push(W('button','btn_task_kill',30,235,60,28,'Kill',{variant:'outline',bg:'#FFFFFF'}));
+    'window:taskmanager':function(y){
+    y.pages=[createPage('tskm','Task Manager')];
+    y.startPage='tskm';
+    y.background={effect:'plasma',count:47,opacity:0.30};
+    y.pages[0].widgets.push(W('text','tskm_title',110,22,180,24,'Task Manager',{fontSize:18,bold:true,color:'#00BCD4',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','tskm_k1',20,60,80,34,'CPU 34%',{fontSize:22,bold:true,color:'#00BCD4'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','tskm_k2',110,60,80,34,'RAM 61%',{fontSize:22,bold:true,color:'#00FFFF'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','tskm_k3',200,60,80,34,'GPU 22%',{fontSize:22,bold:true,color:'#00BCD4'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','tskm_p1',20,100,80,8,'',{value:0.34},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','tskm_p2',110,100,80,8,'',{value:0.61},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','tskm_p3',200,100,80,8,'',{value:0.22},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','tskm_ring',170,130,60,60,'Processes 148',{value:70,max:100,thickness:5},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','tskm_log',20,132,140,120,'wicked.exe 12%|discord.exe 8%|game.exe 41%',{itemHeight:22},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','tskm_go',20,266,126,30,'End Task',{variant:'gradient',bg:'#00BCD4',bg2:'#00FFFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','tskm_bar',154,272,126,18,'uptime 2d 4h - 148 processes',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','tskm_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','tskm_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','tskm_xtra_2',20,316,90,18,'Quick: G',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
   },
-  'window:notifications':function(y){
-    y.pages=[createPage('notif','Notifications')];
-    y.startPage='notif';
-    y.pages[0].widgets.push(W('text','lbl_notif_title',30,40,200,24,'Notifications',{fontSize:18,bold:true}));
-    y.pages[0].widgets.push(W('list','lst_notifs',30,75,240,150,'Build finished|Update available|New login|Settings changed',{itemHeight:26}));
-    y.pages[0].widgets.push(W('button','btn_notif_clear',30,235,60,28,'Clear All',{variant:'ghost'}));
+    'window:notifications':function(y){
+    y.pages=[createPage('ntfy','Notification Center')];
+    y.startPage='ntfy';
+    y.background={effect:'aurora',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','ntfy_title',110,22,180,24,'Notification Center',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','ntfy_b1',20,56,120,24,'3 new',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','ntfy_b2',150,56,130,24,'1 app',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','ntfy_s1',20,94,220,20,'Do not disturb',{on:true},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','ntfy_s2',20,122,220,20,'Play sounds',{on:false},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','ntfy_c1',20,150,220,18,'Show previews',{value:false},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','ntfy_c1',20,178,80,20,'App',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','ntfy_c2',106,178,80,20,'System',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','ntfy_c3',192,178,88,20,'Social',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','ntfy_ack',20,210,260,30,'Mark All Read',{variant:'outline',bg:'#F44336'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','ntfy_bar',20,252,260,20,'quiet hours 23:00 - 07:00',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','ntfy_xtra',20,292,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','ntfy_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
   },
   'window:search':function(y){
     y.pages=[createPage('search','Search')];
@@ -432,23 +464,36 @@ const BUILDERS={
     y.pages[0].widgets.push(W('progress','prg_load',70,140,260,6,'',{value:0,fill:'#FF00FF',fill2:'#00FFFF',gradient:true},{anim:{type:'fade',delay:0.1,duration:0.6}}));
     y.pages[0].widgets.push(W('text','lbl_status',80,155,240,12,'loading in the vapor zone',{fontSize:10,color:'#FF00FF',align:'center'},{anim:{type:'fade',delay:0.15,duration:0.6}}));
   },
-  'loader:darkmode':function(y){
-    y.pages=[createPage('main','Main')];
-    y.startPage='main';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('panel','pnl_card',120,80,160,180,'',{rounding:12,shadow:true},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('text','lbl_title',140,100,120,24,'Dark Mode',{fontSize:18,bold:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('switch','tgl_dark',140,140,120,20,'Dark Mode',{on:true},{anim:{type:'fade',delay:0.1,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply',140,180,120,32,'Apply',{variant:'gradient',bg:'#00E0B8'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:darkmode':function(y){
+    y.pages=[createPage('dkmd','Dark Mode Switch')];
+    y.startPage='dkmd';
+    y.background={effect:'tunnel',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','dkmd_title',110,22,180,24,'Dark Mode Switch',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('avatar','dkmd_ava',180,56,44,44,'DK',{shape:'circle',accent:'#7C4DFF'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','dkmd_b1',150,108,50,20,'NIGHT',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','dkmd_b2',206,108,50,20,'AMOLED',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','dkmd_t1',30,60,170,20,'True black',{checked:true,on:'On',off:'Off'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','dkmd_t2',30,90,170,20,'Dim accents',{checked:false,on:'On',off:'Off'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','dkmd_xp',30,124,260,10,'',{value:0.2},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','dkmd_xpLbl',30,140,260,14,'Intensity',{fontSize:10,color:'#8B93A7'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','dkmd_feed',30,162,260,80,'Accent: #7C4DFF|Wallpaper: nebula|Widgets: dimmed',{itemHeight:20},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','dkmd_save',30,252,260,30,'Lights Out',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:lightmode':function(y){
-    y.pages=[createPage('main','Main')];
-    y.startPage='main';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('panel','pnl_card',120,80,160,180,'',{rounding:12,bg:'#FFFFFF',bg2:'#F0F0F0',shadow:true},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('text','lbl_title',140,100,120,24,'Light Mode',{fontSize:18,bold:true,color:'#181A1D'},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('switch','tgl_light',140,140,120,20,'Light Mode',{on:true},{anim:{type:'fade',delay:0.1,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply',140,180,120,32,'Apply',{variant:'gradient',bg:'#00E0B8',color:'#181A1D'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:lightmode':function(y){
+    y.pages=[createPage('ltmd','Light Mode Switch')];
+    y.startPage='ltmd';
+    y.background={effect:'lightning',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','ltmd_title',110,22,180,24,'Light Mode Switch',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('avatar','ltmd_ava',180,56,44,44,'LT',{shape:'circle',accent:'#8BC34A'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','ltmd_b1',150,108,50,20,'DAY',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','ltmd_b2',206,108,50,20,'LCD',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','ltmd_t1',30,60,170,20,'Paper white',{checked:true,on:'On',off:'Off'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','ltmd_t2',30,90,170,20,'Bold text',{checked:false,on:'On',off:'Off'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','ltmd_xp',30,124,260,10,'',{value:0.85},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','ltmd_xpLbl',30,140,260,14,'Intensity',{fontSize:10,color:'#8B93A7'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','ltmd_feed',30,162,260,80,'Accent: #FF6B35|Wallpaper: dawn|Widgets: crisp',{itemHeight:20},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','ltmd_save',30,252,260,30,'Sunrise',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','ltmd_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
   'loader:gaming':function(y){
     y.pages=[createPage('main','Main')];
@@ -797,68 +842,111 @@ const BUILDERS={
     y.pages[0].widgets.push(W('slider','ammo_count',100,160,280,32,'Ammo Count',{min:0,max:999,value:999},{anim:{type:'fade',delay:0.1,duration:0.4}}));
     y.pages[0].widgets.push(W('button','btn_apply_ammo',100,210,280,34,'Apply Ammo',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
   },
-  'loader:game-health':function(y){
-    y.pages=[createPage('health','Health')];
-    y.startPage='health';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Health',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_health_en',100,100,120,20,'Infinite Health',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','health_value',100,130,280,32,'Health Value',{min:1,max:999,value:100},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_health',100,180,280,34,'Apply Health',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-health':function(y){
+    y.pages=[createPage('vital','Vitals Monitor')];
+    y.startPage='vital';
+    y.background={effect:'shapes',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','vital_title',110,22,180,24,'Vitals Monitor',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','vital_events',20,56,260,110,'00:00 session start|01:12 heal +35|02:40 damage -12|03:08 regen active',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','vital_p1',20,178,126,8,'',{value:0.9},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','vital_p2',154,178,126,8,'',{value:0.45},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','vital_b1',20,196,80,20,'HP 100%',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','vital_b2',106,196,80,20,'Regen on',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','vital_spin',226,214,34,34,'',{variant:'ring',color:'#7C4DFF',color2:'#FFD700'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','vital_act',20,232,190,30,'Reset Vitals',{variant:'outline',bg:'#7C4DFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','vital_bar',20,272,260,20,'vitals online - 144 fps',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-armor':function(y){
-    y.pages=[createPage('armor','Armor')];
+    'loader:game-armor':function(y){
+    y.pages=[createPage('armor','Armor Workshop')];
     y.startPage='armor';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Armor',{fontSize:18,bold:true,color:'#00E0B8',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_armor_en',100,100,120,20,'Infinite Armor',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','armor_value',100,130,280,32,'Armor Value',{min:1,max:999,value:100},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_armor',100,180,280,34,'Apply Armor',{variant:'gradient',bg:'#00E0B8'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    y.background={effect:'bubbles',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','armor_title',110,22,180,24,'Armor Workshop',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','armor_s1',20,58,260,30,'Plate thickness',{min:0,max:100,value:75},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','armor_s2',20,98,260,30,'Durability',{min:0,max:100,value:60},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','armor_s3',20,138,260,30,'Weight',{min:1,max:50,value:12},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','armor_col1',20,180,126,30,{"value":"#7C4DFF"},{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','armor_col2',154,180,126,30,{"value":"#FFD700"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','armor_chk',20,222,240,18,'Auto-repair on hit',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','armor_apply',20,250,190,30,'Forge Armor',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','armor_ring',222,244,44,44,'62%',{value:62,max:100,thickness:4},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-stamina':function(y){
-    y.pages=[createPage('stamina','Stamina')];
-    y.startPage='stamina';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Stamina',{fontSize:18,bold:true,color:'#00E0B8',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_stamina_en',100,100,120,20,'Infinite Stamina',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','stamina_value',100,130,280,32,'Stamina Value',{min:1,max:999,value:100},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_stamina',100,180,280,34,'Apply Stamina',{variant:'gradient',bg:'#00E0B8'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-stamina':function(y){
+    y.pages=[createPage('stam','Stamina Engine')];
+    y.startPage='stam';
+    y.background={effect:'lightning',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','stam_title',110,22,180,24,'Stamina Engine',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('tabs','stam_tabs',20,56,260,28,'Stamina|Sprint|Regen|Info',{variant:'pill'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','stam_opt1',20,96,126,20,'Infinite sprint',{value:true},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','stam_opt2',158,96,122,20,'Regen while moving',{value:false},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','stam_amount',20,128,260,30,'Stamina pool',{min:0,max:100,value:80},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','stam_col1',20,170,126,30,{"value":"#7C4DFF"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','stam_col2',154,170,126,30,{"value":"#FFD700"},{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','stam_apply',20,214,126,32,'Apply',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','stam_reset',154,214,126,32,'Defaults',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','stam_bar',20,260,260,20,'stamina engine ready',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-oxygen':function(y){
-    y.pages=[createPage('oxygen','Oxygen')];
-    y.startPage='oxygen';
-    y.background={effect:'droplet',opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Oxygen',{fontSize:18,bold:true,color:'#00E0B8',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_oxygen_en',100,100,120,20,'Infinite Oxygen',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','oxygen_value',100,130,280,32,'Oxygen Value',{min:1,max:999,value:100},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_oxygen',100,180,280,34,'Apply Oxygen',{variant:'gradient',bg:'#00E0B8'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-oxygen':function(y){
+    y.pages=[createPage('oxy','Oxygen Supply')];
+    y.startPage='oxy';
+    y.background={effect:'waves',count:40,opacity:0.27};
+    y.pages[0].widgets.push(W('text','oxy_title',110,22,180,24,'Oxygen Supply',{fontSize:18,bold:true,color:'#FF6B35',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','oxy_k1',20,60,80,34,'O2',{fontSize:22,bold:true,color:'#FF6B35'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','oxy_k2',110,60,80,34,'DEPTH',{fontSize:22,bold:true,color:'#CDDC39'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','oxy_k3',200,60,80,34,'TIME',{fontSize:22,bold:true,color:'#FF6B35'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','oxy_p1',20,100,80,8,'',{value:0.62},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','oxy_p2',110,100,80,8,'',{value:0.4},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','oxy_p3',200,100,80,8,'',{value:0.75},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','oxy_ring',170,130,60,60,'O2 62%',{value:62,max:100,thickness:5},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','oxy_log',20,132,140,120,'Tank 1 - full|Tank 2 - 24%|Rebreather on',{itemHeight:22},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','oxy_go',20,266,126,30,'Surface',{variant:'gradient',bg:'#FF6B35',bg2:'#CDDC39'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','oxy_bar',154,272,126,18,'depth 22m - 4:12 left',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','oxy_xtra',120,292,140,18,'Quick Toggle: G',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
-  'loader:game-hunger':function(y){
-    y.pages=[createPage('hunger','Hunger')];
-    y.startPage='hunger';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Hunger',{fontSize:18,bold:true,color:'#FFD700',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_hunger_en',100,100,120,20,'Infinite Hunger',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','hunger_value',100,130,280,32,'Hunger Value',{min:1,max:999,value:100},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_hunger',100,180,280,34,'Apply Hunger',{variant:'gradient',bg:'#FFD700'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-hunger':function(y){
+    y.pages=[createPage('hung','Hunger System')];
+    y.startPage='hung';
+    y.background={effect:'shapes',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','hung_title',110,22,180,24,'Hunger System',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','hung_filter',20,56,260,28,'Food type|Meat|Fruit|Rations|Raw',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','hung_jobs',20,94,260,120,'Meat x4 - +30 food|Fruit x7 - +12 food|Rations x2 - +50 food',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','hung_add',20,222,200,26,'',{placeholder:'Search pantry...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','hung_c1',228,224,52,20,'Fed',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','hung_c2',228,250,52,20,'Full',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','hung_spin',20,256,28,28,'',{variant:'dots',color:'#7C4DFF',color2:'#FFD700'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','hung_go',56,256,160,28,'Consume',{variant:'outline',bg:'#7C4DFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','hung_clear',222,276,58,20,'Clear',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-thirst':function(y){
-    y.pages=[createPage('thirst','Thirst')];
-    y.startPage='thirst';
-    y.background={effect:'droplet',opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Thirst',{fontSize:18,bold:true,color:'#00E0B8',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_thirst_en',100,100,120,20,'Infinite Thirst',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','thirst_value',100,130,280,32,'Thirst Value',{min:1,max:999,value:100},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_thirst',100,180,280,34,'Apply Thirst',{variant:'gradient',bg:'#00E0B8'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-thirst':function(y){
+    y.pages=[createPage('thst','Hydration Station')];
+    y.startPage='thst';
+    y.background={effect:'rings',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','thst_title',110,22,180,24,'Hydration Station',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','thst_filter',20,56,260,28,'Drink|Water|Juice|Energy|Dirty',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','thst_jobs',20,94,260,120,'Canteen 80%|Bottle 40%|Puddle - risky',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','thst_add',20,222,200,26,'',{placeholder:'Search liquids...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','thst_c1',228,224,52,20,'Hydrated',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','thst_c2',228,250,52,20,'Parched',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','thst_spin',20,256,28,28,'',{variant:'dots',color:'#F44336',color2:'#FF7F50'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','thst_go',56,256,160,28,'Drink',{variant:'outline',bg:'#F44336'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','thst_clear',222,276,58,20,'Fill',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','thst_xtra',20,292,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','thst_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-sanity':function(y){
-    y.pages=[createPage('sanity','Sanity')];
-    y.startPage='sanity';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Sanity',{fontSize:18,bold:true,color:'#FF00FF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_sanity_en',100,100,120,20,'Infinite Sanity',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','sanity_value',100,130,280,32,'Sanity Value',{min:1,max:999,value:100},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_sanity',100,180,280,34,'Apply Sanity',{variant:'gradient',bg:'#FF00FF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-sanity':function(y){
+    y.pages=[createPage('san','Sanity Monitor')];
+    y.startPage='san';
+    y.background={effect:'shapes',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','san_title',110,22,180,24,'Sanity Monitor',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','san_k1',20,60,80,34,'MIND',{fontSize:22,bold:true,color:'#7C4DFF'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','san_k2',110,60,80,34,'FOCUS',{fontSize:22,bold:true,color:'#FFD700'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','san_k3',200,60,80,34,'NERVE',{fontSize:22,bold:true,color:'#7C4DFF'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','san_p1',20,100,80,8,'',{value:0.8},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','san_p2',110,100,80,8,'',{value:0.55},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','san_p3',200,100,80,8,'',{value:0.3},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','san_ring',170,130,60,60,'Mind 55%',{value:55,max:100,thickness:5},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','san_log',20,132,140,120,'Calm state|Whispers heard|Dark zone feared',{itemHeight:22},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','san_go',20,266,126,30,'Restore',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','san_bar',154,272,126,18,'sanity 55% - stable',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
   'loader:game-infection':function(y){
     y.pages=[createPage('infection','Infection')];
@@ -878,338 +966,585 @@ const BUILDERS={
     y.pages[0].widgets.push(W('slider','radiation_range',100,130,280,32,'Radiation Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
     y.pages[0].widgets.push(W('button','btn_apply_radiation',100,180,280,34,'Apply Radiation',{variant:'gradient',bg:'#FFFF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
   },
-  'loader:game-toxicity':function(y){
-    y.pages=[createPage('toxicity','Toxicity')];
-    y.startPage='toxicity';
-    y.background={effect:'droplet',opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Toxicity',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_toxicity_en',100,100,120,20,'Toxicity ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','toxicity_range',100,130,280,32,'Toxicity Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_toxicity',100,180,280,34,'Apply Toxicity',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-toxicity':function(y){
+    y.pages=[createPage('tox','Toxicity Meter')];
+    y.startPage='tox';
+    y.background={effect:'meteors',count:40,opacity:0.27};
+    y.pages[0].widgets.push(W('text','tox_title',110,22,180,24,'Toxicity Meter',{fontSize:18,bold:true,color:'#FF6B35',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','tox_events',20,56,260,110,'Zone entered - toxic|Mask filter 60%|Antidote available',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','tox_p1',20,178,126,8,'',{value:0.34},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','tox_p2',154,178,126,8,'',{value:0.6},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','tox_b1',20,196,80,20,'TOXIC 34%',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','tox_b2',106,196,80,20,'Mask on',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','tox_spin',226,214,34,34,'',{variant:'ring',color:'#FF6B35',color2:'#CDDC39'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','tox_act',20,232,190,30,'Use Antidote',{variant:'outline',bg:'#FF6B35'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','tox_bar',20,272,260,20,'air filter 60% - green zone near',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','tox_xtra',120,292,140,18,'Quick Toggle: G',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-bleeding':function(y){
-    y.pages=[createPage('bleeding','Bleeding')];
-    y.startPage='bleeding';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Bleeding',{fontSize:18,bold:true,color:'#FF0000',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_bleeding_en',100,100,120,20,'Bleeding ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','bleeding_range',100,130,280,32,'Bleeding Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_bleeding',100,180,280,34,'Apply Bleeding',{variant:'gradient',bg:'#FF0000'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-bleeding':function(y){
+    y.pages=[createPage('bled','Bleeding Control')];
+    y.startPage='bled';
+    y.background={effect:'comet',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','bled_title',110,22,180,24,'Bleeding Control',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','bled_b1',20,56,120,24,'BLEEDING',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','bled_b2',150,56,130,24,'Stage 2',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','bled_s1',20,94,220,20,'Auto bandage',{on:true},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','bled_s2',20,122,220,20,'Pause bleed in menu',{on:false},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','bled_c1',20,150,220,18,'Alert on heavy bleed',{value:false},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','bled_c1',20,178,80,20,'Light',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','bled_c2',106,178,80,20,'Heavy',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','bled_c3',192,178,88,20,'Critical',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','bled_ack',20,210,260,30,'Bandage Now',{variant:'outline',bg:'#7C4DFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','bled_bar',20,252,260,20,'2 wounds - bandages x3',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-broken-bone':function(y){
-    y.pages=[createPage('bone','Broken Bone')];
+    'loader:game-broken-bone':function(y){
+    y.pages=[createPage('bone','Fracture Manager')];
     y.startPage='bone';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Broken Bone',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_bone_en',100,100,120,20,'Broken Bone ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','bone_range',100,130,280,32,'Bone Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_bone',100,180,280,34,'Apply Bone ESP',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    y.background={effect:'confetti',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','bone_title',110,22,180,24,'Fracture Manager',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','bone_step',20,56,260,16,'Step 1 of 3 — Splint selection',{fontSize:11,color:'#8B93A7',align:'center'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','bone_f1',20,84,260,28,'',{placeholder:'Which limb hurts?'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','bone_f2',20,120,260,28,'',{placeholder:'Splint count'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','bone_pick',20,156,260,28,'Limb|Left arm|Right arm|Left leg|Right leg',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','bone_sw',20,196,200,20,'Auto-splint',{on:true},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','bone_chk',20,224,200,20,'Walk it off (risky)',{value:false},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','bone_back',20,256,80,30,'Back',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','bone_next',104,256,176,30,'Apply Splint',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-concussion':function(y){
-    y.pages=[createPage('concussion','Concussion')];
-    y.startPage='concussion';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Concussion',{fontSize:18,bold:true,color:'#FFFF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_concussion_en',100,100,120,20,'Concussion ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','concussion_range',100,130,280,32,'Concussion Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_concussion',100,180,280,34,'Apply Concussion',{variant:'gradient',bg:'#FFFF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-concussion':function(y){
+    y.pages=[createPage('conc','Head Trauma Panel')];
+    y.startPage='conc';
+    y.background={effect:'hearts',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','conc_title',110,22,180,24,'Head Trauma Panel',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','conc_events',20,56,260,110,'Vision blur active|Ringing ears|Balance reduced',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','conc_p1',20,178,126,8,'',{value:0.35},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','conc_p2',154,178,126,8,'',{value:0.7},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','conc_b1',20,196,80,20,'Mild',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','conc_b2',106,196,80,20,'Monitored',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','conc_spin',226,214,34,34,'',{variant:'ring',color:'#8BC34A',color2:'#8BC34A'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','conc_act',20,232,190,30,'Rest & Recover',{variant:'outline',bg:'#8BC34A'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','conc_bar',20,272,260,20,'trauma level: mild',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','conc_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-poison':function(y){
-    y.pages=[createPage('poison','Poison')];
-    y.startPage='poison';
-    y.background={effect:'droplet',opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Poison',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_poison_en',100,100,120,20,'Poison ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','poison_range',100,130,280,32,'Poison Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_poison',100,180,280,34,'Apply Poison',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-poison':function(y){
+    y.pages=[createPage('poin','Poison Control')];
+    y.startPage='poin';
+    y.background={effect:'fireworks',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','poin_title',110,22,180,24,'Poison Control',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','poin_b1',20,56,120,24,'POISONED',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','poin_b2',150,56,130,24,'Dmg 2/s',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','poin_s1',20,94,220,20,'Slow heartbeat',{on:true},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','poin_s2',20,122,220,20,'Cure on timer',{on:false},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','poin_c1',20,150,220,18,'Vomit (gross but works)',{value:false},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','poin_c1',20,178,80,20,'Mild',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','poin_c2',106,178,80,20,'Bad',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','poin_c3',192,178,88,20,'Lethal',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','poin_ack',20,210,260,30,'Cure Now',{variant:'outline',bg:'#8BC34A'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','poin_bar',20,252,260,20,'antidote x1 - 24s left',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','poin_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
-  'loader:game-disease':function(y){
-    y.pages=[createPage('disease','Disease')];
-    y.startPage='disease';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Disease',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_disease_en',100,100,120,20,'Disease ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','disease_range',100,130,280,32,'Disease Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_disease',100,180,280,34,'Apply Disease',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-disease':function(y){
+    y.pages=[createPage('dise','Disease Clinic')];
+    y.startPage='dise';
+    y.background={effect:'lightning',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','dise_title',110,22,180,24,'Disease Clinic',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','dise_side',20,56,130,234,'',{rounding:8,shadow:true},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','dise_items',28,64,114,200,'Fever|Cough|Fatigue|Rash',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','dise_find',160,56,120,26,'',{placeholder:'Search...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','dise_c1',160,92,58,22,'Viral',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','dise_c2',224,92,56,22,'Bacterial',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','dise_detail',160,124,120,60,'Diagnosis: stage 1. Treatment available at clinic.',{fontSize:10,color:'#8B93A7'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','dise_hk',160,192,120,22,'Cure Hotkey: H',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','dise_use',160,224,120,28,'Treat',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','dise_back',160,258,120,24,'Quarantine',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-curse':function(y){
-    y.pages=[createPage('curse','Curse')];
-    y.startPage='curse';
-    y.background={effect:'zap',opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Curse',{fontSize:18,bold:true,color:'#FF00FF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_curse_en',100,100,120,20,'Curse ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','curse_range',100,130,280,32,'Curse Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_curse',100,180,280,34,'Apply Curse',{variant:'gradient',bg:'#FF00FF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-curse':function(y){
+    y.pages=[createPage('crse','Curse Breaker')];
+    y.startPage='crse';
+    y.background={effect:'aurora',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','crse_title',110,22,180,24,'Curse Breaker',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','crse_b1',20,56,120,24,'CURSED',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','crse_b2',150,56,130,24,'Hex lvl 2',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','crse_s1',20,94,220,20,'Break on death',{on:true},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','crse_s2',20,122,220,20,'Reflect hex',{on:false},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','crse_c1',20,150,220,18,'Ward candles',{value:false},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','crse_c1',20,178,80,20,'Voodoo',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','crse_c2',106,178,80,20,'Blood',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','crse_c3',192,178,88,20,'Moon',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','crse_ack',20,210,260,30,'Break Curse',{variant:'outline',bg:'#00FFFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','crse_bar',20,252,260,20,'hex 34% - candles lit: 3',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','crse_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','crse_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
   },
-  'loader:game-buff':function(y){
-    y.pages=[createPage('buff','Buff')];
+    'loader:game-buff':function(y){
+    y.pages=[createPage('buff','Buff Shrine')];
     y.startPage='buff';
-    y.background={effect:'sparkles',count:50,opacity:0.4};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Buff',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_buff_en',100,100,120,20,'Buff ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','buff_range',100,130,280,32,'Buff Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_buff',100,180,280,34,'Apply Buff',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    y.background={effect:'scanlines',count:18,opacity:0.33};
+    y.pages[0].widgets.push(W('text','buff_title',110,22,180,24,'Buff Shrine',{fontSize:18,bold:true,color:'#FF7F50',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','buff_k1',20,60,80,34,'ATK',{fontSize:22,bold:true,color:'#FF7F50'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','buff_k2',110,60,80,34,'DEF',{fontSize:22,bold:true,color:'#E91E63'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','buff_k3',200,60,80,34,'SPD',{fontSize:22,bold:true,color:'#FF7F50'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','buff_p1',20,100,80,8,'',{value:0.8},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','buff_p2',110,100,80,8,'',{value:0.5},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','buff_p3',200,100,80,8,'',{value:0.65},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','buff_ring',170,130,60,60,'Blessed 80%',{value:80,max:100,thickness:5},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','buff_log',20,132,140,120,'Strength +10 - 4:59|Shield +25 - 2:00|Haste +15% - 1:12',{itemHeight:22},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','buff_go',20,266,126,30,'Pray Again',{variant:'gradient',bg:'#FF7F50',bg2:'#E91E63'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','buff_bar',154,272,126,18,'shrine power 80% - next in 1h',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','buff_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','buff_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','buff_xtra_2',20,316,90,18,'Quick: G',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','buff_xtra_3',20,316,90,18,'33%',{value:33,max:100,thickness:4},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
   },
-  'loader:game-debuff':function(y){
-    y.pages=[createPage('debuff','Debuff')];
-    y.startPage='debuff';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Debuff',{fontSize:18,bold:true,color:'#FF0000',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_debuff_en',100,100,120,20,'Debuff ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','debuff_range',100,130,280,32,'Debuff Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_debuff',100,180,280,34,'Apply Debuff',{variant:'gradient',bg:'#FF0000'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-debuff':function(y){
+    y.pages=[createPage('debf','Debuff Center')];
+    y.startPage='debf';
+    y.background={effect:'shapes',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','debf_title',110,22,180,24,'Debuff Center',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','debf_find',20,54,260,26,'',{placeholder:'Filter...'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','debf_lines',20,90,260,110,'Slow -12% speed 30s|Weakness -10% dmg 45s|Blind 5s|Marked 60s',{itemHeight:20},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','debf_events',20,208,180,70,'Debuff applied|Resist rolled|Stack 2',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','debf_lvl',210,208,70,20,'3 active',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','debf_src',210,234,70,20,'Magic',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','debf_export',210,262,70,24,'Cleanse',{variant:'outline',bg:'#7C4DFF'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','debf_bar',20,288,260,16,'cleanses ready: 2',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
   },
-  'loader:game-status':function(y){
-    y.pages=[createPage('status','Status')];
-    y.startPage='status';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Status',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_status_en',100,100,120,20,'Status ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','status_range',100,130,280,32,'Status Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_status',100,180,280,34,'Apply Status',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-status':function(y){
+    y.pages=[createPage('stat','Status Board')];
+    y.startPage='stat';
+    y.background={effect:'fireworks',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','stat_title',110,22,180,24,'Status Board',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','stat_k1',20,60,80,34,'STR',{fontSize:22,bold:true,color:'#8BC34A'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','stat_k2',110,60,80,34,'AGI',{fontSize:22,bold:true,color:'#8BC34A'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','stat_k3',200,60,80,34,'INT',{fontSize:22,bold:true,color:'#8BC34A'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','stat_p1',20,100,80,8,'',{value:0.7},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','stat_p2',110,100,80,8,'',{value:0.4},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','stat_p3',200,100,80,8,'',{value:0.9},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','stat_ring',170,130,60,60,'Power 70%',{value:70,max:100,thickness:5},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','stat_log',20,132,140,120,'Buff: adrenaline|Debuff: tired|Neutral',{itemHeight:22},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','stat_go',20,266,126,30,'Optimize',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','stat_bar',154,272,126,18,'status effects: 2',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','stat_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
-  'loader:game-potions':function(y){
-    y.pages=[createPage('potions','Potions')];
-    y.startPage='potions';
-    y.background={effect:'droplet',count:40,opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Potions',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_potions_en',100,100,120,20,'Potion ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','potions_range',100,130,280,32,'Potion Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_potions',100,180,280,34,'Apply Potions',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-potions':function(y){
+    y.pages=[createPage('potn','Potion Shelf')];
+    y.startPage='potn';
+    y.background={effect:'sakura',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','potn_title',110,22,180,24,'Potion Shelf',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','potn_bal',286,24,60,20,'450 gold',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','potn_items',20,54,180,160,'Health x3 - 50g|Mana x2 - 75g|Speed x5 - 25g|Invis x1 - 200g',{itemHeight:26},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','potn_sort',210,54,70,26,'Sort|A|B|C',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','potn_qty',210,94,70,26,'Buy amount',{min:1,max:10,value:2},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','potn_c2',210,132,70,20,'',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','potn_desc',210,160,70,80,'Brewed fresh daily. Effects stack up to 3.',{fontSize:9,color:'#8B93A7'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','potn_buy',20,226,126,30,'Buy',{variant:'filled',bg:'#8BC34A'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','potn_cart',154,226,126,30,'Brew',{variant:'outline',bg:'#8BC34A'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','potn_bar',20,266,260,20,'ready - offline',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','potn_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-elixirs':function(y){
-    y.pages=[createPage('elixirs','Elixirs')];
-    y.startPage='elixirs';
-    y.background={effect:'droplet',count:40,opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Elixirs',{fontSize:18,bold:true,color:'#00E0B8',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_elixirs_en',100,100,120,20,'Elixir ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','elixirs_range',100,130,280,32,'Elixir Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_elixirs',100,180,280,34,'Apply Elixirs',{variant:'gradient',bg:'#00E0B8'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-elixirs':function(y){
+    y.pages=[createPage('elix','Elixir Almanac')];
+    y.startPage='elix';
+    y.background={effect:'matrix',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','elix_title',110,22,180,24,'Elixir Almanac',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','elix_side',20,56,130,234,'',{rounding:8,shadow:true},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','elix_items',28,64,114,200,'Elixir of Giants|Elixir of Breath|Philosopher Mix',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','elix_find',160,56,120,26,'',{placeholder:'Search...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','elix_c1',160,92,58,22,'Legendary',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','elix_c2',224,92,56,22,'Brewing',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','elix_detail',160,124,120,60,'Aged 30 days. Effects last a full raid cycle.',{fontSize:10,color:'#8B93A7'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','elix_hk',160,192,120,22,'Quaff: E',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','elix_use',160,224,120,28,'Quaff',{variant:'gradient',bg:'#00FFFF',bg2:'#39FF88'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','elix_back',160,258,120,24,'Age More',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','elix_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','elix_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
-  'loader:game-scrolls':function(y){
-    y.pages=[createPage('scrolls','Scrolls')];
-    y.startPage='scrolls';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Scrolls',{fontSize:18,bold:true,color:'#FFD700',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_scrolls_en',100,100,120,20,'Scroll ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','scrolls_range',100,130,280,32,'Scroll Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_scrolls',100,180,280,34,'Apply Scrolls',{variant:'gradient',bg:'#FFD700'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-scrolls':function(y){
+    y.pages=[createPage('scrl','Scroll Vault')];
+    y.startPage='scrl';
+    y.background={effect:'sakura',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','scrl_title',110,22,180,24,'Scroll Vault',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','scrl_side',20,56,130,234,'',{rounding:8,shadow:true},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','scrl_items',28,64,114,200,'Scroll of Fire|Scroll of Frost|Scroll of Ward|Scroll of Flight',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','scrl_find',160,56,120,26,'',{placeholder:'Search...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','scrl_c1',160,92,58,22,'Common',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','scrl_c2',224,92,56,22,'Rare',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','scrl_detail',160,124,120,60,'Arcane scrolls ready to inscribe. Ink level 80%.',{fontSize:10,color:'#8B93A7'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','scrl_hk',160,192,120,22,'Inscribe: R',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','scrl_use',160,224,120,28,'Inscribe',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','scrl_back',160,258,120,24,'Burn',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','scrl_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-tomes':function(y){
-    y.pages=[createPage('tomes','Tomes')];
-    y.startPage='tomes';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Tomes',{fontSize:18,bold:true,color:'#8B5CF6',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_tomes_en',100,100,120,20,'Tome ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','tomes_range',100,130,280,32,'Tome Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_tomes',100,180,280,34,'Apply Tomes',{variant:'gradient',bg:'#8B5CF6'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-tomes':function(y){
+    y.pages=[createPage('tome','Tome Library')];
+    y.startPage='tome';
+    y.background={effect:'bubbles',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','tome_title',110,22,180,24,'Tome Library',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('tabs','tome_tabs',20,56,260,26,'Tomes|Chapters|Index|Info',{variant:'segment'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','tome_tools',20,92,150,150,'Tome of Storms|Tome of Shadows|Tome of Light',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','tome_mode',180,92,100,26,'Element|Air|Earth|Fire|Water',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','tome_level',180,128,100,26,'Reading level',{min:0,max:100,value:40},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','tome_auto',180,162,100,20,'Auto-study',{on:true},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','tome_col',180,192,100,28,{"value":"#7C4DFF"},{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','tome_run',20,254,126,30,'Study',{variant:'filled',bg:'#7C4DFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','tome_bar',154,258,126,20,'3 tomes - 1 unread',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-grimoires':function(y){
-    y.pages=[createPage('grimoires','Grimoires')];
-    y.startPage='grimoires';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Grimoires',{fontSize:18,bold:true,color:'#FF00FF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_grimoires_en',100,100,120,20,'Grimoire ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','grimoires_range',100,130,280,32,'Grimoire Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_grimoires',100,180,280,34,'Apply Grimoires',{variant:'gradient',bg:'#FF00FF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-grimoires':function(y){
+    y.pages=[createPage('grim','Grimoire Binder')];
+    y.startPage='grim';
+    y.background={effect:'fireworks',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','grim_title',110,22,180,24,'Grimoire Binder',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','grim_left',20,54,126,220,'',{rounding:8},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','grim_right',154,54,126,220,'',{rounding:8},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','grim_src',28,62,110,150,'Fire Bolt|Ice Lance|Storm Call',{itemHeight:22},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','grim_dst',162,62,110,150,'Bound: Fire Bolt|Empty slot|Empty slot',{itemHeight:22},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','grim_scale',28,224,110,26,'Bind power',{min:0,max:100,value:65},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','grim_swap',162,224,110,22,'Swap: Q',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','grim_go',20,286,126,26,'Bind Spell',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','grim_no',154,286,126,26,'Unbind',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-spellbook':function(y){
-    y.pages=[createPage('spellbook','Spellbook')];
-    y.startPage='spellbook';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Spellbook',{fontSize:18,bold:true,color:'#8B5CF6',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_spellbook_en',100,100,120,20,'Spellbook ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','spellbook_range',100,130,280,32,'Spellbook Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_spellbook',100,180,280,34,'Apply Spellbook',{variant:'gradient',bg:'#8B5CF6'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-spellbook':function(y){
+    y.pages=[createPage('spbk','Spellbook Reader')];
+    y.startPage='spbk';
+    y.background={effect:'rings',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','spbk_title',110,22,180,24,'Spellbook Reader',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','spbk_find',20,54,260,26,'',{placeholder:'Filter...'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','spbk_lines',20,90,260,110,'Page 1: Ignite|Page 2: Frost Nova|Page 3: Blink|Page 4: Mirror',{itemHeight:20},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','spbk_events',20,208,180,70,'Opened book|Learned Ignite|Mana low',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','spbk_lvl',210,208,70,20,'4 pages',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','spbk_src',210,234,70,20,'Arcane',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','spbk_export',210,262,70,24,'Learn',{variant:'outline',bg:'#8BC34A'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','spbk_bar',20,288,260,16,'book lvl 3 - arcane',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','spbk_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-magic':function(y){
-    y.pages=[createPage('magic','Magic')];
-    y.startPage='magic';
-    y.background={effect:'zap',count:30,opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Magic',{fontSize:18,bold:true,color:'#FF00FF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_magic_en',100,100,120,20,'Magic ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','magic_range',100,130,280,32,'Magic Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_magic',100,180,280,34,'Apply Magic',{variant:'gradient',bg:'#FF00FF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-magic':function(y){
+    y.pages=[createPage('magc','Magic Mastery')];
+    y.startPage='magc';
+    y.background={effect:'meteors',count:47,opacity:0.30};
+    y.pages[0].widgets.push(W('text','magc_title',110,22,180,24,'Magic Mastery',{fontSize:18,bold:true,color:'#00BCD4',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','magc_s1',20,58,260,30,'Mana regen',{min:0,max:100,value:70},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','magc_s2',20,98,260,30,'Spell power',{min:0,max:100,value:55},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','magc_s3',20,138,260,30,'Cast speed',{min:1,max:50,value:40},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','magc_col1',20,180,126,30,{"value":"#00BCD4"},{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','magc_col2',154,180,126,30,{"value":"#00FFFF"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','magc_chk',20,222,240,18,'Arcane echo',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','magc_apply',20,250,190,30,'Channel',{variant:'gradient',bg:'#00BCD4',bg2:'#00FFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','magc_ring',222,244,44,44,'Mana 70%',{value:70,max:100,thickness:4},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','magc_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','magc_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-alchemy':function(y){
-    y.pages=[createPage('alchemy','Alchemy')];
-    y.startPage='alchemy';
-    y.background={effect:'droplet',count:30,opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Alchemy',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_alchemy_en',100,100,120,20,'Alchemy ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','alchemy_range',100,130,280,32,'Alchemy Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_alchemy',100,180,280,34,'Apply Alchemy',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-alchemy':function(y){
+    y.pages=[createPage('alch','Alchemy Workbench')];
+    y.startPage='alch';
+    y.background={effect:'hearts',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','alch_title',110,22,180,24,'Alchemy Workbench',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','alch_step',20,56,260,16,'Step 1 of 3 — Recipe select',{fontSize:11,color:'#8B93A7',align:'center'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','alch_f1',20,84,260,28,'',{placeholder:'Ingredient A'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','alch_f2',20,120,260,28,'',{placeholder:'Ingredient B'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','alch_pick',20,156,260,28,'Base|Water|Oil|Mercury',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','alch_sw',20,196,200,20,'Double batch',{on:true},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','alch_chk',20,224,200,20,'Use catalyst',{value:false},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','alch_back',20,256,80,30,'Back',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','alch_next',104,256,176,30,'Brew Batch',{variant:'gradient',bg:'#F44336',bg2:'#FF7F50'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','alch_xtra',20,292,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','alch_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-enchanting':function(y){
-    y.pages=[createPage('enchanting','Enchanting')];
-    y.startPage='enchanting';
-    y.background={effect:'sparkles',count:40,opacity:0.4};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Enchanting',{fontSize:18,bold:true,color:'#FFD700',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_enchanting_en',100,100,120,20,'Enchanting ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','enchanting_range',100,130,280,32,'Enchanting Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_enchanting',100,180,280,34,'Apply Enchanting',{variant:'gradient',bg:'#FFD700'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-enchanting':function(y){
+    y.pages=[createPage('ench','Enchanting Table')];
+    y.startPage='ench';
+    y.background={effect:'scanlines',count:40,opacity:0.27};
+    y.pages[0].widgets.push(W('text','ench_title',110,22,180,24,'Enchanting Table',{fontSize:18,bold:true,color:'#FF6B35',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('tabs','ench_tabs',20,56,260,28,'Weapon|Armor|Tools|Info',{variant:'pill'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','ench_opt1',20,96,126,20,'Use lapis',{value:true},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','ench_opt2',158,96,122,20,'Preserve item',{value:false},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','ench_amount',20,128,260,30,'Enchant level',{min:0,max:100,value:30},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','ench_col1',20,170,126,30,{"value":"#FF6B35"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','ench_col2',154,170,126,30,{"value":"#CDDC39"},{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','ench_apply',20,214,126,32,'Enchant',{variant:'gradient',bg:'#FF6B35',bg2:'#CDDC39'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','ench_reset',154,214,126,32,'Close Book',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','ench_bar',20,260,260,20,'bookshelves 15 - lvl 30 max',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','ench_xtra',120,292,140,18,'Quick Toggle: G',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-smithing':function(y){
-    y.pages=[createPage('smithing','Smithing')];
-    y.startPage='smithing';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Smithing',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_smithing_en',100,100,120,20,'Smithing ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','smithing_range',100,130,280,32,'Smithing Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_smithing',100,180,280,34,'Apply Smithing',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-smithing':function(y){
+    y.pages=[createPage('smit','Smithing Bench')];
+    y.startPage='smit';
+    y.background={effect:'aurora',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','smit_title',110,22,180,24,'Smithing Bench',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','smit_k1',20,60,80,34,'IRON',{fontSize:22,bold:true,color:'#F44336'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','smit_k2',110,60,80,34,'COAL',{fontSize:22,bold:true,color:'#FF7F50'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','smit_k3',200,60,80,34,'XP',{fontSize:22,bold:true,color:'#F44336'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','smit_p1',20,100,80,8,'',{value:0.6},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','smit_p2',110,100,80,8,'',{value:0.8},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','smit_p3',200,100,80,8,'',{value:0.35},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','smit_ring',170,130,60,60,'Forge 35%',{value:35,max:100,thickness:5},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','smit_log',20,132,140,120,'Sword - ready|Axe - 50%|Dagger - queued',{itemHeight:22},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','smit_go',20,266,126,30,'Forge Item',{variant:'gradient',bg:'#F44336',bg2:'#FF7F50'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','smit_bar',154,272,126,18,'forge hot - 1200c',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','smit_xtra',20,292,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','smit_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
   },
-  'loader:game-crafting':function(y){
-    y.pages=[createPage('crafting','Crafting')];
-    y.startPage='crafting';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Crafting',{fontSize:18,bold:true,color:'#FFFF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_crafting_en',100,100,120,20,'Crafting ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','crafting_range',100,130,280,32,'Crafting Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_crafting',100,180,280,34,'Apply Crafting',{variant:'gradient',bg:'#FFFF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-crafting':function(y){
+    y.pages=[createPage('crft','Crafting Station')];
+    y.startPage='crft';
+    y.background={effect:'confetti',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','crft_title',110,22,180,24,'Crafting Station',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','crft_filter',20,56,260,28,'Station|Workbench|Anvil|Altar',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','crft_jobs',20,94,260,120,'Rope x2 - ready|Torch x5 - ready|Bandage - missing cloth',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','crft_add',20,222,200,26,'',{placeholder:'Search recipes...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','crft_c1',228,224,52,20,'4 ready',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','crft_c2',228,250,52,20,'1 missing',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','crft_spin',20,256,28,28,'',{variant:'dots',color:'#8BC34A',color2:'#8BC34A'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','crft_go',56,256,160,28,'Craft All',{variant:'outline',bg:'#8BC34A'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','crft_clear',222,276,58,20,'Stop',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','crft_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-blacksmith':function(y){
-    y.pages=[createPage('blacksmith','Blacksmith')];
-    y.startPage='blacksmith';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Blacksmith',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_blacksmith_en',100,100,120,20,'Blacksmith ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','blacksmith_range',100,130,280,32,'Blacksmith Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_blacksmith',100,180,280,34,'Apply Blacksmith',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-blacksmith':function(y){
+    y.pages=[createPage('blks','Blacksmith Forge')];
+    y.startPage='blks';
+    y.background={effect:'hearts',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','blks_title',110,22,180,24,'Blacksmith Forge',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('tabs','blks_tabs',20,56,260,28,'Forge|Anvil|Quench|Info',{variant:'pill'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','blks_opt1',20,96,126,20,'Auto-quench',{value:true},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','blks_opt2',158,96,122,20,'Keep furnace lit',{on:true},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','blks_amount',20,128,260,30,'Furnace heat',{min:0,max:100,value:85},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','blks_col1',20,170,126,30,{"value":"#8BC34A"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','blks_col2',154,170,126,30,{"value":"#8BC34A"},{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','blks_apply',20,214,126,32,'Hammer Time',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','blks_reset',154,214,126,32,'Douse',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','blks_bar',20,260,260,20,'anvil ready',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-jeweler':function(y){
-    y.pages=[createPage('jeweler','Jeweler')];
-    y.startPage='jeweler';
-    y.background={effect:'sparkles',count:40,opacity:0.4};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Jeweler',{fontSize:18,bold:true,color:'#FFD700',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_jeweler_en',100,100,120,20,'Jeweler ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','jeweler_range',100,130,280,32,'Jeweler Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_jeweler',100,180,280,34,'Apply Jeweler',{variant:'gradient',bg:'#FFD700'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-jeweler':function(y){
+    y.pages=[createPage('jewl','Jeweler Atelier')];
+    y.startPage='jewl';
+    y.background={effect:'sakura',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','jewl_title',110,22,180,24,'Jeweler Atelier',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','jewl_left',20,54,126,220,'',{rounding:8},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','jewl_right',154,54,126,220,'',{rounding:8},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','jewl_src',28,62,110,150,'Ruby - flawless|Sapphire - fine|Emerald - chipped',{itemHeight:22},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','jewl_dst',162,62,110,150,'Socket 1: Ruby|Socket 2: empty|Socket 3: empty',{itemHeight:22},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','jewl_scale',28,224,110,26,'Cut precision',{min:0,max:100,value:55},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','jewl_swap',162,224,110,22,'Socket: S',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','jewl_go',20,286,126,26,'Set Gem',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','jewl_no',154,286,126,26,'Polish',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','jewl_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-engineer':function(y){
-    y.pages=[createPage('engineer','Engineer')];
-    y.startPage='engineer';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Engineer',{fontSize:18,bold:true,color:'#00E0B8',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_engineer_en',100,100,120,20,'Engineer ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','engineer_range',100,130,280,32,'Engineer Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_engineer',100,180,280,34,'Apply Engineer',{variant:'gradient',bg:'#00E0B8'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-engineer':function(y){
+    y.pages=[createPage('engi','Engineering Bay')];
+    y.startPage='engi';
+    y.background={effect:'confetti',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','engi_title',110,22,180,24,'Engineering Bay',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','engi_s1',20,58,260,30,'Turret damage',{min:0,max:250,value:120},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','engi_s2',20,98,260,30,'Deploy range',{min:0,max:100,value:45},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','engi_s3',20,138,260,30,'Cooldown',{min:1,max:50,value:8},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','engi_col1',20,180,126,30,{"value":"#8BC34A"},{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','engi_col2',154,180,126,30,{"value":"#8BC34A"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','engi_chk',20,222,240,18,'Auto-repair turrets',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','engi_apply',20,250,190,30,'Deploy',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','engi_ring',222,244,44,44,'Turrets 3/5',{value:60,max:100,thickness:4},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','engi_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-artificer':function(y){
-    y.pages=[createPage('artificer','Artificer')];
-    y.startPage='artificer';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Artificer',{fontSize:18,bold:true,color:'#8B5CF6',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_artificer_en',100,100,120,20,'Artificer ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','artificer_range',100,130,280,32,'Artificer Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_artificer',100,180,280,34,'Apply Artificer',{variant:'gradient',bg:'#8B5CF6'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-artificer':function(y){
+    y.pages=[createPage('arti','Artificer Lab')];
+    y.startPage='arti';
+    y.background={effect:'grid',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','arti_title',110,22,180,24,'Artificer Lab',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','arti_side',20,56,130,234,'',{rounding:8,shadow:true},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','arti_items',28,64,114,200,'Runed Gauntlet|Clockwork Bow|Arcane Lens',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','arti_find',160,56,120,26,'',{placeholder:'Search...'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','arti_c1',160,92,58,22,'Epic',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','arti_c2',224,92,56,22,'Beta',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','arti_detail',160,124,120,60,'Infusion stability at 78%. Do not overcharge.',{fontSize:10,color:'#8B93A7'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','arti_hk',160,192,120,22,'Infuse: F',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','arti_use',160,224,120,28,'Infuse',{variant:'gradient',bg:'#F44336',bg2:'#FF7F50'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','arti_back',160,258,120,24,'Salvage',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','arti_xtra',20,292,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','arti_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
-  'loader:game-runecrafter':function(y){
-    y.pages=[createPage('runecrafter','Runecrafter')];
-    y.startPage='runecrafter';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Runecrafter',{fontSize:18,bold:true,color:'#FF00FF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_runecrafter_en',100,100,120,20,'Runecrafter ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','runecrafter_range',100,130,280,32,'Runecrafter Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_runecrafter',100,180,280,34,'Apply Runecrafter',{variant:'gradient',bg:'#FF00FF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-runecrafter':function(y){
+    y.pages=[createPage('rune','Runecrafter Desk')];
+    y.startPage='rune';
+    y.background={effect:'confetti',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','rune_title',110,22,180,24,'Runecrafter Desk',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','rune_bal',286,24,60,20,'120 gold',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','rune_items',20,54,180,160,'Rune of Power - 2|Rune of Ward - 5|Rune of Speed - 1|Blank Rune - 20',{itemHeight:26},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','rune_sort',210,54,70,26,'Sort|A|B|C',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','rune_qty',210,94,70,26,'Batch size',{min:1,max:10,value:3},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','rune_c2',210,132,70,20,'',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','rune_desc',210,160,70,80,'Chalk and essence stocked. Bind runes into gear here.',{fontSize:9,color:'#8B93A7'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','rune_buy',20,226,126,30,'Craft Runes',{variant:'filled',bg:'#7C4DFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','rune_cart',154,226,126,30,'Sell',{variant:'outline',bg:'#FFD700'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','rune_bar',20,266,260,20,'ready - offline',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-alchemist':function(y){
-    y.pages=[createPage('alchemist','Alchemist')];
-    y.startPage='alchemist';
-    y.background={effect:'droplet',count:40,opacity:0.3};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Alchemist',{fontSize:18,bold:true,color:'#00FF00',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_alchemist_en',100,100,120,20,'Alchemist ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','alchemist_range',100,130,280,32,'Alchemist Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_alchemist',100,180,280,34,'Apply Alchemist',{variant:'gradient',bg:'#00FF00'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-alchemist':function(y){
+    y.pages=[createPage('alch2','Master Alchemist')];
+    y.startPage='alch2';
+    y.background={effect:'rings',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','alch2_title',110,22,180,24,'Master Alchemist',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('tabs','alch2_tabs',20,56,260,26,'Cauldron|Recipes|Effects|Info',{variant:'segment'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','alch2_tools',20,92,150,150,'Transmute lead|Elixir queue|Distill moonwater',{itemHeight:24},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','alch2_mode',180,92,100,26,'Cauldron|Small|Large|Arcane',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','alch2_level',180,128,100,26,'Heat',{min:0,max:100,value:60},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','alch2_auto',180,162,100,20,'Stir automatically',{on:true},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','alch2_col',180,192,100,28,{"value":"#8BC34A"},{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','alch2_run',20,254,126,30,'Brew',{variant:'filled',bg:'#8BC34A'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','alch2_bar',154,258,126,20,'cauldron 60% - no explosions',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','alch2_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-miner':function(y){
-    y.pages=[createPage('miner','Miner')];
-    y.startPage='miner';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Miner',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_miner_en',100,100,120,20,'Miner ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','miner_range',100,130,280,32,'Miner Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_miner',100,180,280,34,'Apply Miner',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-miner':function(y){
+    y.pages=[createPage('mine','Mining Rig')];
+    y.startPage='mine';
+    y.background={effect:'confetti',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','mine_title',110,22,180,24,'Mining Rig',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','mine_events',20,56,260,110,'Shaft A - iron found|Shaft B - coal found|Shaft C - collapsed',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','mine_p1',20,178,126,8,'',{value:0.5},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','mine_p2',154,178,126,8,'',{value:0.2},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mine_b1',20,196,80,20,'3 claims',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mine_b2',106,196,80,20,'Depth 40m',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','mine_spin',226,214,34,34,'',{variant:'ring',color:'#F44336',color2:'#FF7F50'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','mine_act',20,232,190,30,'Dig Deeper',{variant:'outline',bg:'#F44336'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','mine_bar',20,272,260,20,'pickaxe 92% - ore 14',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mine_xtra',20,292,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mine_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-smelter':function(y){
-    y.pages=[createPage('smelter','Smelter')];
-    y.startPage='smelter';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Smelter',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_smelter_en',100,100,120,20,'Smelter ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','smelter_range',100,130,280,32,'Smelter Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_smelter',100,180,280,34,'Apply Smelter',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-smelter':function(y){
+    y.pages=[createPage('smel','Smelter Control')];
+    y.startPage='smel';
+    y.background={effect:'hearts',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','smel_title',110,22,180,24,'Smelter Control',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('tabs','smel_tabs',20,56,260,28,'Furnace|Output|Fuel|Info',{variant:'pill'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','smel_opt1',20,96,126,20,'Continuous pour',{value:true},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','smel_opt2',158,96,122,20,'Auto fuel feed',{value:false},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','smel_amount',20,128,260,30,'Temperature',{min:0,max:100,value:90},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','smel_col1',20,170,126,30,{"value":"#F44336"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','smel_col2',154,170,126,30,{"value":"#FF7F50"},{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','smel_apply',20,214,126,32,'Smelt',{variant:'gradient',bg:'#F44336',bg2:'#FF7F50'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','smel_reset',154,214,126,32,'Cool Down',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','smel_bar',20,260,260,20,'ingots ready: 6',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','smel_xtra',20,292,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-forger':function(y){
-    y.pages=[createPage('forger','Forger')];
-    y.startPage='forger';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Forger',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_forger_en',100,100,120,20,'Forger ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','forger_range',100,130,280,32,'Forger Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_forger',100,180,280,34,'Apply Forger',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-forger':function(y){
+    y.pages=[createPage('forg','Weapon Forge')];
+    y.startPage='forg';
+    y.background={effect:'fireworks',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','forg_title',110,22,180,24,'Weapon Forge',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','forg_step',20,56,260,16,'Step 1 of 3 — Blueprint select',{fontSize:11,color:'#8B93A7',align:'center'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','forg_f1',20,84,260,28,'',{placeholder:'Weapon name'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','forg_f2',20,120,260,28,'',{placeholder:'Enchant rune'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','forg_pick',20,156,260,28,'Blueprint|Longsword|Warhammer|Dagger',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','forg_sw',20,196,200,20,'Masterwork attempt',{on:true},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','forg_chk',20,224,200,20,'Use coal x2',{value:false},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','forg_back',20,256,80,30,'Back',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','forg_next',104,256,176,30,'Begin Forging',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','forg_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-sharpener':function(y){
-    y.pages=[createPage('sharpener','Sharpener')];
-    y.startPage='sharpener';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Sharpener',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_sharpener_en',100,100,120,20,'Sharpener ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','sharpener_range',100,130,280,32,'Sharpener Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_sharpener',100,180,280,34,'Apply Sharpener',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-sharpener':function(y){
+    y.pages=[createPage('shrp','Sharpening Wheel')];
+    y.startPage='shrp';
+    y.background={effect:'fireworks',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','shrp_title',110,22,180,24,'Sharpening Wheel',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','shrp_play',20,54,150,170,'Blade slots|Sword 92%|Axe 61%|Knife 40%',{itemHeight:24},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','shrp_ring',190,60,54,54,'Whet 61%',{value:61,max:100,thickness:5},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','shrp_loop',182,126,110,20,'Auto-oil',{checked:true,on:'On',off:'Off'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','shrp_vol',182,154,110,26,'Wheel speed',{min:0,max:100,value:70},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','shrp_pos',20,234,260,8,'',{value:0.61},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','shrp_play',20,252,126,28,'Sharpen',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','shrp_stop',154,252,126,28,'Halt',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','shrp_bar',20,286,260,16,'grinding - sparks 40%',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-blade-master':function(y){
-    y.pages=[createPage('blademaster','Blade Master')];
-    y.startPage='blademaster';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Blade Master',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_blademaster_en',100,100,120,20,'Blade Master ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','blademaster_range',100,130,280,32,'Blade Master Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_blademaster',100,180,280,34,'Apply Blade Master',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-blade-master':function(y){
+    y.pages=[createPage('bldm','Blade Mastery Dojo')];
+    y.startPage='bldm';
+    y.background={effect:'waves',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','bldm_title',110,22,180,24,'Blade Mastery Dojo',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','bldm_s1',20,58,260,30,'Blade reach',{min:0,max:30,value:18},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','bldm_s2',20,98,260,30,'Swing speed',{min:0,max:100,value:65},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','bldm_s3',20,138,260,30,'Crit chance',{min:1,max:50,value:22},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','bldm_col1',20,180,126,30,{"value":"#F44336"},{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','bldm_col2',154,180,126,30,{"value":"#FF7F50"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','bldm_chk',20,222,240,18,'Parry assist',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','bldm_apply',20,250,190,30,'Enter Dojo',{variant:'gradient',bg:'#F44336',bg2:'#FF7F50'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','bldm_ring',222,244,44,44,'Mastery 72%',{value:72,max:100,thickness:4},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','bldm_xtra',20,292,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','bldm_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
-  'loader:game-sword-master':function(y){
-    y.pages=[createPage('swordmaster','Sword Master')];
-    y.startPage='swordmaster';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Sword Master',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_swordmaster_en',100,100,120,20,'Sword Master ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','swordmaster_range',100,130,280,32,'Sword Master Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_swordmaster',100,180,280,34,'Apply Sword Master',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-sword-master':function(y){
+    y.pages=[createPage('swdm','Swordmaster Arena')];
+    y.startPage='swdm';
+    y.background={effect:'plasma',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','swdm_title',110,22,180,24,'Swordmaster Arena',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','swdm_k1',20,60,80,34,'DMG',{fontSize:22,bold:true,color:'#00FFFF'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','swdm_k2',110,60,80,34,'SPD',{fontSize:22,bold:true,color:'#39FF88'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','swdm_k3',200,60,80,34,'COMBO',{fontSize:22,bold:true,color:'#00FFFF'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','swdm_p1',20,100,80,8,'',{value:0.85},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','swdm_p2',110,100,80,8,'',{value:0.7},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','swdm_p3',200,100,80,8,'',{value:0.5},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','swdm_ring',170,130,60,60,'Rank A',{value:80,max:100,thickness:5},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','swdm_log',20,132,140,120,'Riposte ready|Feint unlocked|Guard broken',{itemHeight:22},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','swdm_go',20,266,126,30,'Duel',{variant:'gradient',bg:'#00FFFF',bg2:'#39FF88'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','swdm_bar',154,272,126,18,'streak x7 - rank A',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','swdm_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','swdm_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
   },
-  'loader:game-axe-master':function(y){
-    y.pages=[createPage('axemaster','Axe Master')];
-    y.startPage='axemaster';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Axe Master',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_axemaster_en',100,100,120,20,'Axe Master ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','axemaster_range',100,130,280,32,'Axe Master Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_axemaster',100,180,280,34,'Apply Axe Master',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-axe-master':function(y){
+    y.pages=[createPage('axem','Axe Master Camp')];
+    y.startPage='axem';
+    y.background={effect:'hexagons',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','axem_title',110,22,180,24,'Axe Master Camp',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('tabs','axem_tabs',20,56,260,28,'Chops|Trees|Auras|Info',{variant:'pill'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','axem_opt1',20,96,126,20,'Auto-chop',{value:true},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','axem_opt2',158,96,122,20,'Wood magnet',{value:false},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','axem_amount',20,128,260,30,'Chop power',{min:0,max:100,value:90},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','axem_col1',20,170,126,30,{"value":"#00FFFF"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','axem_col2',154,170,126,30,'Auto tint',{on:false},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','axem_apply',20,214,126,32,'Chop',{variant:'gradient',bg:'#00FFFF',bg2:'#39FF88'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','axem_reset',154,214,126,32,'Rest',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','axem_bar',20,260,260,20,'oak x12 - maple x4',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-spear-master':function(y){
-    y.pages=[createPage('spearmaster','Spear Master')];
-    y.startPage='spearmaster';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Spear Master',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_spearmaster_en',100,100,120,20,'Spear Master ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','spearmaster_range',100,130,280,32,'Spear Master Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_spearmaster',100,180,280,34,'Apply Spear Master',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-spear-master':function(y){
+    y.pages=[createPage('sprm','Spear Master Range')];
+    y.startPage='sprm';
+    y.background={effect:'plasma',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','sprm_title',110,22,180,24,'Spear Master Range',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','sprm_s1',20,58,260,30,'Throw range',{min:0,max:60,value:45},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','sprm_s2',20,98,260,30,'Pierce',{min:0,max:100,value:30},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','sprm_s3',20,138,260,30,'Recall speed',{min:1,max:50,value:20},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','sprm_col1',20,180,126,30,{"value":"#00FFFF"},{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','sprm_col2',154,180,126,30,'Auto tint',{on:false},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','sprm_chk',20,222,240,18,'Auto-recall spear',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','sprm_apply',20,250,190,30,'Train Throws',{variant:'gradient',bg:'#00FFFF',bg2:'#39FF88'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','sprm_ring',222,244,44,44,'Accuracy 88%',{value:88,max:100,thickness:4},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
   },
-  'loader:game-bow-master':function(y){
-    y.pages=[createPage('bowmaster','Bow Master')];
-    y.startPage='bowmaster';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Bow Master',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_bowmaster_en',100,100,120,20,'Bow Master ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','bowmaster_range',100,130,280,32,'Bow Master Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_bowmaster',100,180,280,34,'Apply Bow Master',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-bow-master':function(y){
+    y.pages=[createPage('bowm','Bow Master Field')];
+    y.startPage='bowm';
+    y.background={effect:'hearts',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','bowm_title',110,22,180,24,'Bow Master Field',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','bowm_play',20,54,150,170,'Quiver: 24 arrows|Broadhead x12|Swift x8|Poison x4',{itemHeight:24},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','bowm_ring',190,60,54,54,'Draw 75%',{value:75,max:100,thickness:5},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','bowm_loop',182,126,110,20,'Steady aim',{checked:true,on:'On',off:'Off'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','bowm_vol',182,154,110,26,'Draw strength',{min:0,max:100,value:75},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','bowm_pos',20,234,260,8,'',{value:0.4},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','bowm_play',20,252,126,28,'Nock Arrow',{variant:'gradient',bg:'#8BC34A',bg2:'#8BC34A'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','bowm_stop',154,252,126,28,'Hold',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','bowm_bar',20,286,260,16,'wind 3mph - range 80m',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','bowm_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
-  'loader:game-crossbow-master':function(y){
-    y.pages=[createPage('crossbowmaster','Crossbow Master')];
-    y.startPage='crossbowmaster';
-    y.background={effect:'none',opacity:0};
-    y.pages[0].widgets.push(W('text','lbl_title',110,60,180,24,'Crossbow Master',{fontSize:18,bold:true,color:'#FFFFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.4}}));
-    y.pages[0].widgets.push(W('checkbox','chk_crossbowmaster_en',100,100,120,20,'Crossbow Master ESP',{value:true},{anim:{type:'fade',delay:0.05,duration:0.4}}));
-    y.pages[0].widgets.push(W('slider','crossbowmaster_range',100,130,280,32,'Crossbow Master Range',{min:10,max:500,value:200},{anim:{type:'fade',delay:0.08,duration:0.4}}));
-    y.pages[0].widgets.push(W('button','btn_apply_crossbowmaster',100,180,280,34,'Apply Crossbow Master',{variant:'gradient',bg:'#FFFFFF'},{anim:{type:'fade',delay:0.15,duration:0.4}}));
+    'loader:game-crossbow-master':function(y){
+    y.pages=[createPage('crsm','Crossbow Bastion')];
+    y.startPage='crsm';
+    y.background={effect:'grid',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','crsm_title',110,22,180,24,'Crossbow Bastion',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','crsm_board',20,56,260,150,'',{rounding:10,shadow:true},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','crsm_k1',32,68,110,22,'Reload: R',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','crsm_k2',160,68,110,22,'Bolt: LMB',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','crsm_k3',32,100,110,22,'Scope: RMB',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','crsm_k4',160,100,110,22,'Swap: V',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','crsm_c1',32,134,110,18,'Bolt reserve',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','crsm_c2',160,134,110,18,'Auto-crank',{value:true},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','crsm_sw',32,164,200,20,'Scope sway help',{on:false},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','crsm_sens',20,218,260,28,'Crank speed',{min:1,max:20,value:12},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','crsm_save',20,258,126,28,'Man the Wall',{variant:'filled',bg:'#7C4DFF'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','crsm_bar',154,262,126,20,'bolts x18 - wall held',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
   'loader:sign-in':function(y){
     y.pages=[createPage('signin','Sign In')];
@@ -1330,10 +1665,184 @@ const BUILDERS={
     y.pages[0].widgets.push(W('checkbox','regacct_terms',140,260,120,20,'I agree to terms',{value:true}));
     y.pages[0].widgets.push(W('button','btn_regacct_create',140,290,120,32,'Create Account',{variant:'gradient',bg:'#00E0B8'}));
     y.pages[0].widgets.push(W('button','btn_regacct_login',140,330,120,28,'Already have account?',{variant:'link',bg:'#FFFFFF'}));
+  },
+  'loader:minimal':function(y){
+    y.pages=[createPage('mini','Minimal Loader')];
+    y.startPage='mini';
+    y.background={effect:'glitch',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','mini_title',110,70,180,28,'Minimal Loader',{fontSize:22,bold:true,gradient:true,align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','mini_spin',180,110,40,40,'',{variant:'ring',color:'#7C4DFF',color2:'#FFD700'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','mini_load',110,164,180,8,'',{value:0.42},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mini_ver',160,182,80,18,'v2.11',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','mini_foot',110,210,180,14,'loading assets - 42%',{fontSize:10,color:'#8B93A7',align:'center'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','mini_retry',130,234,140,26,'Retry',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+  },
+  'loader:update':function(y){
+    y.pages=[createPage('updt','Updater')];
+    y.startPage='updt';
+    y.background={effect:'sparks',count:12,opacity:0.15};
+    y.pages[0].widgets.push(W('text','updt_title',110,22,180,24,'Updater',{fontSize:18,bold:true,color:'#7C4DFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','updt_plan',150,52,100,20,'v2.11.1 available',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','updt_key',20,84,260,26,'',{placeholder:'Paste mirror URL'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','updt_agree',20,118,260,18,'Auto-install after download',{value:false},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','updt_check',20,144,260,8,'',{value:0.15},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','updt_features',20,162,260,80,'- repack core (12 MB)|+ new templates (4 MB)|+ bugfixes',{itemHeight:20},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','updt_redeem',20,252,126,30,'Download',{variant:'gradient',bg:'#7C4DFF',bg2:'#FFD700'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','updt_buy',154,252,126,30,'Skip',{variant:'outline',bg:'#FFD700'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','updt_state',120,290,60,16,'idle',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','updt_bar',190,290,90,16,'0.6 MB/s - paused',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+  },
+  'loader:maintenance':function(y){
+    y.pages=[createPage('mnt','Maintenance Mode')];
+    y.startPage='mnt';
+    y.background={effect:'grid',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','mnt_title',110,22,180,24,'Maintenance Mode',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','mnt_events',20,56,260,110,'01:00 backup started|01:20 files verified|01:45 cleanup next',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','mnt_p1',20,178,126,8,'',{value:0.65},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','mnt_p2',154,178,126,8,'',{value:0.3},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mnt_b1',20,196,80,20,'SCHEDULED',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mnt_b2',106,196,80,20,'Read only',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','mnt_spin',226,214,34,34,'',{variant:'ring',color:'#00FFFF',color2:'#39FF88'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','mnt_act',20,232,190,30,'Notify Me',{variant:'outline',bg:'#00FFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','mnt_bar',20,272,260,20,'back online 03:00 UTC',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mnt_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','mnt_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+  },
+  'loader:glow':function(y){
+    y.pages=[createPage('glow','Glow Loader')];
+    y.startPage='glow';
+    y.background={effect:'glitch',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','glow_title',110,70,180,28,'Glow Loader',{fontSize:22,bold:true,gradient:true,align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','glow_spin',180,110,40,40,'',{variant:'ring',color:'#8BC34A',color2:'#8BC34A'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','glow_load',110,164,180,8,'',{value:0.78},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','glow_ver',160,182,80,18,'shimmer',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','glow_foot',110,210,180,14,'polishing pixels - 78%',{fontSize:10,color:'#8B93A7',align:'center'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','glow_retry',130,234,140,26,'Cancel',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','glow_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+  },
+  'loader:circular':function(y){
+    y.pages=[createPage('circ','Circular Loader')];
+    y.startPage='circ';
+    y.background={effect:'fireworks',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','circ_title',110,70,180,28,'Circular Loader',{fontSize:22,bold:true,gradient:true,align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','circ_spin',180,110,40,40,'',{variant:'ring',color:'#F44336',color2:'#FF7F50'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','circ_load',110,164,180,8,'',{value:0.55},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','circ_ver',160,182,80,18,'ring mode',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','circ_foot',110,210,180,14,'spinning up - 55%',{fontSize:10,color:'#8B93A7',align:'center'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','circ_retry',130,234,140,26,'Hide',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','circ_xtra',20,292,90,18,'Slot B',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','circ_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+  },
+  'loader:matrix':function(y){
+    y.pages=[createPage('mtx','Matrix Loader')];
+    y.startPage='mtx';
+    y.background={effect:'lightning',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','mtx_title',110,22,180,24,'Matrix Loader',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','mtx_find',20,54,260,26,'',{placeholder:'Filter...'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','mtx_lines',20,90,260,110,'wake up neo|follow the white rabbit|knock knock neo|the lobby - 0 results',{itemHeight:20},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('timeline','mtx_events',20,208,180,70,'trace started|trace blocked|jackpot',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mtx_lvl',210,208,70,20,'RED PILL',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','mtx_src',210,234,70,20,'ZION',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','mtx_export',210,262,70,24,'Jack In',{variant:'outline',bg:'#F44336'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','mtx_bar',20,288,260,16,'signal 100% - 01001100',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mtx_xtra',20,292,90,18,'Slot B',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','mtx_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+  },
+  'loader:retro':function(y){
+    y.pages=[createPage('retro','Retro Loader')];
+    y.startPage='retro';
+    y.background={effect:'shapes',count:26,opacity:0.21};
+    y.pages[0].widgets.push(W('text','retro_title',110,22,180,24,'Retro Loader',{fontSize:18,bold:true,color:'#F44336',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','retro_play',20,54,150,170,'TRACK 01 - chiptune|TRACK 02 - 8bit groove|TRACK 03 - coin op',{itemHeight:24},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','retro_ring',190,60,54,54,'ROM 88%',{value:88,max:100,thickness:5},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','retro_loop',182,126,110,20,'CRT scanlines',{checked:true,on:'On',off:'Off'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','retro_vol',182,154,110,26,'Volume',{min:0,max:100,value:65},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','retro_pos',20,234,260,8,'',{value:0.33},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','retro_play',20,252,126,28,'INSERT COIN',{variant:'gradient',bg:'#F44336',bg2:'#FF7F50'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','retro_stop',154,252,126,28,'GAME OVER',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','retro_bar',20,286,260,16,'high score 204800',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','retro_xtra',20,292,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','retro_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+  },
+  'loader:synth':function(y){
+    y.pages=[createPage('synth','Synthwave Loader')];
+    y.startPage='synth';
+    y.background={effect:'fireworks',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','synth_title',110,22,180,24,'Synthwave Loader',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('list','synth_play',20,54,150,170,'Nightcall - 320kbps|Sunset Drive|Neon Boulevard',{itemHeight:24},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','synth_ring',190,60,54,54,'Mix 52%',{value:52,max:100,thickness:5},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('toggle','synth_loop',182,126,110,20,'VHS filter',{checked:true,on:'On',off:'Off'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','synth_vol',182,154,110,26,'Retro gain',{min:0,max:100,value:52},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','synth_pos',20,234,260,8,'',{value:0.52},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','synth_play',20,252,126,28,'Press Play',{variant:'gradient',bg:'#00FFFF',bg2:'#39FF88'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','synth_stop',154,252,126,28,'Eject',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','synth_bar',20,286,260,16,'outrun mode engaged',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','synth_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','synth_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+  },
+  'loader:neon':function(y){
+    y.pages=[createPage('neon','Neon Loader')];
+    y.startPage='neon';
+    y.background={effect:'comet',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','neon_title',110,70,180,28,'Neon Loader',{fontSize:22,bold:true,gradient:true,align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('spinner','neon_spin',180,110,40,40,'',{variant:'ring',color:'#00FFFF',color2:'#39FF88'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('progress','neon_load',110,164,180,8,'',{value:0.9},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','neon_ver',160,182,80,18,'NEON',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','neon_foot',110,210,180,14,'lights almost on - 90%',{fontSize:10,color:'#8B93A7',align:'center'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','neon_retry',130,234,140,26,'Skip Intro',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','neon_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','neon_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+  },
+  'loader:game-fly':function(y){
+    y.pages=[createPage('fly','Flight Controls')];
+    y.startPage='fly';
+    y.background={effect:'shapes',count:19,opacity:0.18};
+    y.pages[0].widgets.push(W('text','fly_title',110,22,180,24,'Flight Controls',{fontSize:18,bold:true,color:'#8BC34A',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','fly_board',20,56,260,150,'',{rounding:10,shadow:true},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','fly_k1',32,68,110,22,'Up: Space',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','fly_k2',160,68,110,22,'Down: Ctrl',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','fly_k3',32,100,110,22,'Boost: Shift',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','fly_k4',160,100,110,22,'Land: F',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','fly_c1',32,134,110,18,'Ghost through walls',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','fly_c2',160,134,110,18,'No fall damage',{value:true},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','fly_sw',32,164,200,20,'Auto-hover',{on:false},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','fly_sens',20,218,260,28,'Fly speed',{min:1,max:20,value:14},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','fly_save',20,258,126,28,'Take Off',{variant:'filled',bg:'#8BC34A'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','fly_bar',154,262,126,20,'altitude 120m - speed 32',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','fly_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+  },
+  'loader:game-esp-box':function(y){
+    y.pages=[createPage('espb','Box ESP Studio')];
+    y.startPage='espb';
+    y.background={effect:'hexagons',count:40,opacity:0.27};
+    y.pages[0].widgets.push(W('text','espb_title',110,22,180,24,'Box ESP Studio',{fontSize:18,bold:true,color:'#FF6B35',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','espb_s1',20,58,260,30,'Box range',{min:0,max:300,value:150},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','espb_s2',20,98,260,30,'Line width',{min:0,max:100,value:2},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('slider','espb_s3',20,138,260,30,'Opacity',{min:1,max:50,value:80},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','espb_col1',20,180,126,30,{"value":"#FF6B35"},{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('colorpicker','espb_col2',154,180,126,30,{"value":"#CDDC39"},{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','espb_chk',20,222,240,18,'Show distance',{value:true},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','espb_apply',20,250,190,30,'Draw Boxes',{variant:'gradient',bg:'#FF6B35',bg2:'#CDDC39'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('progressring','espb_ring',222,244,44,44,'Targets 7',{value:70,max:100,thickness:4},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('hotkey','espb_xtra',120,292,140,18,'Quick Toggle: G',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+  },
+  'window:wizard':function(y){
+    y.pages=[createPage('wiz','Setup Wizard')];
+    y.startPage='wiz';
+    y.background={effect:'sakura',count:33,opacity:0.24};
+    y.pages[0].widgets.push(W('text','wiz_title',110,22,180,24,'Setup Wizard',{fontSize:18,bold:true,color:'#00FFFF',align:'center'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','wiz_step',20,56,260,16,'Step 1 of 3 — Welcome & language',{fontSize:11,color:'#8B93A7',align:'center'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','wiz_f1',20,84,260,28,'',{placeholder:'Your name'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('input','wiz_f2',20,120,260,28,'',{placeholder:'Workspace folder'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('combo','wiz_pick',20,156,260,28,'Language|English|Deutsch|Francais|Espanol',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('switch','wiz_sw',20,196,200,20,'Launch tutorial',{on:true},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('checkbox','wiz_chk',20,224,200,20,'Send nothing (offline)',{value:false},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','wiz_back',20,256,80,30,'Back',{variant:'ghost',bg:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','wiz_next',104,256,176,30,'Continue',{variant:'gradient',bg:'#00FFFF',bg2:'#39FF88'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('badge','wiz_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','wiz_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   }
-};
-
-const USER_TEMPLATES_KEY='wicked_user_templates';
+};const USER_TEMPLATES_KEY='wicked_user_templates';
 const MAX_PACK_SIZE_BYTES=0xa00000;
 const REQUIRED_TOP=['templates','exported','version'];
 const TEMPLATE_REQUIRED=['id','type','size'];
