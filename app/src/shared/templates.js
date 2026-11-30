@@ -24,7 +24,9 @@ export const TEMPLATES={'window':[
   {'id':'mediaplayer','icon':'play','size':[0x334,0x22c]},
   {'id':'taskmanager','icon':'check-square','size':[0x334,0x22c]},
   {'id':'notifications','icon':'bell','size':[0x334,0x22c]},
-  {'id':'search','icon':'search','size':[0x334,0x22c]}
+  {'id':'search','icon':'search','size':[0x334,0x22c]},
+  {'id':'shadow-seer','icon':'eye','size':[0x2f8,0x1e0]},
+  {'id':'omen','icon':'layout-sidebar','size':[0x334,0x22c]}
 ],'loader':[
   {'id':'blank','icon':'square','size':[0x2f8,0x1e0]},
   {'id':'splash','icon':'loader-bar','size':[0x2f8,0x1e0]},
@@ -1841,6 +1843,75 @@ const BUILDERS={
     y.pages[0].widgets.push(W('button','wiz_next',104,256,176,30,'Continue',{variant:'gradient',bg:'#00FFFF',bg2:'#39FF88'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
     y.pages[0].widgets.push(W('badge','wiz_xtra_0',20,316,90,18,'Slot B',{},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[0].widgets.push(W('chip','wiz_xtra_1',20,316,90,18,'Tag',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+  },
+  'window:shadow-seer':function(y){
+    y.pages=[createPage('sseer','Shadow Seer')];
+    y.startPage='sseer';
+    y.background={effect:'none',opacity:0};
+    y.pages[0].widgets.push(W('panel','ssee_pnl_c',16,16,264,130,'',{rounding:14,shadow:true,bg:'#06080F'}));
+    y.pages[0].widgets.push(W('panel','ssee_bar_c',16,16,264,3,'',{rounding:2,bg:'#00D2FF'}));
+    y.pages[0].widgets.push(W('text','ssee_badge_c',28,28,180,16,'● BUBBLE SEER',{fontSize:9,bold:true,color:'#00D2FF'}));
+    y.pages[0].widgets.push(W('chip','ssee_cnt_c',244,26,28,18,'0',{}));
+    y.pages[0].widgets.push(W('panel','ssee_div_c',28,50,240,1,'',{rounding:1,bg:'#1B2333'}));
+    y.pages[0].widgets.push(W('list','ssee_rows_c',28,58,240,72,'Player_01 [ID 341]|Player_02 [ID 87]|Player_03 [ID 902]',{itemHeight:22}));
+    y.pages[0].widgets.push(W('panel','ssee_pnl_r',16,154,264,116,'',{rounding:14,shadow:true,bg:'#06080F'}));
+    y.pages[0].widgets.push(W('panel','ssee_bar_r',16,154,264,3,'',{rounding:2,bg:'#FF374B'}));
+    y.pages[0].widgets.push(W('text','ssee_badge_r',28,166,180,16,'● GODMODE SEER',{fontSize:9,bold:true,color:'#FF374B'}));
+    y.pages[0].widgets.push(W('chip','ssee_cnt_r',244,164,28,18,'0',{}));
+    y.pages[0].widgets.push(W('panel','ssee_div_r',28,188,240,1,'',{rounding:1,bg:'#1B2333'}));
+    y.pages[0].widgets.push(W('list','ssee_rows_r',28,196,240,58,'GodUser_01 [ID 12]|GodUser_02 [ID 553]',{itemHeight:22}));
+    y.pages[0].widgets.push(W('toggle','ssee_scan',16,278,160,18,'Auto-scan every 0.5s',{checked:true,on:'On',off:'Off'}));
+    y.pages[0].widgets.push(W('statusbar','ssee_status',16,300,264,18,'shadow seer overlay - passive scan',{}));
+  },
+  'window:omen':function(y){
+    y.pages=[createPage('omen1','Omen — Main'),createPage('omen2','Omen — Players')];
+    y.startPage='omen1';
+    y.background={effect:'grid',count:10,opacity:0.08};
+    y.pages[0].widgets.push(W('panel','omen1_hdr',16,16,308,42,'',{rounding:10,bg:'#0C0C0C'}));
+    y.pages[0].widgets.push(W('text','omen1_brand',26,24,70,22,'OMEN',{fontSize:17,bold:true,color:'#FFFFFF'}));
+    y.pages[0].widgets.push(W('chip','omen1_ver',96,28,50,16,'v0.3.0',{}));
+    y.pages[0].widgets.push(W('badge','omen1_priv',244,26,72,20,'PRIVATE',{}));
+    y.pages[0].widgets.push(W('searchbox','omen1_find',16,66,196,26,'',{placeholder:'Search features... (Ctrl K)'}));
+    y.pages[0].widgets.push(W('chip','omen1_kbd',220,68,60,18,'CTRL K',{}));
+    y.pages[0].widgets.push(W('panel','omen1_side',16,100,92,196,'',{rounding:10,bg:'#0C0C0C'}));
+    y.pages[0].widgets.push(W('tabs','omen1_nav',22,108,80,180,'Navigation|Self|Players|Logs|Waypoints|Keys|Admins',{vertical:true,variant:'pill'}));
+    y.pages[0].widgets.push(W('panel','omen1_sess',114,100,210,88,'',{rounding:10,bg:'#0C0C0C'}));
+    y.pages[0].widgets.push(W('text','omen1_s1',122,108,194,14,'Server ID: 7fa2-91c3',{fontSize:10,color:'#A8A8A8'}));
+    y.pages[0].widgets.push(W('text','omen1_s2',122,124,194,14,'Players: 3 / 64',{fontSize:10,color:'#A8A8A8'}));
+    y.pages[0].widgets.push(W('text','omen1_s3',122,140,194,14,'Session: 01:24:07',{fontSize:10,color:'#A8A8A8'}));
+    y.pages[0].widgets.push(W('text','omen1_s4',122,156,194,14,'Menu: Omen v0.3.0',{fontSize:10,color:'#7C5CFF'}));
+    y.pages[0].widgets.push(W('button','omen1_copy',122,176,100,24,'Copy Server IP',{variant:'outline',bg:'#7C5CFF'}));
+    y.pages[0].widgets.push(W('button','omen1_refresh',228,176,96,24,'Refresh',{variant:'outline',bg:'#A8A8A8'}));
+    y.pages[0].widgets.push(W('button','omen1_go2',114,194,210,26,'Player Actions →',{variant:'gradient',bg:'#7C5CFF',bg2:'#A78BFF'},{actions:[{type:'goto',page:'omen2'}]}));
+    y.pages[0].widgets.push(W('text','omen1_loglbl',114,226,120,14,'EVENT LOG',{fontSize:9,bold:true,color:'#7C5CFF'}));
+    y.pages[0].widgets.push(W('chip','omen1_logcnt',288,226,36,16,'0',{}));
+    y.pages[0].widgets.push(W('list','omen1_log',114,242,210,64,'connected to server|loaded Omen v0.3.0|freecam toggled ON',{itemHeight:20}));
+    y.pages[0].widgets.push(W('panel','omen1_prof',16,302,308,40,'',{rounding:10,bg:'#0C0C0C'}));
+    y.pages[0].widgets.push(W('avatar','omen1_ava',24,308,28,28,'O',{shape:'circle',accent:'#7C5CFF'}));
+    y.pages[0].widgets.push(W('text','omen1_user',58,308,90,14,'Omen User',{fontSize:11,bold:true,color:'#FFFFFF'}));
+    y.pages[0].widgets.push(W('chip','omen1_tier',58,324,50,14,'OMEN',{}));
+    y.pages[0].widgets.push(W('text','omen1_key',196,312,120,14,'key: 28d left',{fontSize:10,color:'#7A7A7A'}));
+    y.pages[1].widgets.push(W('text','omen2_title',16,20,200,22,'Player Actions',{fontSize:15,bold:true,color:'#FFFFFF'}));
+    y.pages[1].widgets.push(W('button','omen2_back',246,20,78,22,'Main Menu',{variant:'ghost',bg:'#A8A8A8'},{actions:[{type:'goto',page:'omen1'}]}));
+    y.pages[1].widgets.push(W('panel','omen2_fc',16,48,308,74,'',{rounding:10,bg:'#0C0C0C'}));
+    y.pages[1].widgets.push(W('text','omen2_fclbl',24,54,100,14,'FREECAM',{fontSize:9,bold:true,color:'#7C5CFF'}));
+    y.pages[1].widgets.push(W('chip','omen2_c1',24,72,64,18,'WASD fly',{}));
+    y.pages[1].widgets.push(W('chip','omen2_c2',94,72,66,18,'LClick use',{}));
+    y.pages[1].widgets.push(W('chip','omen2_c3',166,72,72,18,'Scroll cycle',{}));
+    y.pages[1].widgets.push(W('chip','omen2_c4',244,72,52,18,'Esc exit',{}));
+    y.pages[1].widgets.push(W('hotkey','omen2_hk1',24,94,140,20,'Freecam: F4',{}));
+    y.pages[1].widgets.push(W('text','omen2_grab',180,96,136,14,'Grab: IDLE',{fontSize:10,color:'#FF5C5C'}));
+    y.pages[1].widgets.push(W('button','omen2_shoot',16,130,150,28,'Shoot Weapon',{variant:'outline',bg:'#FF5C5C'}));
+    y.pages[1].widgets.push(W('button','omen2_grab',172,130,152,28,'Grab Player',{variant:'gradient',bg:'#7C5CFF',bg2:'#A78BFF'}));
+    y.pages[1].widgets.push(W('panel','omen2_adm',16,166,308,70,'',{rounding:10,bg:'#0C0C0C'}));
+    y.pages[1].widgets.push(W('badge','omen2_admb',24,172,130,18,'ADMINS ONLINE: 2',{}));
+    y.pages[1].widgets.push(W('list','omen2_adml',24,194,292,36,'AdminOne [ID 1] - watching|AdminTwo [ID 7] - afk',{itemHeight:16}));
+    y.pages[1].widgets.push(W('panel','omen2_wp',16,244,308,64,'',{rounding:10,bg:'#0C0C0C'}));
+    y.pages[1].widgets.push(W('text','omen2_wplbl',24,250,140,14,'SAVED WAYPOINTS',{fontSize:9,bold:true,color:'#35D07F'}));
+    y.pages[1].widgets.push(W('list','omen2_wpl',24,266,292,36,'Bank [214, 812]|Casino [45, 900]',{itemHeight:16}));
+    y.pages[1].widgets.push(W('hotkey','omen2_hk2',16,316,100,18,'Menu: Insert',{}));
+    y.pages[1].widgets.push(W('hotkey','omen2_hk3',122,316,100,18,'Freecam: F4',{}));
+    y.pages[1].widgets.push(W('chip','omen2_bind',228,316,96,18,'Press any key...',{}));
   }
 };const USER_TEMPLATES_KEY='wicked_user_templates';
 const MAX_PACK_SIZE_BYTES=0xa00000;
@@ -1909,7 +1980,7 @@ export function importPack(jsonText,signature,publicKey){
 }
 
 export function exportPack(templates,privateKey){
-  const pack={templates:templates,exported:new Date().toISOString(),version:'2.11.1'};
+  const pack={templates:templates,exported:new Date().toISOString(),version:'2.11.2'};
   let signature='';
   if(privateKey){
     try{signature=signPack(pack,privateKey);}catch(e){signature='';}
@@ -1936,5 +2007,5 @@ export function importTemplates(jsonText){
 }
 
 export function exportTemplates(){
-  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.11.1'},null,2);
+  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.11.2'},null,2);
 }
