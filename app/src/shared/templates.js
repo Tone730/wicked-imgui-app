@@ -1902,7 +1902,7 @@ const BUILDERS={
     y.pages[1].widgets.push(W('hotkey','omen2_hk1',24,94,140,20,'Freecam: F4',{}));
     y.pages[1].widgets.push(W('text','omen2_grab',180,96,136,14,'Grab: IDLE',{fontSize:10,color:'#FF5C5C'}));
     y.pages[1].widgets.push(W('button','omen2_shoot',16,130,150,28,'Shoot Weapon',{variant:'outline',bg:'#FF5C5C'}));
-    y.pages[1].widgets.push(W('button','omen2_grab',172,130,152,28,'Grab Player',{variant:'gradient',bg:'#7C5CFF',bg2:'#A78BFF'}));
+    y.pages[1].widgets.push(W('button','omen2_grabbtn',172,130,152,28,'Grab Player',{variant:'gradient',bg:'#7C5CFF',bg2:'#A78BFF'}));
     y.pages[1].widgets.push(W('panel','omen2_adm',16,166,308,70,'',{rounding:10,bg:'#0C0C0C'}));
     y.pages[1].widgets.push(W('badge','omen2_admb',24,172,130,18,'ADMINS ONLINE: 2',{}));
     y.pages[1].widgets.push(W('list','omen2_adml',24,194,292,36,'AdminOne [ID 1] - watching|AdminTwo [ID 7] - afk',{itemHeight:16}));
@@ -1980,7 +1980,7 @@ export function importPack(jsonText,signature,publicKey){
 }
 
 export function exportPack(templates,privateKey){
-  const pack={templates:templates,exported:new Date().toISOString(),version:'2.11.2'};
+  const pack={templates:templates,exported:new Date().toISOString(),version:'2.11.3'};
   let signature='';
   if(privateKey){
     try{signature=signPack(pack,privateKey);}catch(e){signature='';}
@@ -2007,5 +2007,5 @@ export function importTemplates(jsonText){
 }
 
 export function exportTemplates(){
-  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.11.2'},null,2);
+  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.11.3'},null,2);
 }

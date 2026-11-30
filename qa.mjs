@@ -15,6 +15,7 @@ const steps = [
   ['functional regression', 'node', ['regression.mjs']],
   ['AI intent contract', 'node', ['test-ai-contract.js']],
   ['AI local tools', 'node', ['test-ai-tools.mjs']],
+  ['HTML import', 'node', ['test-htmlimport.mjs']],
   ['static validation', 'python', ['validate.py']],
   ['updater runtime', 'node', ['test-updater.js']],
   ['server API', 'node', ['C:/Users/Wick/wicked-imgui/server/test.js']],

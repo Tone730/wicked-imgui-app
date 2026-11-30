@@ -1,0 +1,12 @@
+import { ACTIONS, defaultAction } from './app/src/shared/model.js';
+import fs from 'fs';
+console.log('ACTIONS:', JSON.stringify(ACTIONS).slice(0, 1200));
+console.log('defaultAction sample:', JSON.stringify(defaultAction ? defaultAction('goto') : 'n/a'));
+const p = fs.readFileSync('C:/Users/Wick/WickedImguiMaker/app/src/renderer/js/projects.js', 'utf8');
+console.log('--- touchRecent export ---');
+const i = p.indexOf('touchRecent');
+console.log(p.slice(Math.max(0, i - 120), i + 400).replace(/\s+/g, ' '));
+const pm = fs.readFileSync('C:/Users/Wick/WickedImguiMaker/app/src/shared/premade.js', 'utf8');
+const j = pm.indexOf('function hackermarket');
+console.log('--- hackermarket build (first 1400) ---');
+console.log(pm.slice(j, j + 1400));

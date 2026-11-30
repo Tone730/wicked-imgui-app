@@ -664,6 +664,105 @@ function gameNoRecoil() {
   p.fonts = [{ name: 'JetBrains Mono', source: 'Google Fonts', license: 'OFL-1.1' }];
   return p;
 }
+/* --------------------- Shadow Seer (Wick, HTML import) --------------------- */
+function shadowSeer() {
+  const p = createProject({ name: 'Shadow Seer Overlay', type: 'window', language: 'cpp', backend: 'dx11' });
+  applyPreset(p, 'wicked');
+  p.window.width = 300; p.window.height = 336;
+  p.window.title = 'Shadow Seer'; p.titlebar.title = 'Shadow Seer';
+  p.window.bgType = 'solid'; p.window.bg = '#0A0C12';
+  p.style = { ...p.style, accent: '#00D2FF', accent2: '#FF374B', bg: '#0A0C12', frame: '#06080F', text: '#D7DEEA', border: '#141B28', font: 'arial', fontSize: 14 };
+  p.background = { ...p.background, effect: 'none' };
+  p.pages = [];
+  addPage(p, 'sseer', 'Shadow Seer', [
+    W('panel', 'ssee_pnl_c', '', 16, 16, { rounding: 14, shadow: true, bg: '#06080F' }, { w: 264, h: 130, anim: fade(0) }),
+    W('panel', 'ssee_bar_c', '', 16, 16, { rounding: 2, bg: '#00D2FF' }, { w: 264, h: 3 }),
+    W('text', 'ssee_badge_c', '● BUBBLE SEER', 28, 28, { fontSize: 9, bold: true, color: '#00D2FF' }, { w: 180, h: 16 }),
+    W('chip', 'ssee_cnt_c', '0', 244, 26, {}, { w: 28, h: 18 }),
+    W('panel', 'ssee_div_c', '', 28, 50, { rounding: 1, bg: '#1B2333' }, { w: 240, h: 1 }),
+    W('list', 'ssee_rows_c', 'Player_01 [ID 341]|Player_02 [ID 87]|Player_03 [ID 902]', 28, 58, { itemHeight: 22 }, { w: 240, h: 72 }),
+    W('panel', 'ssee_pnl_r', '', 16, 154, { rounding: 14, shadow: true, bg: '#06080F' }, { w: 264, h: 116 }),
+    W('panel', 'ssee_bar_r', '', 16, 154, { rounding: 2, bg: '#FF374B' }, { w: 264, h: 3 }),
+    W('text', 'ssee_badge_r', '● GODMODE SEER', 28, 166, { fontSize: 9, bold: true, color: '#FF374B' }, { w: 180, h: 16 }),
+    W('chip', 'ssee_cnt_r', '0', 244, 164, {}, { w: 28, h: 18 }),
+    W('panel', 'ssee_div_r', '', 28, 188, { rounding: 1, bg: '#1B2333' }, { w: 240, h: 1 }),
+    W('list', 'ssee_rows_r', 'GodUser_01 [ID 12]|GodUser_02 [ID 553]', 28, 196, { itemHeight: 22 }, { w: 240, h: 58 }),
+    W('toggle', 'ssee_scan', 'Auto-scan every 0.5s', 16, 278, { checked: true, on: 'On', off: 'Off' }, { w: 170, h: 18 }),
+    W('statusbar', 'ssee_status', 'shadow seer overlay - passive scan', 16, 302, {}, { w: 264, h: 18 }),
+  ]);
+  p.startPage = 'sseer';
+  return p;
+}
+
+/* ------------------------ Omen (Wick, HTML import) ------------------------- */
+function omenMenu() {
+  const p = createProject({ name: 'Omen Menu', type: 'window', language: 'cpp', backend: 'dx11' });
+  applyPreset(p, 'wicked');
+  p.window.width = 340; p.window.height = 356;
+  p.window.title = 'Omen Menu'; p.titlebar.title = 'Omen Menu';
+  p.window.bgType = 'solid'; p.window.bg = '#050505';
+  p.style = { ...p.style, accent: '#7C5CFF', accent2: '#A78BFF', bg: '#050505', frame: '#0C0C0C', text: '#FFFFFF', border: '#232323', font: 'jetbrains', fontSize: 13 };
+  p.background = { ...p.background, effect: 'none' };
+  p.pages = [];
+  addPage(p, 'omen1', 'Omen — Main', [
+    W('panel', 'omen1_hdr', '', 16, 14, { rounding: 10, bg: '#0C0C0C' }, { w: 308, h: 42 }),
+    W('text', 'omen1_brand', 'OMEN', 26, 22, { fontSize: 17, bold: true, color: '#FFFFFF' }, { w: 70, h: 22 }),
+    W('chip', 'omen1_ver', 'v0.3.0', 96, 26, {}, { w: 50, h: 16 }),
+    W('badge', 'omen1_priv', 'PRIVATE', 244, 24, {}, { w: 72, h: 20 }),
+    W('searchbox', 'omen1_find', '', 16, 64, { placeholder: 'Search features... (Ctrl K)' }, { w: 196, h: 26 }),
+    W('chip', 'omen1_kbd', 'CTRL K', 220, 66, {}, { w: 60, h: 18 }),
+    W('panel', 'omen1_side', '', 16, 98, { rounding: 10, bg: '#0C0C0C' }, { w: 92, h: 196 }),
+    W('tabs', 'omen1_nav', 'Navigation|Self|Players|Logs|Waypoints|Keys|Admins', 22, 106, { vertical: true, variant: 'pill' }, { w: 80, h: 180 }),
+    W('panel', 'omen1_sess', '', 114, 98, { rounding: 10, bg: '#0C0C0C' }, { w: 210, h: 88 }),
+    W('text', 'omen1_s1', 'Server ID: 7fa2-91c3', 122, 106, { fontSize: 10, color: '#A8A8A8' }, { w: 194, h: 14 }),
+    W('text', 'omen1_s2', 'Players: 3 / 64', 122, 122, { fontSize: 10, color: '#A8A8A8' }, { w: 194, h: 14 }),
+    W('text', 'omen1_s3', 'Session: 01:24:07', 122, 138, { fontSize: 10, color: '#A8A8A8' }, { w: 194, h: 14 }),
+    W('text', 'omen1_s4', 'Menu: Omen v0.3.0', 122, 154, { fontSize: 10, color: '#7C5CFF' }, { w: 194, h: 14 }),
+    W('button', 'omen1_copy', 'Copy Server IP', 122, 174, { variant: 'outline', bg: '#7C5CFF' }, { w: 100, h: 24 }),
+    W('button', 'omen1_refresh', 'Refresh', 228, 174, { variant: 'outline', bg: '#A8A8A8' }, { w: 96, h: 24 }),
+    W('button', 'omen1_go2', 'Player Actions →', 114, 204, { variant: 'gradient', bg: '#7C5CFF', bg2: '#A78BFF' }, { w: 210, h: 26, anim: fade(3) }),
+    W('text', 'omen1_loglbl', 'EVENT LOG', 114, 236, { fontSize: 9, bold: true, color: '#7C5CFF' }, { w: 120, h: 14 }),
+    W('chip', 'omen1_logcnt', '0', 288, 236, {}, { w: 36, h: 16 }),
+    W('list', 'omen1_log', 'connected to server|loaded Omen v0.3.0|freecam toggled ON', 114, 252, { itemHeight: 20 }, { w: 210, h: 62 }),
+    W('panel', 'omen1_prof', '', 16, 302, { rounding: 10, bg: '#0C0C0C' }, { w: 308, h: 40 }),
+    W('avatar', 'omen1_ava', 'O', 24, 308, { shape: 'circle', accent: '#7C5CFF' }, { w: 28, h: 28 }),
+    W('text', 'omen1_user', 'Omen User', 58, 308, { fontSize: 11, bold: true, color: '#FFFFFF' }, { w: 90, h: 14 }),
+    W('chip', 'omen1_tier', 'OMEN', 58, 324, { color: '#35D07F' }, { w: 50, h: 14 }),
+    W('text', 'omen1_key', 'key: 28d left', 196, 314, { fontSize: 10, color: '#7A7A7A' }, { w: 120, h: 14 }),
+  ]);
+  const go2 = p.pages[0].widgets.find((w) => w.id === 'omen1_go2');
+  if (go2) go2.actions = [{ type: 'goto', page: 'omen2' }];
+  const cp = p.pages[0].widgets.find((w) => w.id === 'omen1_copy');
+  if (cp) cp.actions = [{ type: 'copy', text: 'connect 147.135.14.2:27015' }];
+  addPage(p, 'omen2', 'Omen — Players', [
+    W('text', 'omen2_title', 'Player Actions', 16, 18, { fontSize: 15, bold: true, color: '#FFFFFF' }, { w: 200, h: 22 }),
+    W('button', 'omen2_back', 'Main Menu', 246, 18, { variant: 'ghost', bg: '#A8A8A8' }, { w: 78, h: 22 }),
+    W('panel', 'omen2_fc', '', 16, 46, { rounding: 10, bg: '#0C0C0C' }, { w: 308, h: 74 }),
+    W('text', 'omen2_fclbl', 'FREECAM', 24, 52, { fontSize: 9, bold: true, color: '#7C5CFF' }, { w: 100, h: 14 }),
+    W('chip', 'omen2_c1', 'WASD fly', 24, 70, {}, { w: 64, h: 18 }),
+    W('chip', 'omen2_c2', 'LClick use', 94, 70, {}, { w: 66, h: 18 }),
+    W('chip', 'omen2_c3', 'Scroll cycle', 166, 70, {}, { w: 72, h: 18 }),
+    W('chip', 'omen2_c4', 'Esc exit', 244, 70, {}, { w: 52, h: 18 }),
+    W('hotkey', 'omen2_hk1', 'Freecam: F4', 24, 92, {}, { w: 140, h: 20 }),
+    W('text', 'omen2_grab', 'Grab: IDLE', 180, 94, { fontSize: 10, color: '#FF5C5C' }, { w: 136, h: 14 }),
+    W('button', 'omen2_shoot', 'Shoot Weapon', 16, 128, { variant: 'outline', bg: '#FF5C5C' }, { w: 150, h: 28 }),
+    W('button', 'omen2_grabbtn', 'Grab Player', 172, 128, { variant: 'gradient', bg: '#7C5CFF', bg2: '#A78BFF' }, { w: 152, h: 28 }),
+    W('panel', 'omen2_adm', '', 16, 164, { rounding: 10, bg: '#0C0C0C' }, { w: 308, h: 70 }),
+    W('badge', 'omen2_admb', 'ADMINS ONLINE: 2', 24, 170, {}, { w: 130, h: 18 }),
+    W('list', 'omen2_adml', 'AdminOne [ID 1] - watching|AdminTwo [ID 7] - afk', 24, 192, { itemHeight: 16 }, { w: 292, h: 36 }),
+    W('panel', 'omen2_wp', '', 16, 242, { rounding: 10, bg: '#0C0C0C' }, { w: 308, h: 64 }),
+    W('text', 'omen2_wplbl', 'SAVED WAYPOINTS', 24, 248, { fontSize: 9, bold: true, color: '#35D07F' }, { w: 140, h: 14 }),
+    W('list', 'omen2_wpl', 'Bank [214, 812]|Casino [45, 900]', 24, 264, { itemHeight: 16 }, { w: 292, h: 36 }),
+    W('hotkey', 'omen2_hk2', 'Menu: Insert', 16, 314, {}, { w: 100, h: 18 }),
+    W('hotkey', 'omen2_hk3', 'Freecam: F4', 122, 314, {}, { w: 100, h: 18 }),
+    W('chip', 'omen2_bind', 'Press any key...', 228, 314, {}, { w: 96, h: 18 }),
+  ]);
+  const back = p.pages[1].widgets.find((w) => w.id === 'omen2_back');
+  if (back) back.actions = [{ type: 'goto', page: 'omen1' }];
+  p.startPage = 'omen1';
+  return p;
+}
+
 export const PREMADE_TEMPLATES = [
   {
     id: 'hackermarket', name: 'Hackermarket UI', author: 'Syntax (UI remake)',
@@ -862,6 +961,18 @@ export const PREMADE_TEMPLATES = [
     description: 'No recoil with X/Y sliders, no spread, rapid fire and intensity control. 660×440 jetbrains font menu.',
     tags: ['dark', 'green', 'recoil', 'game', 'premade'], size: [660, 440],
     approximate: false, build: gameNoRecoil,
+  },
+  {
+    id: 'shadow-seer', name: 'Shadow Seer Overlay', author: 'Wick (HTML import)',
+    description: 'Glass player-watcher overlay rebuilt from Wick\'s HTML: cyan bubble panel + red godmode panel, live counts, player rows and auto-scan toggle. 300×336.',
+    tags: ['dark', 'cyan', 'red', 'glass', 'overlay', 'html'], size: [300, 336],
+    approximate: false, build: shadowSeer,
+  },
+  {
+    id: 'omen', name: 'Omen Menu', author: 'Wick (HTML import)',
+    description: 'Monochrome ink mod menu with violet accent rebuilt from Wick\'s HTML: brand header, Ctrl-K search, sidebar nav, session card, event log, plus a players page with freecam, admins and waypoints. 340×356.',
+    tags: ['dark', 'violet', 'monochrome', 'menu', 'html'], size: [340, 356],
+    approximate: false, build: omenMenu,
   },
 ];
 
