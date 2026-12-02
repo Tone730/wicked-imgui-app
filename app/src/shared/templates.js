@@ -29,7 +29,8 @@ export const TEMPLATES={'window':[
   {'id':'omen','icon':'layout-sidebar','size':[0x2f8,0x1e0]},
   {'id':'nova','icon':'star','size':[0x2f8,0x1e0]},
   {'id':'vex','icon':'zap','size':[0x2f8,0x1e0]},
-  {'id':'atlas','icon':'check-square','size':[0x2f8,0x1e0]}
+  {'id':'atlas','icon':'check-square','size':[0x2f8,0x1e0]},
+  {'id':'telemetry','icon':'radio','size':[0x2f8,0x1e0]}
 ],'loader':[
   {'id':'blank','icon':'square','size':[0x2f8,0x1e0]},
   {'id':'splash','icon':'loader-bar','size':[0x2f8,0x1e0]},
@@ -140,7 +141,7 @@ export const TEMPLATES={'window':[
   {'id':'register-account','icon':'user-check','size':[0x2f8,0x1e0]}
 ]};
 export const LOGIN_TYPES=['password','key'];
-export const WIDGET_TYPES=['text','button','input','password','checkbox','switch','slider','progress','combo','list','tabs','panel','image','spinner','progressring','avatar','badge','chip','timeline','searchbox','colorpicker','hotkey','statusbar','breadcrumb','toggle','statcard','taginput','iconbutton','divider','stat','rating','stepper','separator','breadcrumb','searchbox'];
+export const WIDGET_TYPES=['text','button','input','password','checkbox','switch','slider','progress','combo','list','tabs','panel','image','spinner','progressring','avatar','badge','chip','timeline','searchbox','colorpicker','hotkey','statusbar','breadcrumb','toggle','statcard','taginput','iconbutton','divider','stat','rating','stepper','separator','breadcrumb','searchbox','radar','waveform','keyvalue','led','segmentbar'];
 export const BUTTON_VARIANTS=['gradient','outline','ghost','link','filled'];
 export const ANIMATION_TYPES=['none','fade','slideUp','slideDown','slideLeft','slideRight','pop','bounce','zoom','pulse'];
 export const BG_EFFECTS=['none','particles','stars','snow','bubbles','waves','matrix','aurora','fireflies','grid','shapes','hexagons','meteors','ripples','rings','confetti','hearts','comet','plasma','fireworks','sakura','lightning','vortex','sparks','scanlines','glitch','tunnel','dna'];
@@ -415,6 +416,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('text','notificati_ringlbl',500,264,84,14,'dnd timer',{fontSize:10,color:'#8B93A7'},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[0].widgets.push(W('button','notificati_markall',500,336,230,30,'Mark all as read',{variant:'gradient',bg:'#4FC3F7',bg2:'#8B5CF6'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
     y.pages[0].widgets.push(W('button','notificati_clear',500,374,230,26,'Clear list',{variant:'outline',bg:'#A8A8A8'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','notificati_svc',500,404,230,18,'Alert service online',{on:true,blink:false,dotSize:7},{anim:{type:'fade',delay:0.30,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','notificati_bar',16,444,728,20,'notification center - 7 items - quiet hours on',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
   },
   'window:search':function(y){
@@ -476,6 +478,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('list','glass_perks',516,184,212,140,'One-click theming|Offline by default|Pro pre-unlocked|Export in 3 languages',{itemHeight:28},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[0].widgets.push(W('progressring','glass_blur',540,336,68,68,'84%',{value:84,max:100,thickness:6},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
     y.pages[0].widgets.push(W('text','glass_blurlbl',620,358,110,16,'frost quality',{fontSize:10,color:'#8B93A7'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','glass_forgot',210,384,240,22,'Forgot password?',{variant:'link',bg:'#00E0B8'},{anim:{type:'fade',delay:0.34,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','glass_bar',16,444,728,20,'glass loader - frosted - offline',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
   },
   'loader:cyberpunk':function(y){
@@ -566,6 +569,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('statcard','streaming_v3',540,212,190,56,'',{label:'Uptime',value:'02:14',trend:'flat'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
     y.pages[0].widgets.push(W('list','streaming_chat',540,278,190,112,'modbot: welcome!|viewer_9: POG|nina: hi all|modbot: raid incoming',{itemHeight:24},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[0].widgets.push(W('chip','streaming_mod',540,398,84,20,'Mod on',{color:'#35D07F'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('waveform','streaming_wave',232,384,268,44,'',{bars:28,gap:2,color:'#9146FF',color2:'#FF6BAA',bg:'#0A0F14',rounding:10},{anim:{type:'fade',delay:0.32,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','streaming_bar',16,444,728,20,'stream deck - rtmp ready - 6000 kbps',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
   'loader:software-updater':function(y){
@@ -639,6 +643,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('slider','externalme_vop',270,242,212,28,'Opacity',{min:10,max:100,value:80},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
     y.pages[0].widgets.push(W('list','externalme_targets',270,280,212,100,'Enemy_A 42m|Enemy_B 91m|Ally_1 12m',{itemHeight:28},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
     y.pages[0].widgets.push(W('panel','externalme_c3',500,56,244,352,'',{rounding:12,bg:'#0C1018'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('radar','externalme_radar',512,300,216,72,'',{blips:6,rings:3,sweep:true,color:'#00E0B8',blipColor:'#FF3B5C',bg:'#0A0F14',rounding:10},{anim:{type:'fade',delay:0.30,duration:0.45}}));
     y.pages[0].widgets.push(W('text','externalme_c3t',512,66,200,16,'MISC',{fontSize:10,bold:true,color:'#00E0B8'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
     y.pages[0].widgets.push(W('toggle','externalme_m1',512,92,216,18,'Watermark',{checked:true,on:'On',off:'Off'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('toggle','externalme_m2',512,118,216,18,'Stream proof',{checked:false,on:'On',off:'Off'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
@@ -647,7 +652,9 @@ const BUILDERS={
     y.pages[0].widgets.push(W('hotkey','externalme_k1',512,210,216,22,'Menu: Insert',{},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[0].widgets.push(W('hotkey','externalme_k2',512,240,216,22,'Panic: END',{},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
     y.pages[0].widgets.push(W('button','externalme_unload',512,274,216,28,'Unload overlay',{variant:'outline',bg:'#FF3B5C'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','externalme_note',512,312,216,40,'Overlay renders above fullscreen games. Tweak, then press Apply per column.',{fontSize:9,color:'#8B93A7'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','externalme_note',512,378,216,22,'Tweak, then Apply per column.',{fontSize:8,color:'#8B93A7'},{anim:{type:'fade',delay:0.32,duration:0.45}}));
+    y.pages[0].widgets.push(W('segmentbar','externalme_seg',28,412,300,14,'',{value:74,segments:20,fill:'#00E0B8',fill2:'#FFD700',showValue:true},{anim:{type:'fade',delay:0.36,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','externalme_docs',512,410,216,22,'Open docs',{variant:'link',bg:'#00E0B8'},{anim:{type:'fade',delay:0.38,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','externalme_bar',16,444,728,20,'external overlay - topmost - undetected profile',{},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
   },
   'loader:internal-loader':function(y){
@@ -687,7 +694,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('checkbox','gameaimbot_vis',28,178,204,18,'Visible check only',{value:true},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[0].widgets.push(W('checkbox','gameaimbot_rico',28,204,204,18,'Skip ricochet angles',{value:false},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
     y.pages[0].widgets.push(W('slider','gameaimbot_priority',28,232,204,28,'Head priority',{min:0,max:100,value:75},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','gameaimbot_lnote',28,268,204,60,'Core keeps the crosshair honest: prediction reads velocity, visible-check respects smokes.',{fontSize:9,color:'#8B93A7'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('radar','gameaimbot_radar',28,262,204,100,'',{blips:5,rings:3,sweep:true,color:'#FFD700',blipColor:'#FF3B5C',bg:'#0A0F14',rounding:12},{anim:{type:'fade',delay:0.35,duration:0.45}}));
     y.pages[0].widgets.push(W('panel','gameaimbot_mid',252,66,240,300,'',{rounding:12,bg:'#100C06'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
     y.pages[0].widgets.push(W('text','gameaimbot_mt',266,76,200,14,'TUNING',{fontSize:9,bold:true,color:'#FFD700'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('slider','gameaimbot_fov',266,98,212,28,'FOV',{min:1,max:180,value:35},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
@@ -702,8 +709,10 @@ const BUILDERS={
     y.pages[0].widgets.push(W('list','gameaimbot_targets',512,94,218,120,'Enemy_A 34m lock|Enemy_B 91m|Enemy_C 12m lock|Ally_1 skip',{itemHeight:26},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
     y.pages[0].widgets.push(W('hotkey','gameaimbot_aimkey',512,224,218,22,'Aim key: Mouse2',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[0].widgets.push(W('hotkey','gameaimbot_trigkey',512,254,218,22,'Trigger: Mouse5',{},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','gameaimbot_export',512,322,218,20,'Export config',{variant:'link',bg:'#FFD700'},{anim:{type:'fade',delay:0.42,duration:0.45}}));
     y.pages[0].widgets.push(W('button','gameaimbot_engage',512,288,218,30,'Engage profile',{variant:'gradient',bg:'#FF6B35',bg2:'#FFD700'},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[0].widgets.push(W('progress','gameaimbot_engagebar',16,380,728,8,'',{value:0.68,fill:'#FFD700'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('segmentbar','gameaimbot_legit',16,396,728,16,'',{value:74,segments:24,fill:'#FFD700',fill2:'#FF6B35',showValue:false},{anim:{type:'fade',delay:0.40,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','gameaimbot_bar',16,444,728,20,'aimbot suite - legit profile - 144 fps',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
   'loader:game-wallhack':function(y){
@@ -1709,6 +1718,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('button','signin_signin',376,240,348,38,'SIGN IN',{variant:'gradient',bg:'#00E0B8',bg2:'#8B5CF6',bold:true,fontSize:13},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
     y.pages[0].widgets.push(W('button','signin_register',376,288,348,28,'Create an account',{variant:'outline',bg:'#FFFFFF'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('text','signin_hint',376,328,348,14,'Trouble signing in? Recovery works fully offline.',{fontSize:10,color:'#8B93A7',align:'center'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','signin_forgot',376,346,348,22,'Forgot password?',{variant:'link',bg:'#00E0B8'},{anim:{type:'fade',delay:0.34,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','signin_bar',16,444,728,20,'sign in - offline auth - no license server',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
   },
   'loader:license-key-redeem':function(y){
@@ -2030,10 +2040,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('chip','omen_tier',70,352,60,16,'OMEN',{color:'#35D07F'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
     y.pages[0].widgets.push(W('text','omen_key',70,372,120,14,'key: 28d left',{fontSize:10,color:'#7A7A7A'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
     y.pages[0].widgets.push(W('panel','omen_sess',214,70,530,104,'',{rounding:10,bg:'#0C0C0C'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','omen_s1',228,82,240,16,'Server ID: 7fa2-91c3',{fontSize:11,color:'#A8A8A8'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','omen_s2',228,102,240,16,'Players: 3 / 64',{fontSize:11,color:'#A8A8A8'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','omen_s3',228,122,240,16,'Session: 01:24:07',{fontSize:11,color:'#A8A8A8'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','omen_s4',228,142,240,16,'Menu: Omen v0.3.0',{fontSize:11,color:'#7C5CFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('keyvalue','omen_kv',228,80,238,84,'Server ID|7fa2-91c3|Players|3 / 64|Session|01:24:07|Menu|Omen v0.3.0',{rowHeight:18,padding:4,bg:'#0A0A0A',valueColor:'#FFFFFF'},{anim:{type:'fade',delay:0.20,duration:0.45}}));
     y.pages[0].widgets.push(W('button','omen_copy',480,82,120,26,'Copy Server IP',{variant:'outline',bg:'#7C5CFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
     y.pages[0].widgets.push(W('button','omen_refresh',608,82,120,26,'Refresh',{variant:'outline',bg:'#A8A8A8'},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[0].widgets.push(W('button','omen_go2',480,116,248,26,'Player Actions →',{variant:'gradient',bg:'#7C5CFF',bg2:'#A78BFF'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
@@ -2044,6 +2051,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('text','omen_wplbl',228,338,140,14,'SAVED WAYPOINTS',{fontSize:9,bold:true,color:'#35D07F'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
     y.pages[0].widgets.push(W('chip','omen_wpcnt',700,338,32,16,'3',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[0].widgets.push(W('list','omen_wpl',228,354,504,62,'Bank [214, 812]|Casino [45, 900]|Gunstash [812, 214]',{itemHeight:26},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','omen_led',200,28,90,18,'Online',{on:true,blink:false,dotSize:7},{anim:{type:'fade',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','omen_bar',16,436,728,20,'OMEN v0.3.0 - session 01:24 - players 3/64',{},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[1].widgets.push(W('text','omen_p2title',16,16,220,24,'Player Actions',{fontSize:16,bold:true,color:'#FFFFFF'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
     y.pages[1].widgets.push(W('button','omen_back',644,16,100,24,'Main Menu',{variant:'ghost',bg:'#A8A8A8'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
@@ -2071,6 +2079,7 @@ const BUILDERS={
     y.pages[1].widgets.push(W('hotkey','omen_hk4',400,352,180,22,'Aim: Mouse2',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
     y.pages[1].widgets.push(W('chip','omen_bind',586,354,140,22,'Press any key...',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[1].widgets.push(W('text','omen_keynote',28,384,700,14,'Right-click a key to switch Hold / Toggle / Always-on. Binds persist with the config.',{fontSize:9,color:'#7A7A7A'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[1].widgets.push(W('segmentbar','omen_threat',540,268,190,16,'',{value:12,segments:12,fill:'#35D07F',fill2:'#FFD700',showValue:false},{anim:{type:'fade',delay:0.30,duration:0.45}}));
     y.pages[1].widgets.push(W('statusbar','omen_bar2',16,436,728,20,'OMEN players - freecam ready - 2 admins watching',{},{anim:{type:'fade',delay:0,duration:0.45}}));
   },
   'window:nova':function(y){
@@ -2102,6 +2111,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('panel','nova_wp',214,330,530,96,'',{rounding:10,bg:'#0C0C0C'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
     y.pages[0].widgets.push(W('text','nova_wplbl',228,338,140,14,'SAVED WAYPOINTS',{fontSize:9,bold:true,color:'#FF8A65'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('list','nova_wpl',228,354,504,62,'Bank [214, 812]|Casino [45, 900]|Depot [812, 214]',{itemHeight:26},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','nova_led',244,28,90,18,'Online',{on:true,blink:false,dotSize:7},{anim:{type:'fade',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','nova_bar',16,436,728,20,'Nova v1.0 - session 00:47 - players 3/64',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[1].widgets.push(W('text','nova_p2title',16,16,220,24,'Player Actions',{fontSize:16,bold:true,color:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
     y.pages[1].widgets.push(W('button','nova_back',644,16,100,24,'Main Menu',{variant:'ghost',bg:'#A8A8A8'},{anim:{type:'fade',delay:0,duration:0.45}}));
@@ -2149,10 +2159,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('chip','vex_tier',70,352,60,16,'VEX',{color:'#FF5C5C'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
     y.pages[0].widgets.push(W('text','vex_key',70,372,120,14,'key: lifetime',{fontSize:10,color:'#7A7A7A'},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
     y.pages[0].widgets.push(W('panel','vex_sess',214,70,530,104,'',{rounding:10,bg:'#0C0C0C'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','vex_s1',228,82,240,16,'Server ID: vex-7fa2',{fontSize:11,color:'#A8A8A8'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','vex_s2',228,102,240,16,'Players: 3 / 64',{fontSize:11,color:'#A8A8A8'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','vex_s3',228,122,240,16,'Session: 00:47:12',{fontSize:11,color:'#A8A8A8'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
-    y.pages[0].widgets.push(W('text','vex_s4',228,142,240,16,'Menu: Vex v1.0',{fontSize:11,color:'#FF5C5C'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('keyvalue','vex_kv',228,80,238,84,'Server ID|vex-7fa2|Players|3 / 64|Session|00:47:12|Menu|Vex v1.0',{rowHeight:18,padding:4,bg:'#0A0A0A',valueColor:'#FFFFFF'},{anim:{type:'fade',delay:0.20,duration:0.45}}));
     y.pages[0].widgets.push(W('button','vex_copy',480,84,120,26,'Copy Server IP',{variant:'outline',bg:'#FF5C5C'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
     y.pages[0].widgets.push(W('button','vex_refresh',608,84,120,26,'Refresh',{variant:'outline',bg:'#A8A8A8'},{anim:{type:'fade',delay:0,duration:0.45}}));
     y.pages[0].widgets.push(W('button','vex_go2',480,116,248,26,'Player Actions →',{variant:'gradient',bg:'#FF5C5C',bg2:'#FF8A8A'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
@@ -2161,6 +2168,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('panel','vex_wp',214,330,530,96,'',{rounding:10,bg:'#0C0C0C'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
     y.pages[0].widgets.push(W('text','vex_wplbl',228,338,140,14,'SAVED WAYPOINTS',{fontSize:9,bold:true,color:'#FF8A8A'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('list','vex_wpl',228,354,504,62,'Bank [214, 812]|Casino [45, 900]|Depot [812, 214]',{itemHeight:26},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','vex_led',244,28,90,18,'Armed',{on:true,blink:true,dotSize:7},{anim:{type:'fade',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','vex_bar',16,436,728,20,'Vex v1.0 - session 00:47 - players 3/64',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[1].widgets.push(W('text','vex_p2title',16,16,220,24,'Player Actions',{fontSize:16,bold:true,color:'#FFFFFF'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
     y.pages[1].widgets.push(W('button','vex_back',644,16,100,24,'Main Menu',{variant:'ghost',bg:'#A8A8A8'},{anim:{type:'fade',delay:0,duration:0.45}}));
@@ -2220,6 +2228,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W('panel','atlas_wp',214,330,530,96,'',{rounding:10,bg:'#0C0C0C'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
     y.pages[0].widgets.push(W('text','atlas_wplbl',228,338,140,14,'SAVED WAYPOINTS',{fontSize:9,bold:true,color:'#81C784'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
     y.pages[0].widgets.push(W('list','atlas_wpl',228,354,504,62,'Bank [214, 812]|Casino [45, 900]|Depot [812, 214]',{itemHeight:26},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','atlas_led',244,28,90,18,'Online',{on:true,blink:false,dotSize:7},{anim:{type:'fade',delay:0.25,duration:0.45}}));
     y.pages[0].widgets.push(W('statusbar','atlas_bar',16,436,728,20,'Atlas v1.0 - session 00:47 - players 3/64',{},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
     y.pages[1].widgets.push(W('text','atlas_p2title',16,16,220,24,'Player Actions',{fontSize:16,bold:true,color:'#FFFFFF'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
     y.pages[1].widgets.push(W('button','atlas_back',644,16,100,24,'Main Menu',{variant:'ghost',bg:'#A8A8A8'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
@@ -2249,6 +2258,41 @@ const BUILDERS={
     y.pages[1].widgets.push(W('chip','atlas_bind',586,354,140,22,'Press any key...',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
     y.pages[1].widgets.push(W('text','atlas_keynote',28,384,700,14,'Right-click a key to switch Hold / Toggle / Always-on. Binds persist with the config.',{fontSize:9,color:'#7A7A7A'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
     y.pages[1].widgets.push(W('statusbar','atlas_bar2',16,436,728,20,'Atlas players - freecam ready - 2 admins watching',{},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+  },
+  'window:telemetry':function(y){
+    y.pages=[createPage('telemetry','Telemetry Deck')];
+    y.startPage='telemetry';
+    y.background={effect:'grid',count:0,speed:0.5,opacity:0.09,size:1.0,color:'#00E0B8',color2:'#8B5CF6'};
+    y.pages[0].widgets.push(W('panel','telemetry_hdr',16,14,728,44,'',{rounding:10,bg:'#0B0F14'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','telemetry_brand',30,24,190,24,'TELEMETRY DECK',{fontSize:17,bold:true,color:'#FFFFFF'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','telemetry_live',230,28,96,18,'Sensors live',{on:true,blink:true,dotSize:7},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','telemetry_ver',334,28,60,18,'v1.0',{},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('searchbox','telemetry_find',470,26,160,24,'',{placeholder:'Search metrics...'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('chip','telemetry_kbd',638,28,94,18,'CTRL K',{},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','telemetry_left',16,68,252,352,'',{rounding:12,bg:'#0B0F14'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','telemetry_lt',30,78,200,14,'RADAR ARRAY',{fontSize:9,bold:true,color:'#00E0B8'},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('radar','telemetry_radar',30,98,224,168,'',{blips:7,rings:3,sweep:true,color:'#00E0B8',blipColor:'#FF3B5C',bg:'#0A0F14',rounding:12},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','telemetry_ct',30,274,200,12,'CONTACTS',{fontSize:9,bold:true,color:'#8B93A7'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('keyvalue','telemetry_kv1',30,290,224,76,'Contacts|7|Last ping|18ms|Sweep rate|1.2 Hz',{rowHeight:18,padding:4,bg:'#0A0F14'},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('segmentbar','telemetry_seg1',30,376,224,16,'',{value:74,segments:14,fill:'#00E0B8',fill2:'#FFD700',showValue:true},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','telemetry_mid',276,68,250,352,'',{rounding:12,bg:'#0B0F14'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','telemetry_mt',290,78,200,14,'SIGNAL CHAIN',{fontSize:9,bold:true,color:'#8B5CF6'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('waveform','telemetry_wave',290,98,222,54,'',{bars:28,gap:2,color:'#8B5CF6',color2:'#00E0B8',bg:'#0A0F14',rounding:10},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('keyvalue','telemetry_kv2',290,162,222,95,'Sample rate|8 kHz|Noise floor|-42 dB|Clip count|3',{rowHeight:22,padding:6,bg:'#0A0F14'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('segmentbar','telemetry_seg2',290,266,222,16,'',{value:88,segments:20,fill:'#8B5CF6',fill2:'#00E0B8',showValue:true},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','telemetry_thr',290,290,222,12,'THROUGHPUT',{fontSize:9,bold:true,color:'#8B93A7'},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','telemetry_link',290,306,222,18,'Link stable',{on:true,blink:false,dotSize:7},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('led','telemetry_backup',290,330,222,18,'Backup relay',{on:false,blink:false,dotSize:7},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','telemetry_ack',290,354,108,28,'ACK ALERT',{variant:'gradient',bg:'#00E0B8',bg2:'#8B5CF6',bold:true},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
+    y.pages[0].widgets.push(W('button','telemetry_export',404,354,108,28,'EXPORT CSV',{variant:'outline',bg:'#8B5CF6'},{anim:{type:'pop',delay:0.15,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','telemetry_keys',290,390,222,14,'Keys: F1 mute - F2 panic',{fontSize:9,color:'#8B93A7'},{anim:{type:'zoom',delay:0.2,duration:0.45}}));
+    y.pages[0].widgets.push(W('panel','telemetry_right',534,68,210,352,'',{rounding:12,bg:'#0B0F14'},{anim:{type:'bounce',delay:0.25,duration:0.45}}));
+    y.pages[0].widgets.push(W('text','telemetry_rt',548,78,182,14,'TELEMETRY',{fontSize:9,bold:true,color:'#35D07F'},{anim:{type:'pulse',delay:0.3,duration:0.45}}));
+    y.pages[0].widgets.push(W('radar','telemetry_radar2',548,98,182,120,'',{blips:4,rings:2,sweep:false,color:'#35D07F',blipColor:'#FFD700',bg:'#0A0F14',rounding:10},{anim:{type:'slideDown',delay:0.35,duration:0.45}}));
+    y.pages[0].widgets.push(W('waveform','telemetry_wave2',548,228,182,40,'',{bars:16,gap:2,color:'#35D07F',color2:'#FFD700',bg:'#0A0F14',rounding:8},{anim:{type:'slideRight',delay:0.4,duration:0.45}}));
+    y.pages[0].widgets.push(W('keyvalue','telemetry_kv3',548,278,182,76,'Uptime|06:42|Frames|28410|Latency|4.1 ms',{rowHeight:18,padding:4,bg:'#0A0F14'},{anim:{type:'fade',delay:0,duration:0.45}}));
+    y.pages[0].widgets.push(W('segmentbar','telemetry_seg3',548,364,182,14,'',{value:42,segments:10,fill:'#35D07F',fill2:'#FFD700',showValue:false},{anim:{type:'slideUp',delay:0.05,duration:0.45}}));
+    y.pages[0].widgets.push(W('statusbar','telemetry_bar',16,444,728,20,'telemetry deck - 7 contacts - link stable',{},{anim:{type:'slideLeft',delay:0.1,duration:0.45}}));
   },
 };const USER_TEMPLATES_KEY='wicked_user_templates';
 const MAX_PACK_SIZE_BYTES=0xa00000;
@@ -2317,7 +2361,7 @@ export function importPack(jsonText,signature,publicKey){
 }
 
 export function exportPack(templates,privateKey){
-  const pack={templates:templates,exported:new Date().toISOString(),version:'2.11.4'};
+  const pack={templates:templates,exported:new Date().toISOString(),version:'2.11.5'};
   let signature='';
   if(privateKey){
     try{signature=signPack(pack,privateKey);}catch(e){signature='';}
@@ -2344,5 +2388,5 @@ export function importTemplates(jsonText){
 }
 
 export function exportTemplates(){
-  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.11.4'},null,2);
+  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.11.5'},null,2);
 }

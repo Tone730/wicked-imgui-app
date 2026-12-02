@@ -1,5 +1,5 @@
 ==========================================================
- WICKED-BUILDER v2.11.1  —  READ ME FIRST
+ WICKED-BUILDER v2.11.5  —  READ ME FIRST
 ==========================================================
 
 WHAT THIS IS
@@ -16,15 +16,24 @@ HOW TO RUN
    - No install, no account, no internet required.
    - If SmartScreen asks, choose "More info" -> "Run anyway".
 
-WHATS NEW IN 2.11.1
+WHATS NEW IN 2.11.5
 -------------------
-- 118 total templates: 20 window + 98 loader templates,
-  every one with its own unique builder layout.
-- 9 new authentication loaders: Sign In, License Key Redeem,
-  Create Account, Auth Dashboard, License Verify,
-  Account Management, Pro Login, Redeem Key, Register Account.
-- Fixed a startup syntax error in the new-project screen.
-- Login-type dropdown now defaults correctly.
+- 5 brand-new widget types, fully editable and exportable:
+  Radar, Waveform, Key-Value, LED and Segment bar.
+  They live in the widget palette under "Wicked Extras".
+- New "Telemetry Deck" template that showcases all five
+  (radar array, live waveform, key-value readouts, LED
+  status, segment bars).
+- Omen, Vex, Nova, Atlas, External Menu, Aimbot, Streaming,
+  Glass, Sign In and Notifications enhanced with the new
+  widgets plus extra buttons (docs link, export config,
+  forgot-password).
+- 133 templates total (27 window + 106 loader), every one with
+  its own unique layout, colours and label set.
+- Fix: a missing background field could blank a template —
+  the renderer is now hardened so it can never happen again.
+- Import HTML: drop in any existing HTML menu and convert it
+  into an editable project (offline, nothing is executed).
 
 OFFLINE / PRIVACY
 -----------------

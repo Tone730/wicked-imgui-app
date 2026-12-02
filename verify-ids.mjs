@@ -1,7 +1,9 @@
 import { TEMPLATES, buildFromTemplate } from './app/src/shared/templates.js';
 let bad = 0;
+let total = 0;
 for (const type of ['window', 'loader']) {
   for (const t of TEMPLATES[type]) {
+    total++;
     const p = buildFromTemplate({ name: t.id, type, language: 'cpp', template: t.id, preset: 'wicked', login: 'password' });
     const ids = p.pages.flatMap(pg => pg.widgets.map(w => w.id));
     const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
@@ -10,5 +12,5 @@ for (const type of ['window', 'loader']) {
     if (oob.length) { console.log('OUT-OF-BOUNDS in', type + ':' + t.id, oob.length, 'widgets'); bad++; }
   }
 }
-console.log(bad ? bad + ' PROBLEM(S)' : 'all 132 templates: unique ids + in-bounds widgets');
+console.log(bad ? bad + ' PROBLEM(S)' : 'all ' + total + ' templates: unique ids + in-bounds widgets');
 process.exitCode = bad ? 1 : 0;
