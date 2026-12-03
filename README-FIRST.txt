@@ -1,5 +1,5 @@
 ==========================================================
- WICKED-BUILDER v2.11.5  —  READ ME FIRST
+ WICKED-BUILDER v2.11.6  —  READ ME FIRST
 ==========================================================
 
 WHAT THIS IS
@@ -16,24 +16,46 @@ HOW TO RUN
    - No install, no account, no internet required.
    - If SmartScreen asks, choose "More info" -> "Run anyway".
 
-WHATS NEW IN 2.11.5
+WHATS NEW IN 2.11.6
 -------------------
-- 5 brand-new widget types, fully editable and exportable:
-  Radar, Waveform, Key-Value, LED and Segment bar.
-  They live in the widget palette under "Wicked Extras".
-- New "Telemetry Deck" template that showcases all five
-  (radar array, live waveform, key-value readouts, LED
-  status, segment bars).
-- Omen, Vex, Nova, Atlas, External Menu, Aimbot, Streaming,
-  Glass, Sign In and Notifications enhanced with the new
-  widgets plus extra buttons (docs link, export config,
-  forgot-password).
-- 133 templates total (27 window + 106 loader), every one with
-  its own unique layout, colours and label set.
-- Fix: a missing background field could blank a template —
-  the renderer is now hardened so it can never happen again.
-- Import HTML: drop in any existing HTML menu and convert it
-  into an editable project (offline, nothing is executed).
+- 6 brand-new widget types, fully editable and exportable:
+  Minimap, Gauge, Tree view, Log panel, Crosshair and User row.
+  They live in the widget palette under "Wicked Extras" and have
+  full property inspectors with content hints.
+    - Minimap   : square tactical map, grid, POI markers,
+                  player arrow and view cone
+    - Gauge     : circular dial with arc, needle and value
+    - Tree view : collapsible hierarchy (Parent > Child; ...)
+    - Log panel : timestamped console with INFO/OK/WARN/ERROR
+                  severity colouring
+    - Crosshair : overlay crosshair (dot, gap, length, thickness,
+                  outline, T-mode, ring)
+    - User row  : avatar + name + subtitle + status dot
+- 3 new showcase templates:
+    - Ops Deck    (control room: service tree, health gauges,
+                  sector map, operator rows, live console)
+    - Sight HUD   (overlay: crosshair, zone map, FPS gauge,
+                  loadout readout, event log)
+    - Sentinel    (secure-boot loader: key entry, device code,
+                  handshake log, bound session row)
+- ESP Loader enhanced with minimap, FPS gauge, crosshair,
+  operator row, event log and an ESP v4 chip.
+- 136 templates total (28 window + 108 loader) — zero duplicate
+  structures, unique widget IDs everywhere.
+
+FIXES
+------
+- Colours on the v2.11.5 widgets (radar, waveform, key-value,
+  LED, segment bar) were resolving to white. A literal hex was
+  being passed where a theme role was expected; all of them now
+  use their intended colours.
+- The test harness silently passed any assertion that returned a
+  description string instead of failing. It now fails correctly,
+  and the suite grew from 941 to 1005 real checks.
+- New QA gate: every registered widget type must be wired through
+  the whole pipeline (registry -> runtime style -> renderer ->
+  palette -> label -> code generation). An unwired type can no
+  longer ship as a widget that renders as nothing.
 
 OFFLINE / PRIVACY
 -----------------

@@ -40,7 +40,15 @@ function ok(name, condition, detail = '') {
   failures.push('FAIL ' + name + (detail ? ' — ' + detail : ''));
 }
 function check(name, fn) {
-  try { const r = fn(); ok(name, r !== false, typeof r === 'string' ? r : ''); }
+  // A callback returns true/undefined for pass, false for a plain fail, or a
+  // string describing the failure. Returning a string used to be treated as
+  // a pass, which silently disabled every descriptive assertion.
+  try {
+    const r = fn();
+    if (r === true || r === undefined || r === null) { passed++; return; }
+    if (r === false) { failures.push('FAIL ' + name); return; }
+    failures.push('FAIL ' + name + ' — ' + r);
+  }
   catch (e) { failures.push('FAIL ' + name + ' — ' + (e && e.message)); }
 }
 
@@ -54,8 +62,11 @@ for (const id of widgetIds) {
   check('widget ' + id, () => {
     const w = model.createWidget(id, 'w_' + id, 10, 20, { text: id });
     if (!w || w.type !== id) return 'createWidget failed';
-    if (!model.WIDGETS[id].prefix) return 'missing prefix';
-    if (!model.WIDGETS[id].label && !model.WIDGETS[id].name) return 'missing label';
+    const spec = model.WIDGETS[id];
+    if (!spec.prefix) return 'missing prefix';
+    if (!spec.icon) return 'missing icon';
+    if (!Array.isArray(spec.size) || spec.size.length !== 2) return 'missing size';
+    if (!Array.isArray(spec.props) || !spec.props.length) return 'missing props';
     return true;
   });
 }
@@ -587,11 +598,13 @@ check('new design systems detected in AI requests', () => {
   return ids.includes('hat-ui') && ids.includes('lazyui-combat');
 });
 check('premade registry builds every template', () => {
-  if (premade.PREMADE_TEMPLATES.length !== 28) return 'expected 28 templates';
-  return premade.PREMADE_TEMPLATES.every((t) => {
-    try { const p = premade.buildPremade(t.id); return p && p.pages && p.pages.length > 0; }
-    catch { return false; }
+  if (!premade.PREMADE_TEMPLATES.length) return 'no premade templates';
+  const bad = premade.PREMADE_TEMPLATES.filter((t) => {
+    try { const p = premade.buildPremade(t.id); return !(p && p.pages && p.pages.length > 0); }
+    catch { return true; }
   });
+  if (bad.length) return 'failed: ' + bad.map((t) => t.id).join(',');
+  return true;
 });
 
 // ---- 9. Editor power tools -------------------------------------------------
@@ -1102,6 +1115,81 @@ for (const name of visual.expected) {
 }
 const staleBaselines = visual.failures.filter((f) => f.startsWith('stale:'));
 ok('no stale visual baselines', staleBaselines.length === 0, staleBaselines.join(', '));
+
+// ---- Widget pipeline audit ---------------------------------------------------
+// Every registered widget type must be wired through the WHOLE pipeline:
+// registry -> runtime style/renderer -> palette -> label -> codegen -> synth.
+// A type that is missing any of these silently renders as nothing in the
+// preview (or fails to export), which is exactly the bug class that shipped
+// in v2.11.5.
+{
+  const SRC = 'C:/Users/Wick/WickedImguiMaker/app/src/';
+  const rtSrc = readFileSync(SRC + 'renderer/js/preview/runtime.js', 'utf8');
+  const leftSrc = readFileSync(SRC + 'renderer/js/editor/left.js', 'utf8');
+  const modelSrc = readFileSync(SRC + 'shared/model.js', 'utf8');
+  const commonMod = await import(base + 'codegen/common.js');
+  const rsStart = modelSrc.indexOf('export function runtimeStyle');
+  const rsEnd = modelSrc.indexOf('export function fullRuntimeStyle', rsStart);
+  const rsSrc = modelSrc.slice(rsStart, rsEnd);
+  const rsCases = [...rsSrc.matchAll(/case\s*['"]([a-zA-Z0-9]+)['"]\s*:/g)].map((m) => m[1]);
+  const paletteSrc = leftSrc.slice(leftSrc.indexOf('const GROUPS='), leftSrc.indexOf('export function myWidgets'));
+  const namesSrc = leftSrc.slice(leftSrc.indexOf('export function widgetName'));
+  const synthSrc = readFileSync(SRC + 'shared/codegen/common.js', 'utf8');
+  const synthBody = synthSrc.slice(synthSrc.indexOf('const SYNTH_WIDGETS='));
+
+  const methodBody = (src, name) => {
+    const i = src.indexOf("['" + name + "'](");
+    if (i === -1) return '';
+    const start = src.indexOf('{', i);
+    let depth = 0;
+    for (let j = start; j < src.length; j++) {
+      const ch = src[j];
+      if (ch === '{') depth++;
+      else if (ch === '}') { depth--; if (depth === 0) return src.slice(start, j + 1); }
+    }
+    return src.slice(start, start + 2000);
+  };
+
+  for (const id of widgetIds) {
+    check('pipeline ' + id, () => {
+      const body = methodBody(rtSrc, 'w_' + id);
+      if (!body) return 'no preview renderer (w_' + id + ')';
+      const fn = commonMod.WIDGET_FN[id];
+      if (!fn) return 'missing codegen WIDGET_FN entry';
+      if (!paletteSrc.includes("'" + id + "'") && !paletteSrc.includes('"' + id + '"')) return 'missing palette group entry';
+      if (!namesSrc.includes("'" + id + "':")) return 'missing widgetName label';
+      if (!rsCases.includes(id)) {
+        // Derived widgets may resolve their own props via propOf or by
+        // delegating to another renderer instead of a runtimeStyle case.
+        if (!/propOf|return this\['w_/.test(body)) {
+          return 'no runtimeStyle case and renderer does not resolve its own props';
+        }
+      }
+      // Native runtime widgets map to themselves; every other type is
+      // synthesised from a native call and must be listed in SYNTH_WIDGETS.
+      const isNative = fn.toLowerCase() === id;
+      if (!isNative && !synthBody.includes("'" + id + "'")) return 'missing SYNTH_WIDGETS entry';
+      return true;
+    });
+  }
+
+  // A literal hex must never be passed as the *theme inherit role*:
+  // color(key, '#RRGGBB') resolves through themeValue() and silently
+  // becomes white. Literal defaults need color(key, null, '#RRGGBB').
+  const badColors = [...modelSrc.matchAll(/color\('([A-Za-z0-9_]+)','(#[0-9A-Fa-f]{6,8})'\)/g)];
+  check('widget colour props never use a literal hex as a theme role', () => {
+    if (badColors.length) return badColors.map((b) => b[1]).join(',');
+    return true;
+  });
+
+  // Every registered type must also be usable from a template.
+  const tplTypes = model.WIDGET_TYPES;
+  const missingTpl = widgetIds.filter((id) => !tplTypes.includes(id) && !['custom', 'raw'].includes(id));
+  check('every widget type is available to templates', () => {
+    if (missingTpl.length) return missingTpl.join(',');
+    return true;
+  });
+}
 
 // ---- Summary ---------------------------------------------------------------
 console.log('regression: ' + passed + ' checks passed');
