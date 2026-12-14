@@ -120,6 +120,61 @@ ok('template fallback', (() => {
   return !!p && p.pages.length > 0;
 })());
 
+// Every in-page tab child must have a valid tab index and sit inside the body
+// rect of its tabview (horizontal bar on top, vertical rail on the left).
+ok('tabview children valid', (() => {
+  for (const key of ['omen', 'nova', 'vex', 'atlas', 'omenrail', 'omenflow']) {
+    const p = templatesMod.buildFromTemplate({ name: 'TV ' + key, type: 'window', language: 'cpp', backend: 'dx11', template: key });
+    const ws = p.pages[0].widgets;
+    const byId = new Map(ws.map((w) => [w.id, w]));
+    if (!ws.some((w) => w.type === 'tabview')) return key + ' has no tabview';
+    for (const w of ws) {
+      if (!w.parent) continue;
+      const par = byId.get(w.parent);
+      if (!par) return key + ': ' + w.id + ' missing parent';
+      if (par.type !== 'tabview') continue;
+      const n = String(par.text || '').split('|').length;
+      if (typeof w.tab !== 'number') return key + ': ' + w.id + ' non-numeric tab';
+      if ((w.tab || 0) < 0 || (w.tab || 0) >= n) return key + ': ' + w.id + ' bad tab';
+      const ih = Number(par.props.itemHeight) || 34;
+      const vertical = !!par.props.vertical;
+      const bar = Math.max(1, Math.min(vertical ? par.w : par.h, ih));
+      const body = vertical
+        ? { x: par.x + bar, y: par.y, w: par.w - bar, h: par.h }
+        : { x: par.x, y: par.y + bar, w: par.w, h: par.h - bar };
+      if (w.x < body.x - 0.5 || w.y < body.y - 0.5 || w.x + w.w > body.x + body.w + 0.5 || w.y + w.h > body.y + body.h + 0.5) {
+        return key + ': ' + w.id + ' outside tab body';
+      }
+    }
+  }
+  return true;
+})());
+
+ok('every tabview child in every template has a numeric tab', (() => {
+  for (const tpl of templatesMod.TEMPLATES.window || []) {
+    const p = templatesMod.buildFromTemplate({ name: 'T ' + tpl.id, type: 'window', language: 'cpp', backend: 'dx11', template: tpl.id });
+    const ws = p.pages[0].widgets;
+    const byId = new Map(ws.map((w) => [w.id, w]));
+    for (const w of ws) {
+      if (!w.parent) continue;
+      const par = byId.get(w.parent);
+      if (!par || par.type !== 'tabview') continue;
+      const n = String(par.text || '').split('|').length;
+      if (typeof w.tab !== 'number' || w.tab < 0 || w.tab >= n) return tpl.id + ': ' + w.id + ' tab=' + JSON.stringify(w.tab);
+    }
+  }
+  return true;
+})());
+
+ok('codegen gates nested tabviews by every ancestor', (() => {
+  const p = templatesMod.buildFromTemplate({ name: 'Nested', type: 'window', language: 'cpp', backend: 'dx11', template: 'omen' });
+  const ui = codegen.generateProject(p, {}).find((f) => /ui\.cpp$/i.test(f.path));
+  if (!ui) return 'no ui.cpp';
+  return ui.content.includes('GetInt("omen_tv__bar") == 1 && GetInt("omen_self_tv__bar")')
+    ? true
+    : 'missing joined ancestor gate';
+})());
+
 // ---- 4. Code generation for every language, with every widget --------------
 const allWidgetsProject = templatesMod.buildFromTemplate({
   name: 'Regression', type: 'window', language: 'cpp', backend: 'dx11', template: 'blank',
