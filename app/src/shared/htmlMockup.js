@@ -1,12 +1,6 @@
 const ESC={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 export function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,(c)=>ESC[c]);}
 
-function style(w){
-  return ['position:absolute',`left:${Number(w.x)||0}px`,`top:${Number(w.y)||0}px`,
-    `width:${Math.max(1,Number(w.w)||80)}px`,`height:${Math.max(1,Number(w.h)||28)}px`,
-    `opacity:${w.opacity??1}`,`z-index:${w.locked?1:2}`].join(';');
-}
-
 function content(w){
   const text=escapeHtml(w.text??''),id=escapeHtml(w.id||'');
   switch(w.type){
@@ -33,10 +27,59 @@ function content(w){
   }
 }
 
+function styleAt(w,ox,oy,extra){
+  return ['position:absolute',`left:${(Number(w.x)||0)-ox}px`,`top:${(Number(w.y)||0)-oy}px`,
+    `width:${Math.max(1,Number(w.w)||80)}px`,`height:${Math.max(1,Number(w.h)||28)}px`,
+    `opacity:${w.opacity??1}`,`z-index:${w.locked?1:2}`,extra||''].filter(Boolean).join(';');
+}
+
+function tabGeometry(tv){
+  const props=tv.props||{},vertical=!!props.vertical;
+  const width=Math.max(1,Number(tv.w)||80),height=Math.max(1,Number(tv.h)||28);
+  const itemHeight=Number(props.itemHeight)||34;
+  const bar=Math.max(1,Math.min(vertical?width:height,itemHeight));
+  return {vertical,bar,width,height,body:vertical?{x:bar,y:0,w:width-bar,h:height}:{x:0,y:bar,w:width,h:height-bar}};
+}
+
+function tabSelected(tv){
+  const n=Number(tv.props?.selected);
+  return Number.isFinite(n)?Math.max(0,Math.round(n)):0;
+}
+
+function renderWidget(w,childrenOf,ox,oy,parentId,tab,parentSel){
+  if(!w||w.type==='raw')return '';
+  const hidden=!!parentId&&tab!==parentSel;
+  const attrs=parentId?` data-tv-parent="${escapeHtml(parentId)}" data-tab="${tab}"`:'';
+  const vis=hidden?';display:none':'';
+  if(w.type!=='tabview'){
+    return `<div class="mock-widget" data-widget="${escapeHtml(w.id||'')}"${attrs} style="${styleAt(w,ox,oy,vis)}">${content(w)}</div>`;
+  }
+  const g=tabGeometry(w),sel=tabSelected(w),labels=String(w.text||'Tab').split('|');
+  const barStyle=g.vertical
+    ?`left:0;top:0;width:${g.bar}px;height:${g.height}px`
+    :`left:0;top:0;width:${g.width}px;height:${g.bar}px`;
+  const bodyStyle=`left:${g.body.x}px;top:${g.body.y}px;width:${Math.max(1,g.body.w)}px;height:${Math.max(1,g.body.h)}px`;
+  const buttons=labels.map((label,i)=>`<button type="button" data-tvtab="${escapeHtml(w.id||'')}" data-index="${i}" class="${i===sel?'on':''}">${escapeHtml(String(label).trim()||('Tab '+(i+1)))}</button>`).join('');
+  const bodyX=ox+(Number(w.x)||0)+g.body.x,bodyY=oy+(Number(w.y)||0)+g.body.y;
+  const kids=(childrenOf.get(w.id)||[]).map((kid)=>renderWidget(kid,childrenOf,bodyX,bodyY,w.id,Number(kid.tab)||0,sel)).join('\n');
+  return `<div class="mock-tv" data-tv="${escapeHtml(w.id||'')}"${attrs} style="${styleAt(w,ox,oy,vis)}">
+      <div class="mock-tv-bar${g.vertical?' vert':''}" style="${barStyle}">${buttons}</div>
+      <div class="mock-tv-body" style="${bodyStyle}">${kids}</div>
+    </div>`;
+}
+
 function pageHtml(page,index){
-  const widgets=(page.widgets||[]).map((w)=>`<div class="mock-widget" style="${style(w)}">${content(w)}</div>`).join('\n');
+  const widgets=page.widgets||[],byId=new Map(widgets.map((w)=>[w.id,w]));
+  const childrenOf=new Map();
+  for(const w of widgets){
+    if(!w.parent)continue;
+    if(!childrenOf.has(w.parent))childrenOf.set(w.parent,[]);
+    childrenOf.get(w.parent).push(w);
+  }
+  const flat=widgets.filter((w)=>!w.parent||byId.get(w.parent)?.type!=='tabview');
+  const body=flat.map((w)=>renderWidget(w,childrenOf,0,0,'',0,0)).join('\n');
   return `<section class="mock-page${index===0?' active':''}" data-page="${escapeHtml(page.id)}">
-    <div class="mock-stage">${widgets}</div>
+    <div class="mock-stage">${body}</div>
   </section>`;
 }
 
@@ -59,6 +102,7 @@ export function generateHtmlMockup(project){
 .mock-wrap{position:relative;height:${Math.max(240,Number(windowCfg.height)||600)}px;overflow:auto;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--bg)),var(--bg) 60%)}
 .mock-page{display:none;height:100%}.mock-page.active{display:block}.mock-stage{position:relative;width:${Math.max(320,Number(windowCfg.width)||960)}px;min-height:100%;margin:0 auto}
 .mock-widget{color:var(--text)}.mock-text,.mock-check,.mock-panel b{font-size:13px}.mock-control{width:100%;height:100%;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:var(--frame);color:var(--text);padding:0 10px;font:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}.mock-control:hover{border-color:var(--accent)}input.mock-control,textarea.mock-control{justify-content:flex-start;background:rgba(0,0,0,.2);resize:none}.mock-check{display:flex;align-items:center;gap:8px;height:100%}.mock-meter{height:100%;display:flex;align-items:center;gap:8px}.mock-meter i{display:block;height:8px;min-width:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}.mock-meter span{font-size:11px;color:var(--dim)}.mock-image{height:100%;border:1px dashed rgba(255,255,255,.18);border-radius:8px;display:grid;place-items:center;color:var(--dim);background:rgba(255,255,255,.03)}.mock-panel{height:100%;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);padding:10px}.mock-line{height:1px;background:rgba(255,255,255,.15)}.mock-shape{height:100%;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));opacity:.75}
+.mock-tv{position:absolute;border-radius:9px}.mock-tv-bar{position:absolute;display:flex;gap:4px;padding:4px;overflow:hidden;z-index:3}.mock-tv-bar.vert{flex-direction:column}.mock-tv-bar button{flex:1;min-width:0;min-height:0;border:1px solid transparent;background:transparent;color:var(--dim);border-radius:6px;cursor:pointer;font:inherit;font-size:11px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mock-tv-bar button:hover{color:var(--text)}.mock-tv-bar button.on{color:var(--text);background:var(--frame);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}.mock-tv-body{position:absolute;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(0,0,0,.14)}
 .mock-toast{position:fixed;right:24px;bottom:24px;padding:12px 16px;border-radius:10px;background:var(--frame);border:1px solid var(--accent);box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}.mock-toast.show{opacity:1;transform:none}
 @media(max-width:640px){body{padding:0}.mock-app{border-radius:0}.mock-stage{transform-origin:0 0}}
 </style></head><body>
@@ -73,6 +117,18 @@ export function generateHtmlMockup(project){
 function show(id){pages.forEach(p=>p.classList.toggle('active',p.dataset.page===id));nav.forEach(b=>b.classList.toggle('on',b.dataset.goto===id));}
 function ping(el){toast.textContent=(el.textContent||el.getAttribute('placeholder')||'Action')+' — simulated in this offline mockup.';toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),1800);}
 nav.forEach(b=>b.addEventListener('click',()=>show(b.dataset.goto)));
+document.querySelectorAll('.mock-tv').forEach(tv=>{
+  const id=tv.dataset.tv;
+  const bar=[...tv.children].find(el=>el.classList.contains('mock-tv-bar'));
+  const body=[...tv.children].find(el=>el.classList.contains('mock-tv-body'));
+  if(!bar||!body)return;
+  const buttons=[...bar.querySelectorAll('button[data-tvtab]')];
+  buttons.forEach(btn=>btn.addEventListener('click',()=>{
+    const index=Number(btn.dataset.index)||0;
+    [...body.children].forEach(el=>{if(el.dataset.tvParent===id)el.style.display=(Number(el.dataset.tab)||0)===index?'':'none';});
+    buttons.forEach(b=>b.classList.toggle('on',b===btn));
+  }));
+});
 document.querySelectorAll('button[data-widget]').forEach(b=>b.addEventListener('click',()=>ping(b)));
 })();
 </script>
