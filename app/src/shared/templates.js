@@ -2,6 +2,24 @@
 import{createProject,createWidget,createPage,applyPreset}from'./model.js';
 
 const W=(p,X,K,V,E,C,S,J={},r={})=>createWidget(p,X,K,V,{'w':E,'h':C,...S!==undefined?{'text':S}:{},'props':J,...r});
+
+// Widen a vertical tabview rail (itemHeight is the rail thickness) and reflow
+// every descendant horizontally into the new, narrower body rect.
+function fitVerticalRail(y,tvId,rail){
+  const widgets=y.pages[0].widgets,tv=widgets.find((w)=>w.id===tvId);
+  if(!tv||!tv.props?.vertical)return;
+  const old=Math.min(tv.w,tv.props.itemHeight||34),next=Math.min(tv.w,rail);
+  if(next<=old)return;
+  const scale=(tv.w-next)/(tv.w-old),ids=new Set([tvId]);
+  tv.props.itemHeight=next;
+  for(const w of widgets){
+    if(!w.parent||!ids.has(w.parent)||w.id===tvId)continue;
+    ids.add(w.id);
+    w.x=Math.round(tv.x+next+(w.x-(tv.x+old))*scale);
+    w.w=Math.max(8,Math.round(w.w*scale));
+    if(w.x+w.w>tv.x+tv.w)w.w=tv.x+tv.w-w.x;
+  }
+}
 const fadeUp=p=>({'type':'slideUp','delay':p,'duration':0.45});
 
 export const TEMPLATES={'window':[
@@ -2463,6 +2481,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W("keyvalue","vex_mot_kv",428,252,294,80,"Health|124|Speed|7.4|State|Grounded|Buffs|3",{},{parent:"vex_tv",tab:7,anim:{type:"slideDown",delay:0.36,duration:0.45}}));
     y.pages[0].widgets.push(W("led","vex_mot_led",428,344,294,18,"Movement hooked",{"on":true},{parent:"vex_tv",tab:7,anim:{type:"slideLeft",delay:0.00,duration:0.45}}));
     y.pages[0].widgets.push(W("text","vex_mot_note",428,370,294,24,"Changes apply on the next frame.",{"fontSize":9,"color":"#8A7A7A"},{parent:"vex_tv",tab:7,anim:{type:"slideRight",delay:0.04,duration:0.45}}));
+    fitVerticalRail(y,'vex_tv',116);
   },
   'window:atlas':function(y){
     y.pages=[createPage('atlas1','Atlas — Overview')];
@@ -2718,6 +2737,7 @@ const BUILDERS={
     y.pages[0].widgets.push(W("button","omr_rep_send",512,322,210,24,"Submit",{"variant":"solid","bg":"#22D3EE"},{parent:"omr_tv",tab:7,anim:{type:"slideLeft",delay:0.08,duration:0.45}}));
     y.pages[0].widgets.push(W("button","omr_rep_skip",512,352,210,24,"Dismiss",{"variant":"outline"},{parent:"omr_tv",tab:7,anim:{type:"slideRight",delay:0.12,duration:0.45}}));
     y.pages[0].widgets.push(W("led","omr_rep_led",512,384,210,18,"Report queue",{"on":true},{parent:"omr_tv",tab:7,anim:{type:"pop",delay:0.16,duration:0.45}}));
+    fitVerticalRail(y,'omr_tv',116);
   },
   'window:omenflow':function(y){
     y.pages=[createPage('omf1','OmenFlow — Home')];
