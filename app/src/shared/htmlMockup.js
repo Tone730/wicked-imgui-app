@@ -31,7 +31,11 @@ function plot(w){
   const area=p.style==='area'||p.style==='filled';
   return `<svg class="mock-plot" viewBox="0 0 100 40" preserveAspectRatio="none">${area?`<polygon points="0,40 ${pts} 100,40" fill="${color(p.fillColor)||'var(--accent)'}"/>`:''}<polyline points="${pts}" fill="none" stroke="${color(p.lineColor)||'var(--accent)'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
 }
-function content(w){
+function assetUrl(assets,ref){
+  if(ref==null||ref==='')return '';
+  return assets?.get(String(ref))||'';
+}
+function content(w,assets){
   const p=w.props||{},text=escapeHtml(w.text??''),id=escapeHtml(w.id||'');
   switch(w.type){
     case 'button':case 'iconbutton':
@@ -117,12 +121,16 @@ function content(w){
       return `<div class="mock-tabrow" data-widget="${id}">${parts(w).map((s,i)=>`<span class="${i===num(p.selected,0)?'on':''}">${escapeHtml(s)}</span>`).join('')}</div>`;
     case 'text':
       return `<div class="mock-label" data-widget="${id}" style="font-size:${num(p.fontSize,13)}px;font-weight:${p.bold?700:400};color:${color(p.color)||'inherit'};text-align:${escapeHtml(p.align||'left')};${p.wrap?'':'white-space:nowrap'};${p.underline?'text-decoration:underline;':''}">${text}</div>`;
-    case 'image':
-      return `<div class="mock-image" data-widget="${id}"><span>${text||'Image'}</span></div>`;
+    case 'image':{
+      const src=assetUrl(assets,p.asset);
+      if(src)return `<img class="mock-img" data-widget="${id}" src="${src}" alt="${text||'Image'}" style="border-radius:${num(p.rounding,8)}px"/>`;
+      const tiny=num(w.w,0)<48||num(w.h,0)<28;
+      return `<div class="mock-image" data-widget="${id}"><span>${tiny?'':(text||'Image')}</span></div>`;
+    }
     case 'panel':case 'header':
       return `<div class="mock-panel" data-widget="${id}" style="border-radius:${num(p.rounding,10)}px;${p.bg?`background:${color(p.bg)};`:''}${p.border?`border-color:${color(p.border)};`:''}">${text?`<b>${text}</b>`:''}</div>`;
     case 'separator':case 'divider':
-      return `<div class="mock-line" data-widget="${id}"></div>`;
+      return `<div class="${num(w.h,0)>num(w.w,0)?'mock-vline':'mock-line'}" data-widget="${id}"></div>`;
     case 'shape':
       return `<div class="mock-shape" data-widget="${id}"></div>`;
     default:
@@ -149,13 +157,13 @@ function tabSelected(tv){
   return Number.isFinite(n)?Math.max(0,Math.round(n)):0;
 }
 
-function renderWidget(w,childrenOf,ox,oy,parentId,tab,parentSel){
+function renderWidget(w,childrenOf,ox,oy,parentId,tab,parentSel,assets){
   if(!w||w.type==='raw')return '';
   const hidden=!!parentId&&tab!==parentSel;
   const attrs=parentId?` data-tv-parent="${escapeHtml(parentId)}" data-tab="${tab}"`:'';
   const vis=hidden?';display:none':'';
   if(w.type!=='tabview'){
-    return `<div class="mock-widget" data-widget="${escapeHtml(w.id||'')}"${attrs} style="${styleAt(w,ox,oy,vis)}">${content(w)}</div>`;
+    return `<div class="mock-widget" data-widget="${escapeHtml(w.id||'')}"${attrs} style="${styleAt(w,ox,oy,vis)}">${content(w,assets)}</div>`;
   }
   const g=tabGeometry(w),sel=tabSelected(w),labels=String(w.text||'Tab').split('|');
   const barStyle=g.vertical
@@ -164,14 +172,14 @@ function renderWidget(w,childrenOf,ox,oy,parentId,tab,parentSel){
   const bodyStyle=`left:${g.body.x}px;top:${g.body.y}px;width:${Math.max(1,g.body.w)}px;height:${Math.max(1,g.body.h)}px`;
   const buttons=labels.map((label,i)=>`<button type="button" data-tvtab="${escapeHtml(w.id||'')}" data-index="${i}" class="${i===sel?'on':''}">${escapeHtml(String(label).trim()||('Tab '+(i+1)))}</button>`).join('');
   const bodyX=ox+(Number(w.x)||0)+g.body.x,bodyY=oy+(Number(w.y)||0)+g.body.y;
-  const kids=(childrenOf.get(w.id)||[]).map((kid)=>renderWidget(kid,childrenOf,bodyX,bodyY,w.id,Number(kid.tab)||0,sel)).join('\n');
+  const kids=(childrenOf.get(w.id)||[]).map((kid)=>renderWidget(kid,childrenOf,bodyX,bodyY,w.id,Number(kid.tab)||0,sel,assets)).join('\n');
   return `<div class="mock-tv" data-tv="${escapeHtml(w.id||'')}"${attrs} style="${styleAt(w,ox,oy,vis)}">
       <div class="mock-tv-bar${g.vertical?' vert':''}" style="${barStyle}">${buttons}</div>
       <div class="mock-tv-body" style="${bodyStyle}">${kids}</div>
     </div>`;
 }
 
-function pageHtml(page,index){
+function pageHtml(page,index,assets){
   const widgets=page.widgets||[],byId=new Map(widgets.map((w)=>[w.id,w]));
   const childrenOf=new Map();
   for(const w of widgets){
@@ -180,7 +188,7 @@ function pageHtml(page,index){
     childrenOf.get(w.parent).push(w);
   }
   const flat=widgets.filter((w)=>!w.parent||byId.get(w.parent)?.type!=='tabview');
-  const body=flat.map((w)=>renderWidget(w,childrenOf,0,0,'',0,0)).join('\n');
+  const body=flat.map((w)=>renderWidget(w,childrenOf,0,0,'',0,0,assets)).join('\n');
   return `<section class="mock-page${index===0?' active':''}" data-page="${escapeHtml(page.id)}">
     <div class="mock-stage">${body}</div>
   </section>`;
@@ -192,6 +200,14 @@ export function generateHtmlMockup(project){
   const pages=Array.isArray(p.pages)&&p.pages.length?p.pages:[{id:'main',name:'Main',widgets:[]}];
   const accent=style.accent||'#00E0B8',accent2=style.accent2||'#8B5CF6';
   const titleText=escapeHtml(windowCfg.title||p.name||'Wicked UI');
+  const assets=new Map();
+  (p.assets||[]).forEach((a,i)=>{
+    const u=String(a?.url||a?.file||'');
+    if(/^data:image\//i.test(u)){assets.set(String(a.id),u);assets.set(String(i),u);}
+  });
+  const titleIcon=assetUrl(assets,title.icon);
+  const bgImg=windowCfg.bgType==='image'?assetUrl(assets,windowCfg.bgImage):'';
+  const aurora=`radial-gradient(65% 55% at 12% 0%, ${escapeHtml(bg.color||accent)}26, transparent 70%),radial-gradient(55% 65% at 95% 100%, ${escapeHtml(bg.color2||accent2)}22, transparent 70%)`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${titleText} — Wicked mockup</title>
@@ -202,9 +218,11 @@ export function generateHtmlMockup(project){
 .mock-titlebar{height:${Math.max(24,Number(title.height)||36)}px;background:var(--title);display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.07)}
 .mock-titlebar b{font-size:13px;font-weight:600}.mock-dots{display:flex;gap:6px;margin-left:auto}.mock-dots i{width:9px;height:9px;border-radius:50%;background:#3d4558}.mock-dots i:first-child{background:#ff6b6b}.mock-dots i:nth-child(2){background:#ffd166}.mock-dots i:last-child{background:#51cf66}
 .mock-nav{display:flex;gap:6px;padding:10px 14px;background:rgba(0,0,0,.18);overflow:auto}.mock-nav button{border:1px solid transparent;background:transparent;color:var(--dim);padding:6px 11px;border-radius:7px;cursor:pointer;font:inherit}.mock-nav button.on{color:var(--text);background:var(--frame);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-.mock-wrap{position:relative;height:${Math.max(240,Number(windowCfg.height)||600)}px;overflow:auto;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--bg)),var(--bg) 60%)}
-.mock-page{display:none;height:100%}.mock-page.active{display:block}.mock-stage{position:relative;width:${Math.max(320,Number(windowCfg.width)||960)}px;min-height:100%;margin:0 auto}
-.mock-widget{color:var(--text);font-size:12px}.mock-text,.mock-check,.mock-panel b{font-size:13px}.mock-control{width:100%;height:100%;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:var(--frame);color:var(--text);padding:0 10px;font:inherit;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}.mock-control.v-outline{background:transparent;border-color:color-mix(in srgb,var(--accent) 55%,transparent)}.mock-control.v-ghost{background:transparent;border-color:transparent}.mock-control:hover{border-color:var(--accent)}input.mock-control,textarea.mock-control{justify-content:flex-start;background:rgba(0,0,0,.2);resize:none}.mock-combo{justify-content:space-between;cursor:default}.mock-combo i{color:var(--dim);font-style:normal}.mock-image{height:100%;border:1px dashed rgba(255,255,255,.18);border-radius:8px;display:grid;place-items:center;color:var(--dim);background:rgba(255,255,255,.03)}.mock-panel{height:100%;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);padding:10px}.mock-line{height:1px;background:rgba(255,255,255,.15)}.mock-shape{height:100%;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));opacity:.75}
+.mock-wrap{position:relative;height:${Math.max(240,Number(windowCfg.height)||600)}px;overflow:auto;background:${aurora},linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--bg)),var(--bg) 60%)}
+.mock-bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mock-img{width:100%;height:100%;object-fit:cover;display:block}.mock-titleicon{width:16px;height:16px;border-radius:4px;object-fit:cover}
+.mock-page{display:none;height:100%;position:relative}.mock-page.active{display:block}.mock-stage{position:relative;width:${Math.max(320,Number(windowCfg.width)||960)}px;min-height:100%;margin:0 auto}
+.mock-widget{color:var(--text);font-size:12px}.mock-text,.mock-check,.mock-panel b{font-size:13px}.mock-control{width:100%;height:100%;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:var(--frame);color:var(--text);padding:0 10px;font:inherit;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}.mock-control.v-outline{background:transparent;border-color:color-mix(in srgb,var(--accent) 55%,transparent)}.mock-control.v-ghost{background:transparent;border-color:transparent}.mock-control:hover{border-color:var(--accent)}input.mock-control,textarea.mock-control{justify-content:flex-start;background:rgba(0,0,0,.2);resize:none}.mock-combo{justify-content:space-between;cursor:default}.mock-combo i{color:var(--dim);font-style:normal}.mock-image{height:100%;border:1px dashed rgba(255,255,255,.18);border-radius:8px;display:grid;place-items:center;color:var(--dim);background:rgba(255,255,255,.03)}.mock-panel{height:100%;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);padding:10px}.mock-line{height:1px;background:rgba(255,255,255,.15)}.mock-vline{width:1px;height:100%;background:rgba(255,255,255,.12)}.mock-shape{height:100%;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));opacity:.75}
 .mock-label{line-height:1.25}.mock-check{display:flex;align-items:center;gap:7px;min-height:14px;font-size:12px}.mock-check em{color:var(--dim);font-style:normal;font-size:10px}.mock-box{width:14px;height:14px;flex:none;border:1px solid rgba(255,255,255,.25);border-radius:4px;display:grid;place-items:center;font-size:10px;font-style:normal}.mock-box.on{background:var(--accent);border-color:transparent}.mock-sw{width:30px;height:16px;flex:none;border-radius:99px;background:#39404F;display:flex;align-items:center;padding:2px;font-style:normal}.mock-sw u{width:12px;height:12px;border-radius:50%;background:#C6CCDA}.mock-sw.on{background:var(--accent)}.mock-sw.on u{margin-left:auto;background:#fff}.mock-dot{width:12px;height:12px;flex:none;border:1px solid rgba(255,255,255,.3);border-radius:50%}.mock-dot.on{border:4px solid var(--accent)}.mock-radio{display:flex;flex-direction:column;justify-content:center;gap:4px;height:100%}
 .mock-slider{height:100%;display:flex;flex-direction:column;justify-content:center;gap:5px;position:relative}.mock-slider-top{display:flex;justify-content:space-between;font-size:11px}.mock-slider-top b{font-weight:600}.mock-track{height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.mock-track i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}.mock-pct{position:absolute;right:0;top:0;font-size:11px}
 .mock-ring{position:relative;width:100%;height:100%;display:grid;place-items:center}.mock-ring svg{width:100%;height:100%}.ring-bg,.ring-fg{fill:none;stroke:rgba(255,255,255,.1)}.ring-fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.ring-txt b{font-size:14px}.ring-txt span{font-size:9px;color:var(--dim)}.ring-txt.gauge{justify-content:flex-end;padding-bottom:2px}.ring-txt.gauge b{font-size:12px}.mock-plot{width:100%;height:100%}
@@ -223,9 +241,9 @@ export function generateHtmlMockup(project){
 @media(max-width:640px){body{padding:0}.mock-app{border-radius:0}.mock-stage{transform-origin:0 0}}
 </style></head><body>
 <div class="mock-app">
-  <div class="mock-titlebar"><b>${titleText}</b><span class="mock-dots"><i></i><i></i><i></i></span></div>
+  <div class="mock-titlebar">${titleIcon?`<img class="mock-titleicon" src="${titleIcon}" alt="">`:''}<b>${titleText}</b><span class="mock-dots"><i></i><i></i><i></i></span></div>
   <nav class="mock-nav">${pages.map((pg,i)=>`<button type="button" class="${i===0?'on':''}" data-goto="${escapeHtml(pg.id)}">${escapeHtml(pg.name||pg.id)}</button>`).join('')}</nav>
-  <div class="mock-wrap">${pages.map(pageHtml).join('\n')}</div>
+  <div class="mock-wrap">${bgImg?`<img class="mock-bgimg" src="${bgImg}" style="opacity:${num(windowCfg.bgImageOpacity,1)}" alt="">`:''}${pages.map((pg,i)=>pageHtml(pg,i,assets)).join('\n')}</div>
 </div>
 <div class="mock-toast">Interactive mockup — buttons and navigation are simulated.</div>
 <script>

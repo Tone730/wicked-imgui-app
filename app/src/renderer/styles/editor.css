@@ -99,6 +99,10 @@
 .asset-del { position: absolute; top: 4px; right: 4px; border: 0; border-radius: var(--r-xs); padding: 3px; display: grid; background: rgba(0, 0, 0, .6); color: #fff; opacity: 0; }
 .asset:hover .asset-del { opacity: 1; }
 .asset-del:hover { background: #C42B1C; }
+.asset-tools { position: absolute; left: 4px; bottom: 4px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
+.asset:hover .asset-tools { opacity: 1; }
+.asset-tools button { border: 0; border-radius: var(--r-xs); padding: 3px; display: grid; background: rgba(0, 0, 0, .65); color: #fff; cursor: pointer; }
+.asset-tools button:hover { background: var(--accent); }
 
 /* ---------------------------------------------------------------- Inspector */
 .ins-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 14px; }

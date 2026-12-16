@@ -47,7 +47,7 @@ export const TEMPLATES={'window':[
   {'id':'omen','icon':'layout-sidebar','size':[0x2f8,0x1e0]},
   {'id':'nova','icon':'star','size':[0x2f8,0x1e0]},
   {'id':'vex','icon':'zap','size':[0x2f8,0x1e0]},
-  {'id':'atlas','icon':'check-square','size':[0x2f8,0x1e0]},{'id':'omenrail','icon':'layout-sidebar','size':[0x2f8,0x1e0]},{'id':'omenflow','icon':'layout','size':[0x2f8,0x1e0]},
+  {'id':'atlas','icon':'check-square','size':[0x2f8,0x1e0]},{'id':'omenrail','icon':'layout-sidebar','size':[0x2f8,0x1e0]},{'id':'omenflow','icon':'layout','size':[0x2f8,0x1e0]},{'id':'hex','icon':'layout-sidebar','size':[0x2f8,0x1e0]},{'id':'hexmark','icon':'image','size':[0x2f8,0x1e0]},
   {'id':'telemetry','icon':'radio','size':[0x2f8,0x1e0]},{'id':'opsdeck','icon':'layout-dashboard','size':[0x2f8,0x1e0]},{'id':'sighthud','icon':'pointer','size':[0x2f8,0x1e0]}
 ],'loader':[
   {'id':'blank','icon':'square','size':[0x2f8,0x1e0]},
@@ -2901,6 +2901,170 @@ const BUILDERS={
     y.pages[0].widgets.push(W("switch","omf_rep_logs",386,356,316,18,"Attach recent logs",{"checked":true},{parent:"omf_tv",tab:7,anim:{type:"zoom",delay:0.20,duration:0.45}}));
     y.pages[0].widgets.push(W("chip","omf_rep_chip",386,382,130,18,"PRIORITY",{},{parent:"omf_tv",tab:7,anim:{type:"pulse",delay:0.24,duration:0.45}}));
     y.pages[0].widgets.push(W("badge","omf_rep_badge",530,382,172,18,"REVIEW QUEUE",{"color":"#A78BFA"},{parent:"omf_tv",tab:7,anim:{type:"fade",delay:0.28,duration:0.45}}));
+  },
+  'window:hex':function(y){
+    y.pages=[createPage('hex1','Hex — Menu')];
+    y.startPage='hex1';
+    y.style.accent='#E51D1D';y.style.accent2='#FF7A45';
+    y.window.bg='#0A0A0A';y.window.bg2='#161010';
+    y.background={effect:'aurora',count:0,speed:0.5,opacity:0.12,size:1.1,color:'#E51D1D',color2:'#7F1D1D'};
+    const RED='#E51D1D',DIM='#8A8282',CARD='#100C0C';
+    const A=(w)=>y.pages[0].widgets.push(w);
+    const T=(type,id,x,yy,w,h,text,props,tab,extra)=>A(W(type,id,x,yy,w,h,text,props,{parent:'hex_tv',tab,...extra}));
+    const card=(id,x,tab)=>T('panel',id,x,156,256,254,'',{rounding:10,bg:CARD,border:'#241414',borderSize:1},tab);
+    const lab=(id,x,text,tab)=>T('text',id,x,166,200,12,text,{fontSize:8,bold:true,color:RED},tab);
+    // Banner with a user-replaceable logo and live session metadata.
+    A(W('panel','hex_banner',16,14,728,86,'',{rounding:10,bg:'#0A0A0A',border:'#241414',borderSize:1},{anim:{type:'fade',delay:0,duration:0.4}}));
+    A(W('image','hex_logo',28,24,62,66,'Logo',{rounding:8},{anim:{type:'zoom',delay:0.04,duration:0.4}}));
+    A(W('text','hex_brand',104,26,60,26,'HEX',{fontSize:22,bold:true,color:RED},{anim:fadeUp(0.06)}));
+    A(W('text','hex_brand2',164,30,70,22,'.LUA',{fontSize:18,bold:true,color:'#FFFFFF'},{anim:fadeUp(0.08)}));
+    A(W('chip','hex_ver',232,32,40,18,'V2',{},{anim:fadeUp(0.1)}));
+    A(W('text','hex_sub',104,60,220,14,'Private build · EU-West',{fontSize:9,color:DIM},{anim:fadeUp(0.12)}));
+    A(W('led','hex_online',330,32,130,18,'Status online',{on:true,dotSize:7,onColor:'#22C55E'},{anim:fadeUp(0.14)}));
+    A(W('hotkey','hex_hk',330,58,130,22,'Menu',{key:'Insert',mode:'toggle'},{anim:fadeUp(0.16)}));
+    A(W('keyvalue','hex_meta',486,26,240,60,'Build|2.0.4|User|lewis|Expiry|Lifetime',{rowHeight:18},{anim:fadeUp(0.18)}));
+    A(W('chip','hex_cat1',16,110,70,22,'RAGE',{color:RED},{anim:fadeUp(0.2)}));
+    A(W('chip','hex_cat2',94,110,70,22,'LEGIT',{},{anim:fadeUp(0.22)}));
+    A(W('chip','hex_cat3',172,110,80,22,'VISUALS',{},{anim:fadeUp(0.24)}));
+    A(W('chip','hex_cat4',260,110,70,22,'MISC',{},{anim:fadeUp(0.26)}));
+    A(W('searchbox','hex_find',470,108,258,26,'',{placeholder:'Search options...'},{anim:fadeUp(0.28)}));
+    A(W('tabview','hex_tv',16,144,728,278,'Combat|Visuals|Players|Movement|World|Reports|System|Admins',{selected:0,variant:'pill',vertical:true,itemHeight:176,spacing:6,padding:10,accent:RED,bg:'#0A0A0A',hover:'#E51D1D22',textColor:DIM,activeText:'#FFFFFF',bodyBg:'#070505',bodyBorder:'#241414',rounding:10,borderSize:1},{anim:fadeUp(0.3)}));
+    // 0 — Combat
+    card('hex_c0a',204,0);lab('hex_c0al',216,'AIMBOT',0);
+    T('switch','hex_aim',216,188,232,18,'Aimbot',{on:true},0);
+    T('switch','hex_trig',216,212,232,18,'Triggerbot',{},0);
+    T('slider','hex_fov',216,242,232,30,'Aim FOV',{value:42,accent:RED},0);
+    T('slider','hex_smooth',216,280,232,30,'Smoothing',{value:12,accent:RED},0);
+    T('combo','hex_hitbox',216,320,232,26,'Head|Neck|Chest|Pelvis',{},0);
+    T('hotkey','hex_aimkey',216,356,232,22,'Aim key',{key:'Mouse2',mode:'hold'},0);
+    T('toggle','hex_silent',216,386,232,18,'Silent aim',{},0);
+    card('hex_c0b',476,0);lab('hex_c0bl',488,'WEAPON',0);
+    T('combo','hex_weapon',488,188,232,26,'Rifle|SMG|Shotgun|Sniper',{},0);
+    T('slider','hex_dmg',488,226,232,30,'Damage',{value:100,max:500,accent:RED},0);
+    T('slider','hex_rate',488,264,232,30,'Fire rate',{value:100,max:300,accent:RED},0);
+    T('checkbox','hex_infammo',488,306,232,18,'Infinite ammo',{},0);
+    T('checkbox','hex_nospread',488,330,232,18,'No spread',{},0);
+    T('segmentbar','hex_acc',488,360,232,16,'Accuracy',{value:82,segments:12,fill:RED},0);
+    T('button','hex_wreset',488,386,232,22,'Reset weapon',{variant:'outline'},0);
+    // 1 — Visuals
+    card('hex_c1a',204,1);lab('hex_c1al',216,'ESP',1);
+    T('switch','hex_box',216,188,232,18,'Boxes',{on:true},1);
+    T('switch','hex_skel',216,212,232,18,'Skeletons',{on:true},1);
+    T('switch','hex_name',216,236,232,18,'Names',{on:true},1);
+    T('switch','hex_hp',216,260,232,18,'Health bars',{on:true},1);
+    T('switch','hex_loot',216,284,232,18,'Loot ESP',{},1);
+    T('slider','hex_esprange',216,316,232,30,'Render distance',{value:55,accent:RED},1);
+    T('slider','hex_espopac',216,354,232,30,'ESP opacity',{value:92,accent:RED},1);
+    T('chip','hex_stream',216,388,232,18,'STREAM-PROOF',{color:'#22C55E'},1);
+    card('hex_c1b',476,1);lab('hex_c1bl',488,'RADAR',1);
+    T('minimap','hex_radar',488,186,232,150,'Sector 7',{markers:6,grid:true,bg:'#0A0606',markerColor:RED,playerColor:'#FFFFFF'},1);
+    T('slider','hex_radarsize',488,346,232,30,'Radar zoom',{value:60,accent:RED},1);
+    T('switch','hex_rainbow',488,386,232,18,'Rainbow accent',{},1);
+    // 2 — Players
+    card('hex_c2a',204,2);lab('hex_c2al',216,'SESSION',2);
+    T('table','hex_ptable',216,186,232,150,'Name|ID|HP\nVex|7|100\nNova|12|86\nAtlas|3|64\nEcho|21|100',{rowHeight:26,headerRow:true},2);
+    T('userrow','hex_puser',216,346,232,34,'Nova|Squad lead|Online',{bg:'#160F0F'},2);
+    T('button','hex_pspec',216,388,232,22,'Spectate player',{},2);
+    card('hex_c2b',476,2);lab('hex_c2bl',488,'ACTIONS',2);
+    T('slider','hex_grab',488,188,232,30,'Grab range',{value:8,accent:RED},2);
+    T('button','hex_tp',488,228,232,24,'Teleport',{},2);
+    T('button','hex_bring',488,260,232,24,'Bring player',{},2);
+    T('button','hex_copyid',488,292,232,24,'Copy player ID',{variant:'outline'},2);
+    T('keyvalue','hex_srv',488,326,232,54,'Server|hex-7fa2|Ping|18ms',{rowHeight:18},2);
+    T('led','hex_adm',488,388,232,18,'2 admins online',{on:true,dotSize:7},2);
+    // 3 — Movement (+ freecam)
+    card('hex_c3a',204,3);lab('hex_c3al',216,'MOVEMENT',3);
+    T('slider','hex_walk',216,188,232,30,'Walk speed',{value:62,max:200,accent:RED},3);
+    T('slider','hex_jump',216,226,232,30,'Jump power',{value:48,max:200,accent:RED},3);
+    T('switch','hex_fly',216,268,232,18,'Fly',{},3);
+    T('toggle','hex_stam',216,294,232,18,'Infinite stamina',{checked:true},3);
+    T('stepper','hex_dash',216,324,232,26,'Dash charges',{value:3,min:0,max:8},3);
+    T('hotkey','hex_flykey',216,360,232,22,'Fly key',{key:'F',mode:'toggle'},3);
+    T('checkbox','hex_djump',216,390,232,18,'Fly on double jump',{},3);
+    card('hex_c3b',476,3);lab('hex_c3bl',488,'FREECAM',3);
+    T('switch','hex_freecam',488,188,232,18,'Freecam',{},3);
+    T('slider','hex_camfov',488,218,232,30,'Camera FOV',{value:75,max:120,accent:RED},3);
+    T('slider','hex_camspeed',488,256,232,30,'Camera speed',{value:40,accent:RED},3);
+    T('hotkey','hex_camkey',488,296,232,22,'Freecam key',{key:'F4',mode:'toggle'},3);
+    T('toggle','hex_clip',488,328,232,18,'No-clip',{checked:true},3);
+    T('text','hex_camnote',488,356,232,34,'Freecam detaches from the player and streams your position.',{fontSize:9,color:DIM,wrap:true},3);
+    // 4 — World (waypoints)
+    card('hex_c4a',204,4);lab('hex_c4al',216,'WAYPOINTS',4);
+    T('input','hex_wpname',216,186,232,26,'Waypoint name',{},4);
+    T('combo','hex_wptype',216,222,232,26,'Loot|Enemy|Vehicle|Custom',{},4);
+    T('button','hex_wpadd',216,258,232,24,'Add waypoint',{},4);
+    T('list','hex_wplist',216,292,232,86,'Base|Stash|Rooftop|Exfil',{selected:0},4);
+    T('button','hex_wpdel',216,384,232,22,'Remove selected',{variant:'outline'},4);
+    card('hex_c4b',476,4);lab('hex_c4bl',488,'WORLD',4);
+    T('switch','hex_wloot',488,188,232,18,'Loot markers',{on:true},4);
+    T('switch','hex_wveh',488,214,232,18,'Vehicle markers',{},4);
+    T('slider','hex_wdist',488,246,232,30,'Marker distance',{value:65,accent:RED},4);
+    T('slider','hex_wtime',488,284,232,30,'Time scale',{value:100,max:400,accent:RED},4);
+    T('segmentbar','hex_wqual',488,326,232,16,'Loot quality',{value:70,segments:10,fill:RED},4);
+    T('button','hex_wtp',488,352,232,24,'Teleport to waypoint',{},4);
+    T('chip','hex_wcount',488,386,232,18,'4 WAYPOINTS',{},4);
+    // 5 — Reports + logs
+    card('hex_c5a',204,5);lab('hex_c5al',216,'REPORT PLAYER',5);
+    T('combo','hex_rplayer',216,186,232,26,'Nova|Vex|Atlas|Echo',{},5);
+    T('combo','hex_rreason',216,222,232,26,'Aimbot|ESP|Exploit|Abuse',{},5);
+    T('textarea','hex_rtext',216,258,232,80,'Describe the incident...',{},5);
+    T('button','hex_rsend',216,348,232,24,'Submit report',{variant:'solid',bg:RED},5);
+    T('button','hex_rskip',216,380,232,22,'Dismiss',{variant:'outline'},5);
+    card('hex_c5b',476,5);lab('hex_c5bl',488,'LOGS',5);
+    T('logpanel','hex_log',488,186,232,160,'INFO|Hex attached|OK|Config loaded|WARN|AdminOne watching|INFO|Report sent|OK|Waypoint saved',{rowHeight:18,padding:8,bg:'#0A0606'},5);
+    T('button','hex_lexport',488,356,232,24,'Export log',{},5);
+    T('button','hex_lclear',488,386,232,22,'Clear log',{variant:'outline'},5);
+    // 6 — System (config + binds)
+    card('hex_c6a',204,6);lab('hex_c6al',216,'CONFIG',6);
+    T('combo','hex_cfg',216,186,232,26,'Default|Legit|Rage|Stream',{},6);
+    T('button','hex_cload',216,222,232,24,'Load config',{},6);
+    T('button','hex_csave',216,254,232,24,'Save config',{variant:'outline'},6);
+    T('slider','hex_uiscale',216,290,232,30,'UI scale',{value:100,max:200,accent:RED},6);
+    T('slider','hex_uiopac',216,328,232,30,'Menu opacity',{value:96,accent:RED},6);
+    T('switch','hex_sproof',216,370,232,18,'Stream-proof',{on:true},6);
+    T('toggle','hex_wmark',216,394,232,18,'Watermark',{checked:true},6);
+    card('hex_c6b',476,6);lab('hex_c6bl',488,'KEYBINDS',6);
+    T('hotkey','hex_b1',488,186,232,22,'Menu',{key:'Insert',mode:'toggle'},6);
+    T('hotkey','hex_b2',488,216,232,22,'Freecam',{key:'F4',mode:'toggle'},6);
+    T('hotkey','hex_b3',488,246,232,22,'Aim',{key:'Mouse2',mode:'hold'},6);
+    T('hotkey','hex_b4',488,276,232,22,'Panic',{key:'Delete',mode:'hold'},6);
+    T('combo','hex_bmode',488,308,232,26,'Hold|Toggle|Always',{},6);
+    T('button','hex_breset',488,344,232,24,'Reset all binds',{variant:'outline'},6);
+    T('text','hex_bnote',488,376,232,28,'Right-click a bind to switch Hold / Toggle / Always-on.',{fontSize:9,color:DIM,wrap:true},6);
+    // 7 — Admins
+    card('hex_c7a',204,7);lab('hex_c7al',216,'ADMIN WATCH',7);
+    T('list','hex_alist',216,186,232,96,'AdminOne [1] · watching|Mod3 [12] · spectating|Mod4 [19] · hidden',{selected:0},7);
+    T('keyvalue','hex_akv',216,292,232,64,'Admins|2|Reports|4|Hidden|1',{rowHeight:18},7);
+    T('button','hex_acopy',216,366,232,24,'Copy server IP',{},7);
+    T('led','hex_aled',216,396,232,14,'Spectate detected',{on:true,blink:true,dotSize:6,onColor:'#F59E0B'},7);
+    card('hex_c7b',476,7);lab('hex_c7bl',488,'ACCESS',7);
+    T('userrow','hex_auser',488,186,232,34,'Lewis|Owner|Online',{bg:'#160F0F'},7);
+    T('keyvalue','hex_aplan',488,230,232,60,'Plan|Lifetime|Role|Owner|Region|EU-West',{rowHeight:18},7);
+    T('button','hex_asign',488,300,232,24,'Sign out',{variant:'ghost'},7);
+    T('button','hex_apanic',488,332,232,24,'Panic',{variant:'outline',bg:'#FF5C5C'},7);
+    T('text','hex_anote',488,366,232,30,'Admin actions are logged locally.',{fontSize:9,color:DIM,wrap:true},7);
+    // Footer
+    A(W('statusbar','hex_footer',16,430,728,36,'HEX.LUA v2 · session 00:47 · 3/64 players',{left:'Ready',right:'Online',rounding:8,padding:12},{anim:fadeUp(0.34)}));
+  },
+  'window:hexmark':function(y){
+    y.pages=[createPage('hexm1','Hex — Watermark')];
+    y.startPage='hexm1';
+    y.style.accent='#E51D1D';y.style.accent2='#FF7A45';
+    y.window.bg='#0A0A0A';y.window.bg2='#161010';
+    y.background={effect:'aurora',count:0,speed:0.5,opacity:0.1,size:1.1,color:'#E51D1D',color2:'#7F1D1D'};
+    const A=(w)=>y.pages[0].widgets.push(w);
+    A(W('panel','hexm_pill',180,26,400,38,'',{rounding:19,bg:'#0E0E10',border:'#1F1F23',borderSize:1},{anim:fadeUp(0)}));
+    A(W('panel','hexm_badge',180,26,128,38,'',{rounding:19,bg:'#08080A',border:'#1F1F23',borderSize:1},{anim:fadeUp(0.04)}));
+    A(W('image','hexm_logo',194,36,18,18,'Logo',{rounding:9},{anim:fadeUp(0.08)}));
+    A(W('text','hexm_hex',220,35,34,20,'Hex',{fontSize:13,bold:true,color:'#E51D1D'},{anim:fadeUp(0.1)}));
+    A(W('text','hexm_lua',250,35,48,20,'.LUA',{fontSize:13,bold:true,color:'#FFFFFF'},{anim:fadeUp(0.12)}));
+    A(W('text','hexm_ver',322,38,24,14,'V2',{fontSize:11,color:'#FFFFFFD9'},{anim:fadeUp(0.14)}));
+    A(W('text','hexm_key',352,38,100,14,'KEY-7FA2-91C3',{fontSize:10,color:'#FFFFFFD9'},{anim:fadeUp(0.16)}));
+    A(W('separator','hexm_sep',458,37,1,16,'',{},{anim:fadeUp(0.18)}));
+    A(W('text','hexm_time',470,38,104,14,'12/15/2026 09:41',{fontSize:10,color:'#FFFFFFD9'},{anim:fadeUp(0.2)}));
+    A(W('text','hexm_hint',180,80,400,14,'Watermark overlay — set your own logo on the Image widget.',{fontSize:9,color:'#8A8282',align:'center'},{anim:fadeUp(0.22)}));
+    A(W('panel','hexm_desc',250,416,260,26,'',{rounding:6,bg:'#000000CC'},{anim:fadeUp(0.24)}));
+    A(W('text','hexm_desct',250,422,260,14,'INSERT — toggle menu · F4 — freecam',{fontSize:10,color:'#FFFFFFCC',align:'center'},{anim:fadeUp(0.26)}));
   },
   'window:telemetry':function(y){
     y.pages=[createPage('telemetry','Telemetry Deck')];
