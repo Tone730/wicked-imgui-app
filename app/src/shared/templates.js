@@ -22,6 +22,186 @@ function fitVerticalRail(y,tvId,rail){
 }
 const fadeUp=p=>({'type':'slideUp','delay':p,'duration':0.45});
 
+// Shared Hex-family feature matrix, emitted into any frame geometry.
+// G: {pre, y, lx, rx, cw, ch, accent, dim, card, border}
+function hexFamilyTabs(T,G){
+  const y0=G.y,CL=G.lx+12,CR=G.rx+12,CW=G.cw,A=G.accent,DIM=G.dim,P=G.pre;
+  const card=(id,x,tab)=>T('panel',P+id,x,y0,CW+24,G.ch||254,'',{rounding:10,bg:G.card,border:G.border,borderSize:1},tab);
+  const lab=(id,x,text,tab)=>T('text',P+id,x,y0+10,200,12,text,{fontSize:8,bold:true,color:A},tab);
+  // 0 — Combat
+  card('_c0a',G.lx,0);lab('_c0al',CL,'AIMBOT',0);
+  T('switch',P+'_aim',CL,y0+32,CW,18,'Aimbot',{on:true},0);
+  T('switch',P+'_trig',CL,y0+56,CW,18,'Triggerbot',{},0);
+  T('slider',P+'_fov',CL,y0+86,CW,30,'Aim FOV',{value:42,accent:A},0);
+  T('slider',P+'_smooth',CL,y0+124,CW,30,'Smoothing',{value:12,accent:A},0);
+  T('combo',P+'_hitbox',CL,y0+164,CW,26,'Head|Neck|Chest|Pelvis',{},0);
+  T('hotkey',P+'_aimkey',CL,y0+200,CW,22,'Aim key',{key:'Mouse2',mode:'hold'},0);
+  T('toggle',P+'_silent',CL,y0+230,CW,18,'Silent aim',{},0);
+  card('_c0b',G.rx,0);lab('_c0bl',CR,'WEAPON',0);
+  T('combo',P+'_weapon',CR,y0+32,CW,26,'Rifle|SMG|Shotgun|Sniper',{},0);
+  T('slider',P+'_dmg',CR,y0+70,CW,30,'Damage',{value:100,max:500,accent:A},0);
+  T('slider',P+'_rate',CR,y0+108,CW,30,'Fire rate',{value:100,max:300,accent:A},0);
+  T('checkbox',P+'_infammo',CR,y0+150,CW,18,'Infinite ammo',{},0);
+  T('checkbox',P+'_nospread',CR,y0+174,CW,18,'No spread',{},0);
+  T('segmentbar',P+'_acc',CR,y0+204,CW,16,'Accuracy',{value:82,segments:12,fill:A},0);
+  T('button',P+'_wreset',CR,y0+230,CW,22,'Reset weapon',{variant:'outline'},0);
+  // 1 — Visuals
+  card('_c1a',G.lx,1);lab('_c1al',CL,'ESP',1);
+  T('switch',P+'_box',CL,y0+32,CW,18,'Boxes',{on:true},1);
+  T('switch',P+'_skel',CL,y0+56,CW,18,'Skeletons',{on:true},1);
+  T('switch',P+'_name',CL,y0+80,CW,18,'Names',{on:true},1);
+  T('switch',P+'_hp',CL,y0+104,CW,18,'Health bars',{on:true},1);
+  T('switch',P+'_loot',CL,y0+128,CW,18,'Loot ESP',{},1);
+  T('slider',P+'_esprange',CL,y0+160,CW,30,'Render distance',{value:55,accent:A},1);
+  T('slider',P+'_espopac',CL,y0+198,CW,30,'ESP opacity',{value:92,accent:A},1);
+  T('chip',P+'_stream',CL,y0+232,CW,18,'STREAM-PROOF',{color:'#22C55E'},1);
+  card('_c1b',G.rx,1);lab('_c1bl',CR,'RADAR',1);
+  T('minimap',P+'_radar',CR,y0+30,CW,150,'Sector 7',{markers:6,grid:true,bg:'#0A0606',markerColor:A,playerColor:'#FFFFFF'},1);
+  T('slider',P+'_radarsize',CR,y0+190,CW,30,'Radar zoom',{value:60,accent:A},1);
+  T('switch',P+'_rainbow',CR,y0+230,CW,18,'Rainbow accent',{},1);
+  // 2 — Players
+  card('_c2a',G.lx,2);lab('_c2al',CL,'SESSION',2);
+  T('table',P+'_ptable',CL,y0+30,CW,150,'Name|ID|HP\nVex|7|100\nNova|12|86\nAtlas|3|64\nEcho|21|100',{rowHeight:26,headerRow:true},2);
+  T('userrow',P+'_puser',CL,y0+190,CW,34,'Nova|Squad lead|Online',{bg:'#160F0F'},2);
+  T('button',P+'_pspec',CL,y0+232,CW,22,'Spectate player',{},2);
+  card('_c2b',G.rx,2);lab('_c2bl',CR,'ACTIONS',2);
+  T('slider',P+'_grab',CR,y0+32,CW,30,'Grab range',{value:8,accent:A},2);
+  T('button',P+'_tp',CR,y0+72,CW,24,'Teleport',{},2);
+  T('button',P+'_bring',CR,y0+104,CW,24,'Bring player',{},2);
+  T('button',P+'_copyid',CR,y0+136,CW,24,'Copy player ID',{variant:'outline'},2);
+  T('keyvalue',P+'_srv',CR,y0+170,CW,54,'Server|hex-7fa2|Ping|18ms',{rowHeight:18},2);
+  T('led',P+'_adm',CR,y0+232,CW,18,'2 admins online',{on:true,dotSize:7},2);
+  // 3 — Movement (+ freecam)
+  card('_c3a',G.lx,3);lab('_c3al',CL,'MOVEMENT',3);
+  T('slider',P+'_walk',CL,y0+32,CW,30,'Walk speed',{value:62,max:200,accent:A},3);
+  T('slider',P+'_jump',CL,y0+70,CW,30,'Jump power',{value:48,max:200,accent:A},3);
+  T('switch',P+'_fly',CL,y0+112,CW,18,'Fly',{},3);
+  T('toggle',P+'_stam',CL,y0+138,CW,18,'Infinite stamina',{checked:true},3);
+  T('stepper',P+'_dash',CL,y0+168,CW,26,'Dash charges',{value:3,min:0,max:8},3);
+  T('hotkey',P+'_flykey',CL,y0+204,CW,22,'Fly key',{key:'F',mode:'toggle'},3);
+  T('checkbox',P+'_djump',CL,y0+234,CW,18,'Fly on double jump',{},3);
+  card('_c3b',G.rx,3);lab('_c3bl',CR,'FREECAM',3);
+  T('switch',P+'_freecam',CR,y0+32,CW,18,'Freecam',{},3);
+  T('slider',P+'_camfov',CR,y0+62,CW,30,'Camera FOV',{value:75,max:120,accent:A},3);
+  T('slider',P+'_camspeed',CR,y0+100,CW,30,'Camera speed',{value:40,accent:A},3);
+  T('hotkey',P+'_camkey',CR,y0+140,CW,22,'Freecam key',{key:'F4',mode:'toggle'},3);
+  T('toggle',P+'_clip',CR,y0+172,CW,18,'No-clip',{checked:true},3);
+  T('text',P+'_camnote',CR,y0+200,CW,34,'Freecam detaches from the player and streams your position.',{fontSize:9,color:DIM,wrap:true},3);
+  // 4 — World (waypoints)
+  card('_c4a',G.lx,4);lab('_c4al',CL,'WAYPOINTS',4);
+  T('input',P+'_wpname',CL,y0+30,CW,26,'Waypoint name',{},4);
+  T('combo',P+'_wptype',CL,y0+66,CW,26,'Loot|Enemy|Vehicle|Custom',{},4);
+  T('button',P+'_wpadd',CL,y0+102,CW,24,'Add waypoint',{},4);
+  T('list',P+'_wplist',CL,y0+136,CW,86,'Base|Stash|Rooftop|Exfil',{selected:0},4);
+  T('button',P+'_wpdel',CL,y0+228,CW,22,'Remove selected',{variant:'outline'},4);
+  card('_c4b',G.rx,4);lab('_c4bl',CR,'WORLD',4);
+  T('switch',P+'_wloot',CR,y0+32,CW,18,'Loot markers',{on:true},4);
+  T('switch',P+'_wveh',CR,y0+58,CW,18,'Vehicle markers',{},4);
+  T('slider',P+'_wdist',CR,y0+90,CW,30,'Marker distance',{value:65,accent:A},4);
+  T('slider',P+'_wtime',CR,y0+128,CW,30,'Time scale',{value:100,max:400,accent:A},4);
+  T('segmentbar',P+'_wqual',CR,y0+170,CW,16,'Loot quality',{value:70,segments:10,fill:A},4);
+  T('button',P+'_wtp',CR,y0+196,CW,24,'Teleport to waypoint',{},4);
+  T('chip',P+'_wcount',CR,y0+230,CW,18,'4 WAYPOINTS',{},4);
+  // 5 — Reports + logs
+  card('_c5a',G.lx,5);lab('_c5al',CL,'REPORT PLAYER',5);
+  T('combo',P+'_rplayer',CL,y0+30,CW,26,'Nova|Vex|Atlas|Echo',{},5);
+  T('combo',P+'_rreason',CL,y0+66,CW,26,'Aimbot|ESP|Exploit|Abuse',{},5);
+  T('textarea',P+'_rtext',CL,y0+102,CW,80,'Describe the incident...',{},5);
+  T('button',P+'_rsend',CL,y0+192,CW,24,'Submit report',{variant:'solid',bg:A},5);
+  T('button',P+'_rskip',CL,y0+224,CW,22,'Dismiss',{variant:'outline'},5);
+  card('_c5b',G.rx,5);lab('_c5bl',CR,'LOGS',5);
+  T('logpanel',P+'_log',CR,y0+30,CW,160,'INFO|Hex attached|OK|Config loaded|WARN|AdminOne watching|INFO|Report sent|OK|Waypoint saved',{rowHeight:18,padding:8,bg:'#0A0606'},5);
+  T('button',P+'_lexport',CR,y0+200,CW,24,'Export log',{},5);
+  T('button',P+'_lclear',CR,y0+230,CW,22,'Clear log',{variant:'outline'},5);
+  // 6 — System (config + binds)
+  card('_c6a',G.lx,6);lab('_c6al',CL,'CONFIG',6);
+  T('combo',P+'_cfg',CL,y0+30,CW,26,'Default|Legit|Rage|Stream',{},6);
+  T('button',P+'_cload',CL,y0+66,CW,24,'Load config',{},6);
+  T('button',P+'_csave',CL,y0+98,CW,24,'Save config',{variant:'outline'},6);
+  T('slider',P+'_uiscale',CL,y0+134,CW,30,'UI scale',{value:100,max:200,accent:A},6);
+  T('slider',P+'_uiopac',CL,y0+172,CW,30,'Menu opacity',{value:96,accent:A},6);
+  T('switch',P+'_sproof',CL,y0+214,CW,18,'Stream-proof',{on:true},6);
+  T('toggle',P+'_wmark',CL,y0+238,CW,18,'Watermark',{checked:true},6);
+  card('_c6b',G.rx,6);lab('_c6bl',CR,'KEYBINDS',6);
+  T('hotkey',P+'_b1',CR,y0+30,CW,22,'Menu',{key:'Insert',mode:'toggle'},6);
+  T('hotkey',P+'_b2',CR,y0+60,CW,22,'Freecam',{key:'F4',mode:'toggle'},6);
+  T('hotkey',P+'_b3',CR,y0+90,CW,22,'Aim',{key:'Mouse2',mode:'hold'},6);
+  T('hotkey',P+'_b4',CR,y0+120,CW,22,'Panic',{key:'Delete',mode:'hold'},6);
+  T('combo',P+'_bmode',CR,y0+152,CW,26,'Hold|Toggle|Always',{},6);
+  T('button',P+'_breset',CR,y0+188,CW,24,'Reset all binds',{variant:'outline'},6);
+  T('text',P+'_bnote',CR,y0+220,CW,28,'Right-click a bind to switch Hold / Toggle / Always-on.',{fontSize:9,color:DIM,wrap:true},6);
+  // 7 — Admins (Shadow Seer style watcher list + ghost mode)
+  card('_c7a',G.lx,7);lab('_c7al',CL,'ADMIN WATCH',7);
+  T('list',P+'_alist',CL,y0+30,CW,90,'AdminOne [1] · watching|Mod3 [12] · spectating|Mod4 [19] · hidden',{selected:0},7);
+  T('keyvalue',P+'_akv',CL,y0+130,CW,60,'Admins|2|Reports|4|Hidden|1',{rowHeight:18},7);
+  T('toggle',P+'_ghost',CL,y0+198,CW,18,'Ghost mode (hide from admins)',{},7);
+  T('button',P+'_acopy',CL,y0+224,CW,24,'Copy server IP',{},7);
+  card('_c7b',G.rx,7);lab('_c7bl',CR,'ACCESS',7);
+  T('userrow',P+'_auser',CR,y0+30,CW,34,'Lewis|Owner|Online',{bg:'#160F0F'},7);
+  T('keyvalue',P+'_aplan',CR,y0+74,CW,60,'Plan|Lifetime|Role|Owner|Region|EU-West',{rowHeight:18},7);
+  T('button',P+'_asign',CR,y0+144,CW,24,'Sign out',{variant:'ghost'},7);
+  T('button',P+'_apanic',CR,y0+176,CW,24,'Panic',{variant:'outline',bg:'#FF5C5C'},7);
+  T('text',P+'_anote',CR,y0+210,CW,30,'Admin actions are logged locally.',{fontSize:9,color:DIM,wrap:true},7);
+  // 8 — Misc (overlay crosshair + loader/injection card)
+  card('_c8a',G.lx,8);lab('_c8al',CL,'OVERLAY',8);
+  T('toggle',P+'_xhairon',CL,y0+32,CW,18,'Crosshair',{checked:true},8);
+  T('crosshair',P+'_xhair',CL,y0+60,CW,64,'',{crossColor:A,gap:6,length:10,thickness:2,showDot:true},8);
+  T('slider',P+'_xsize',CL,y0+136,CW,30,'Crosshair size',{value:50,max:150,accent:A},8);
+  T('combo',P+'_theme',CL,y0+176,CW,26,'Crimson|Wicked|Aurora|Mono',{},8);
+  T('button',P+'_themeapply',CL,y0+212,CW,24,'Apply theme',{},8);
+  card('_c8b',G.rx,8);lab('_c8bl',CR,'LOADER',8);
+  T('input',P+'_license',CR,y0+32,CW,26,'Paste license key...',{icon:'lock',password:true},8);
+  T('button',P+'_redeem',CR,y0+68,CW,24,'Redeem key',{},8);
+  T('progress',P+'_inject',CR,y0+104,CW,10,'',{value:0.72,stripes:true,fill:A},8);
+  T('text',P+'_injectlbl',CR,y0+122,CW,12,'INJECTION 72%',{fontSize:8,color:DIM},8);
+  T('button',P+'_toast',CR,y0+146,CW,24,'Test toast',{variant:'outline'},8);
+  T('logpanel',P+'_loaderlog',CR,y0+180,CW,62,'INFO|Loader ready|OK|Signature verified|WARN|Update available',{rowHeight:16,padding:6,bg:'#0A0606'},8);
+}
+
+function buildHexFamily(y,o){
+  const P=o.prefix,A=o.accent,DIM='#8A8282',CARD='#100C0C',BORDER='#241414';
+  y.pages=[createPage(o.page,o.pageName)];y.startPage=o.page;
+  y.style.accent=A;y.style.accent2=o.accent2;
+  y.window.bg='#0A0A0A';y.window.bg2='#161010';
+  y.background={effect:'aurora',count:0,speed:0.5,opacity:0.12,size:1.1,color:A,color2:'#7F1D1D'};
+  const TV=P+'_tv',vert=o.layout==='vertical';
+  const push=(w)=>y.pages[0].widgets.push(w);
+  const T=(type,id,x,yy,w,h,text,props,tab)=>push(W(type,id,x,yy,w,h,text,props,{parent:TV,tab,anim:fadeUp(0.05)}));
+  const B=(type,id,x,yy,w,h,text,props,delay)=>push(W(type,id,x,yy,w,h,text,props,{anim:fadeUp(delay||0)}));
+  const tabs='Combat|Visuals|Players|Movement|World|Reports|System|Admins|Misc';
+  let G;
+  if(vert){
+    B('panel',P+'_hdr',16,14,728,50,'',{rounding:10,bg:'#0A0A0A',border:BORDER,borderSize:1});
+    B('text',P+'_brand',30,24,60,24,'HEX',{fontSize:20,bold:true,color:A},0.02);
+    B('text',P+'_brand2',90,28,100,20,o.suffix,{fontSize:15,bold:true,color:'#FFFFFF'},0.04);
+    B('chip',P+'_ver',196,28,40,18,o.version,{},0.06);
+    B('led',P+'_online',250,30,120,18,'Pulse linked',{on:true,dotSize:7,onColor:'#22C55E'},0.08);
+    B('hotkey',P+'_hk',380,26,110,24,'Menu',{key:'Insert',mode:'toggle'},0.1);
+    B('plot',P+'_ping',510,22,120,32,'18,21,19,24,22,18,20,17',{style:'line',lineColor:A},0.12);
+    B('chip',P+'_tele',646,28,80,18,'TELEMETRY',{},0.14);
+    const stats=[['Players','3 / 64'],['Session','00:47'],['Ping','18ms'],['Threat','LOW']];
+    stats.forEach(([label,value],i)=>B('statcard',P+'_st'+i,16+i*186,74,i===3?170:176,54,'',{label,value,trend:i===2?'down':'up',delta:i===2?'-4':'+12.4%'},0.16+i*0.02));
+    B('tabview',TV,16,138,728,284,tabs,{selected:0,variant:'pill',vertical:true,itemHeight:140,spacing:6,padding:10,accent:A,bg:'#0A0A0A',hover:A+'22',textColor:DIM,activeText:'#FFFFFF',bodyBg:'#070505',bodyBorder:BORDER,rounding:10,borderSize:1},0.24);
+    G={pre:P,y:150,lx:168,rx:456,cw:252,accent:A,dim:DIM,card:CARD,border:BORDER};
+  }else{
+    B('panel',P+'_banner',16,14,728,56,'',{rounding:10,bg:'#0A0A0A',border:BORDER,borderSize:1});
+    B('image',P+'_logo',28,24,40,38,'Logo',{rounding:8},0.02);
+    B('text',P+'_brand',82,24,60,24,'HEX',{fontSize:20,bold:true,color:A},0.04);
+    B('text',P+'_brand2',142,28,100,20,o.suffix,{fontSize:15,bold:true,color:'#FFFFFF'},0.06);
+    B('chip',P+'_ver',248,28,40,18,o.version,{},0.08);
+    B('led',P+'_online',300,30,100,18,'Connected',{on:true,dotSize:7,onColor:'#22C55E'},0.1);
+    B('hotkey',P+'_hk',404,26,100,24,'Menu',{key:'Insert',mode:'toggle'},0.12);
+    B('keyvalue',P+'_meta',520,22,206,40,'Build|3.1.0|User|lewis',{rowHeight:18},0.14);
+    ['RAGE','LEGIT','VISUALS','MISC'].forEach((c,i)=>B('chip',P+'_cat'+i,[16,94,172,260][i],80,[70,70,80,70][i],20,c,{color:i===0?A:null},0.16+i*0.02));
+    B('searchbox',P+'_find',470,78,258,24,'',{placeholder:'Search options...'},0.24);
+    B('tabview',TV,16,110,728,312,tabs,{selected:0,variant:'pill',itemHeight:34,spacing:6,padding:8,accent:A,bg:'#0A0A0A',hover:A+'22',textColor:DIM,activeText:'#FFFFFF',bodyBg:'#070505',bodyBorder:BORDER,rounding:10,borderSize:1},0.26);
+    G={pre:P,y:156,lx:28,rx:392,cw:320,accent:A,dim:DIM,card:CARD,border:BORDER};
+  }
+  hexFamilyTabs(T,G);
+  B('statusbar',P+'_footer',16,430,728,36,'HEX'+o.suffix+' '+o.version+' · session 00:47 · 3/64 players',{left:'Ready',right:'Online',rounding:8,padding:12},0.3);
+}
+
+
 export const TEMPLATES={'window':[
   {'id':'blank','icon':'square','size':[0x2f8,0x1e0]},
   {'id':'wizard','icon':'list','size':[0x334,0x22c]},
@@ -47,7 +227,7 @@ export const TEMPLATES={'window':[
   {'id':'omen','icon':'layout-sidebar','size':[0x2f8,0x1e0]},
   {'id':'nova','icon':'star','size':[0x2f8,0x1e0]},
   {'id':'vex','icon':'zap','size':[0x2f8,0x1e0]},
-  {'id':'atlas','icon':'check-square','size':[0x2f8,0x1e0]},{'id':'omenrail','icon':'layout-sidebar','size':[0x2f8,0x1e0]},{'id':'omenflow','icon':'layout','size':[0x2f8,0x1e0]},{'id':'hex','icon':'layout-sidebar','size':[0x2f8,0x1e0]},{'id':'hexmark','icon':'image','size':[0x2f8,0x1e0]},
+  {'id':'atlas','icon':'check-square','size':[0x2f8,0x1e0]},{'id':'omenrail','icon':'layout-sidebar','size':[0x2f8,0x1e0]},{'id':'omenflow','icon':'layout','size':[0x2f8,0x1e0]},{'id':'hex','icon':'layout-sidebar','size':[0x2f8,0x1e0]},{'id':'hexmark','icon':'image','size':[0x2f8,0x1e0]},{'id':'hexcore','icon':'layout','size':[0x2f8,0x1e0]},{'id':'hexpulse','icon':'zap','size':[0x2f8,0x1e0]},
   {'id':'telemetry','icon':'radio','size':[0x2f8,0x1e0]},{'id':'opsdeck','icon':'layout-dashboard','size':[0x2f8,0x1e0]},{'id':'sighthud','icon':'pointer','size':[0x2f8,0x1e0]}
 ],'loader':[
   {'id':'blank','icon':'square','size':[0x2f8,0x1e0]},
@@ -3066,6 +3246,8 @@ const BUILDERS={
     A(W('panel','hexm_desc',250,416,260,26,'',{rounding:6,bg:'#000000CC'},{anim:fadeUp(0.24)}));
     A(W('text','hexm_desct',250,422,260,14,'INSERT — toggle menu · F4 — freecam',{fontSize:10,color:'#FFFFFFCC',align:'center'},{anim:fadeUp(0.26)}));
   },
+  'window:hexcore':function(y){buildHexFamily(y,{prefix:'hxc',page:'hxc1',pageName:'Hex Core — Menu',suffix:'.CORE',version:'V3',accent:'#E51D1D',accent2:'#FF7A45',layout:'horizontal',statStrip:false});},
+  'window:hexpulse':function(y){buildHexFamily(y,{prefix:'hxp',page:'hxp1',pageName:'Hex Pulse — Menu',suffix:'.PULSE',version:'V3',accent:'#FF2D55',accent2:'#FF8FA3',layout:'vertical',statStrip:true});},
   'window:telemetry':function(y){
     y.pages=[createPage('telemetry','Telemetry Deck')];
     y.startPage='telemetry';
