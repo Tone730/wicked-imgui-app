@@ -1,5 +1,5 @@
 ==========================================================
- WICKED-BUILDER v2.13.0  —  READ ME FIRST
+ WICKED-BUILDER v2.14.0  —  READ ME FIRST
 ==========================================================
 
 WHAT THIS IS
@@ -15,6 +15,17 @@ HOW TO RUN
 3. Double-click  Wicked-Builder.exe.
    - No install, no account, no internet required.
    - If SmartScreen asks, choose "More info" -> "Run anyway".
+
+WHATS NEW IN 2.14.0
+-------------------
+- Button lab: 24 button styles + 10 button packs (primary,
+  confirm, social, nav, tabs, toolbar, pagination, stepper,
+  status, icon row), button audit + safe fix. Try /buttons,
+  /buttons pack-social, /buttons audit in the AI bot.
+- 44 loader styles, 16 login styles, 12 single-player trainer
+  presets. 219 templates total. 23 offline AI tools.
+- Downloadable ZIP is still 2.11.6 until the Windows package
+  is built and published.
 
 WHATS NEW IN 2.13.0
 -------------------

@@ -51,7 +51,7 @@ const needles = {
     'parseToolCall', 'runAiTool', "'doctor'", "'validate'", "'bulkEdit'",
     "'applyKit'", "'addWidget'", "'page'", "'theme'", "'action'", "'code'", "'menu'", "'widget'", "'usage'", "'snippet'", "'batch'",
     "'doctor.fix'", 'withMarkers', 'cleanCodeSnippet',
-    'diffProjects', 'formatToolDiff', 'parseSlashCommand', 'detectToolPlan', 'AI_TOOLS_VERSION = 10', 'loaderStyle', 'loginFlow', 'redirect', 'trainerPreset', 'licensing', 'plugins', 'assistant',
+    'diffProjects', 'formatToolDiff', 'parseSlashCommand', 'detectToolPlan', 'AI_TOOLS_VERSION = 11', 'loaderStyle', 'loginFlow', 'redirect', 'trainerPreset', 'licensing', 'plugins', 'assistant', 'buttons',
   ],
   renderer: [
     'toolCatalogText', 'detectToolRequest', 'parseToolCall', 'runAiTool',
@@ -67,7 +67,7 @@ const needles = {
     'lexicon patch inserts a new-kit sampled control', 'UI kit knowledge in AI prompts',
     'local AI add widget', 'advanced AI ',
     'AI local tools:', 'doctor.fix', 'tool bulkEdit', 'tool applyKit',
-    'AI local tools: catalog exposes twenty-two tools', 'design tool addWidget',
+    'AI local tools: catalog exposes twenty-three tools', 'design tool addWidget',
     'design tool theme applies preset', 'design tool action and code',
     'slash commands and compound plans route locally', 'doctor.fix repairs structural findings',
     'doctor.fix balances markers and lifts contrast',

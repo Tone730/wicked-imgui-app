@@ -396,7 +396,29 @@ export const TEMPLATES={'window':[
   {'id':'redeem-key-flow','icon':'key','size':[0x2f8,0x1e0]},
   {'id':'key-status','icon':'check-circle','size':[0x2f8,0x1e0]},
   {'id':'hwid-reset','icon':'refresh','size':[0x2f8,0x1e0]},
-  {'id':'license-admin','icon':'settings','size':[0x2f8,0x1e0]}
+  {'id':'license-admin','icon':'settings','size':[0x2f8,0x1e0]},
+  {'id':'violet-orbit-pro','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'emerald-terminal','icon':'terminal','size':[0x2f8,0x1e0]},
+  {'id':'crimson-hero','icon':'zap','size':[0x2f8,0x1e0]},
+  {'id':'ocean-split','icon':'layout','size':[0x2f8,0x1e0]},
+  {'id':'gold-sidebar','icon':'layout-sidebar','size':[0x2f8,0x1e0]},
+  {'id':'rose-compact','icon':'loader-bar','size':[0x2f8,0x1e0]},
+  {'id':'arctic-steps','icon':'check-square','size':[0x2f8,0x1e0]},
+  {'id':'magenta-wave','icon':'radio','size':[0x2f8,0x1e0]},
+  {'id':'graphite-hero','icon':'layers','size':[0x2f8,0x1e0]},
+  {'id':'mint-sidebar','icon':'layout-sidebar','size':[0x2f8,0x1e0]},
+  {'id':'amber-split','icon':'layout','size':[0x2f8,0x1e0]},
+  {'id':'ice-orbit','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'login-violet-orbit','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-emerald','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-crimson','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-ocean-key','icon':'key','size':[0x2f8,0x1e0]},
+  {'id':'login-rose','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-graphite','icon':'terminal','size':[0x2f8,0x1e0]},
+  {'id':'trainer-racing','icon':'zap','size':[0x2f8,0x1e0]},
+  {'id':'trainer-survival','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'trainer-platformer','icon':'game','size':[0x2f8,0x1e0]},
+  {'id':'trainer-city','icon':'grid','size':[0x2f8,0x1e0]}
 ]};
 export const LOGIN_TYPES=['password','key'];
 export const WIDGET_TYPES=['text','button','checkbox','switch','slider','input','combo','progress','separator','image','panel','tabs','list','spinner','shape','colorpicker','hotkey','radio','header','table','plot','textarea','number','custom','badge','stat','rating','stepper','breadcrumb','radar','waveform','keyvalue','led','segmentbar','minimap','gauge','treeview','logpanel','crosshair','userrow','chip','timeline','avatar','progressring','toggle','iconbutton','divider','statcard','taginput','password','searchbox','sparkline','statusbar'];

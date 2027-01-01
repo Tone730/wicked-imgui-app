@@ -968,12 +968,12 @@ check('expanded font list + text styles are available', () => {
 });
 
 // ---- AI local tools: offline registry + plan/act/verify loop ----------------
-check('AI local tools: catalog exposes twenty-two tools + workflow', () => {
+check('AI local tools: catalog exposes twenty-three tools + workflow', () => {
   const names = aiTools.AI_TOOLS.map(t => t.name);
   return JSON.stringify(names) === JSON.stringify([
     'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
     'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'loginFlow', 'redirect',
-    'trainerPreset', 'licensing', 'plugins', 'assistant', 'batch',
+    'trainerPreset', 'licensing', 'plugins', 'assistant', 'buttons', 'batch',
   ])
     && aiTools.AI_TOOL_WORKFLOWS.some(w => w.name === 'doctor.fix')
     && aiTools.toolCatalogText().includes('LOCAL TOOLS');
@@ -992,7 +992,7 @@ check('AI local tools: loaderStyle list/apply/slash routes', () => {
   const p = model.createProject({ name: 'Loader AI' });
   const list = aiTools.runAiTool(p, { tool: 'loaderStyle', args: { op: 'list' } });
   const applied = aiTools.runAiTool(p, aiTools.detectToolRequest('make an aurora orbit loader', p));
-  return list.styles.length === 32 && !list.project && applied.ok
+  return list.styles.length === 44 && !list.project && applied.ok
     && applied.project.type === 'loader' && !!applied.diff
     && aiTools.parseSlashCommand('/loader mono-ring').tool === 'loaderStyle';
 });
@@ -1004,7 +1004,7 @@ check('v2.13 templates: login/trainer/licensing build in bounds, unique ids', ()
     return p.pages.length >= 1 && new Set(ws.map((w) => w.id)).size === ws.length
       && ws.every((w) => w.x >= 0 && w.y >= 0 && w.x + w.w <= p.window.width && w.y + w.h <= p.window.height)
       && doctor.checkProject(p).filter((f) => f.severity === 'error').length === 0;
-  }) && templatesMod.TEMPLATES.window.length === 34 && templatesMod.TEMPLATES.loader.length === 163;
+  }) && templatesMod.TEMPLATES.window.length === 34 && templatesMod.TEMPLATES.loader.length === 185;
 });
 check('v2.13 AI: assistant create→edit→buildCheck, plugins disabled, licensing masked', () => {
   const p = model.createProject({ name: 'Wickz' });
@@ -1014,7 +1014,18 @@ check('v2.13 AI: assistant create→edit→buildCheck, plugins disabled, licensi
   const plugin = aiTools.runAiTool(p, { tool: 'plugins', args: { op: 'install', manifest: { kind: 'wicked-plugin', id: 'wicked-themes', name: 'Themes', version: '1.0.0', permissions: ['themes'], contributes: { themes: [{ id: 'neon-one', accent: '#00E0B8' }] } } } });
   const lic = aiTools.runAiTool(p, { tool: 'licensing', args: { op: 'checkKey', key: 'WICK-1234-5678-7300' } });
   return created.ok && edited.ok && check2.ok && plugin.project.plugins[0].enabled === false
-    && lic.masked === 'WICK-••••-••••-7300' && aiTools.AI_TOOLS_VERSION === 10;
+    && lic.masked === 'WICK-••••-••••-7300' && aiTools.AI_TOOLS_VERSION === 11;
+});
+check('v2.14 buttons: styles/packs/audit/fix + new templates', () => {
+  const p = model.createProject({ name: 'Buttons' });
+  const list = aiTools.runAiTool(p, { tool: 'buttons', args: { op: 'list' } });
+  const packed = aiTools.runAiTool(p, { tool: 'buttons', args: { op: 'pack', pack: 'pack-toolbar' } });
+  const audit = aiTools.runAiTool(packed.project, { tool: 'buttons', args: { op: 'audit' } });
+  const fixed = aiTools.runAiTool(packed.project, { tool: 'buttons', args: { op: 'fix' } });
+  const tpl = templatesMod.buildFromTemplate({ name: 'Wickz', type: 'loader', template: 'trainer-racing' });
+  return list.styles.length === 24 && list.packs.length === 10 && packed.ok && packed.stats.added.length === 5
+    && audit.total >= 5 && fixed.ok && tpl.pages.length === 3
+    && aiTools.detectToolRequest('add social buttons', p).tool === 'buttons';
 });
 check('AI local tools: doctor reports duplicate ids read-only', () => {
   const p = model.createProject({ name: 'T' });

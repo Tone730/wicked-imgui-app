@@ -18,6 +18,7 @@ import { buildPremade, premadeInfo } from './premade.js';
 import { buildFromTemplate, TEMPLATES } from './templates.js';
 import { capabilityReport, capabilitySummary, exportReadiness, drawingProject } from './capabilities.js';
 import { serializeProjectBundle, parseProjectBundle, bundleFileName } from './projectBundle.js';
+import { BUTTON_STYLES, BUTTON_PACKS, buttonStyleInfo, buttonPackInfo, findButtonStyle, findButtonPack, applyButtonStyle, addButtonPack, auditButtons, fixButtons, serializeButtonStyle, parseButtonStyle } from './buttonLab.js';
 import { LOADER_STYLES, loaderStyleInfo, findLoaderStyle, pickLoaderStyle, applyLoaderStyle, applyLoaderPalette, addLoaderStylePage, serializeLoaderStyle, parseLoaderStyle } from './loaderStyles.js';
 import {
   ID_RE, LANGUAGES, WIDGETS, ACTIONS, PRESETS, EFFECTS, FONTS, THEME_KEYS,
@@ -28,7 +29,7 @@ import { STYLE_PRESETS, applyStylePreset } from './stylePresets.js';
 import { MENU_TYPES, createMenu, applyMenuToProject } from './menus.js';
 import { luminance } from './colors.js';
 
-export const AI_TOOLS_VERSION = 10;
+export const AI_TOOLS_VERSION = 11;
 
 const SEVERITY_RANK = { error: 0, warning: 1, info: 2 };
 const SAFE_PATCH_KEYS = new Set(['x', 'y', 'w', 'h', 'opacity', 'locked', 'hidden', 'text']);
@@ -275,6 +276,18 @@ export const AI_TOOLS = [
     ],
   },
   {
+    name: 'buttons',
+    description: 'Button lab: 24 button styles (aurora/sunset/ocean/royal gradients, neon/cyber/mono outlines, danger/success/warning/info, glass/frost, pill/squircle/sharp, nav/tab/link) and 10 button packs (primary, confirm, social, nav, tabs, toolbar, pagination, stepper, status, icon row). Ops: list, apply (style to all/page/widget buttons), pack (drop a ready-made row), audit (dead/tiny/duplicate/low-contrast buttons, read-only), fix (grow targets, tooltips, hand cursor), export/import style JSON.',
+    args: [
+      { name: 'op', type: 'list|apply|pack|audit|fix|export|import', required: false, description: 'Defaults to apply when a style is named, pack when a pack is named, otherwise list.' },
+      { name: 'style', type: 'string', required: false, description: 'Button style id, e.g. btn-aurora or aurora.' },
+      { name: 'pack', type: 'string', required: false, description: 'Button pack id, e.g. pack-social or social.' },
+      { name: 'page', type: 'string', required: false, description: 'Limit to a page id or name.' },
+      { name: 'widget', type: 'string', required: false, description: 'Limit apply to one button id or label.' },
+      { name: 'json', type: 'string', required: false, description: 'Exported button-style JSON for op=import.' },
+    ],
+  },
+  {
     name: 'batch',
     description: 'Run several local tools in one reviewable plan, in order. Use for compound requests like "add a slider and a toast button". Steps share one project; "$last" refers to the widget added by the previous step.',
     args: [
@@ -302,7 +315,7 @@ export function toolCatalogText() {
     ...lines,
     '- doctor.fix(): ' + AI_TOOL_WORKFLOWS[0].description,
     'Slash shortcuts: /doctor /fix /validate /bulk <op> /kit <id> /widget <type> /loader <style> /caps /share /export-check',
-    '/login <style|flow> /redirect <audit|nav> /trainer <preset> /redeem /plugins /apis /assistant <op> /tidy /snap.',
+    '/login <style|flow> /redirect <audit|nav> /trainer <preset> /redeem /plugins /apis /assistant <op> /tidy /snap /buttons <style|pack|audit|fix>.',
     'Login flows, trainer presets (single-player UI only) and redeem/HWID pages are UI templates; credentials/keys are never stored, sent or logged in full.',
     '/menu <preset> /edit <op> /usage <widget> /snippet <op> /page <op> /theme <preset> /action <widget> <type> /code <op>.',
     'Loader styles are visual loading screens only: "make an aurora orbit loader", "list loader styles", "surprise loader style", or /loader terminal-boot.',
@@ -1849,7 +1862,7 @@ function toolAssistant(project, args = {}) {
         : 'I heard: "' + message.slice(0, 160) + '". Offline I can create login flows, loaders, trainer presets and redeem pages, edit widgets/pages/actions, explain this project, and run build checks. Name one and I will plan it.';
     return { ok: true, tool: 'assistant', reply, offline: true,
       context: { goal: goal || message, history: [...history, { role: 'user', text: message }, { role: 'assistant', text: reply }] },
-      suggestions: ['/login flow', '/loader aurora-orbit', '/trainer trainer-story', '/redeem', '/redirect audit', 'assistant buildCheck'],
+      suggestions: ['/login flow', '/loader aurora-orbit', '/trainer trainer-story', '/redeem', '/redirect audit', '/buttons audit', 'assistant buildCheck'],
       summary: reply };
   }
   if (op === 'plan') {
@@ -1954,6 +1967,51 @@ function workflowBatch(project, args = {}) {
   };
 }
 
+// ---- buttons: styles, packs, audit, fix ------------------------------------
+function toolButtons(project, args = {}) {
+  const op = args.op || (args.pack ? 'pack' : args.style ? 'apply' : 'list');
+  if (op === 'list') {
+    return { ok: true, tool: 'buttons', styles: buttonStyleInfo(), packs: buttonPackInfo(),
+      summary: BUTTON_STYLES.length + ' button styles and ' + BUTTON_PACKS.length + ' button packs. Try /buttons btn-aurora, /buttons pack-social, /buttons audit.' };
+  }
+  if (op === 'audit') {
+    const report = auditButtons(project);
+    return { ok: true, tool: 'buttons', ...report,
+      summary: report.findings.length ? report.total + ' buttons, ' + report.findings.length + ' issue(s): ' + report.findings.slice(0, 5).map((f) => f.message).join(' ')
+        : report.total + ' buttons checked — no dead, tiny, duplicate or low-contrast buttons.' };
+  }
+  if (op === 'export') {
+    const json = serializeButtonStyle(args.style);
+    if (!json) return { ok: false, tool: 'buttons', error: 'unknown_style', summary: 'Name a button style to export, e.g. btn-aurora. /buttons list shows them all.' };
+    return { ok: true, tool: 'buttons', json, summary: 'Exported button style JSON. Import it later with op=import.' };
+  }
+  const next = cloneProject(project);
+  if (op === 'fix') {
+    const { fixed } = fixButtons(next);
+    return { ok: true, tool: 'buttons', project: next, stats: { fixed },
+      summary: fixed ? 'Fixed ' + fixed + ' button(s): bigger targets, tooltips, hand cursor. Review, then Apply or Discard.' : 'Buttons already meet the size/tooltip/cursor checks — nothing to fix.' };
+  }
+  if (op === 'pack') {
+    const pack = findButtonPack(args.pack || args.style);
+    if (!pack) return { ok: false, tool: 'buttons', error: 'unknown_pack', summary: 'Unknown button pack. Packs: ' + BUTTON_PACKS.map((x) => x.id).join(', ') + '.' };
+    const result = addButtonPack(next, pack, { page: args.page });
+    if (!result) return { ok: false, tool: 'buttons', error: 'no_page', summary: 'Project has no page to add buttons to.' };
+    return { ok: true, tool: 'buttons', project: next, stats: result,
+      summary: 'Added the ' + pack.name + ' button pack (' + result.added.length + ' buttons) to ' + result.page + '. Review, then Apply or Discard.' };
+  }
+  if (op === 'apply' || op === 'import') {
+    const style = op === 'import' ? parseButtonStyle(args.json) : findButtonStyle(args.style || args.pack);
+    if (!style) return { ok: false, tool: 'buttons', error: op === 'import' ? 'invalid_style_json' : 'unknown_style',
+      summary: op === 'import' ? 'That button-style JSON is not valid. Export one first with op=export.'
+        : 'Unknown button style. Styles: ' + BUTTON_STYLES.map((x) => x.id).join(', ') + '.' };
+    const result = applyButtonStyle(next, style, { page: args.page, widget: args.widget });
+    if (!result || !result.changed) return { ok: false, tool: 'buttons', error: 'no_buttons', summary: 'No buttons matched — add a button first, or check the page/widget name.' };
+    return { ok: true, tool: 'buttons', project: next, stats: result,
+      summary: 'Applied ' + style.name + ' to ' + result.changed + ' button(s). Review, then Apply or Discard.' };
+  }
+  return { ok: false, tool: 'buttons', error: 'unknown_op', summary: 'Buttons op must be list, apply, pack, audit, fix, export or import.' };
+}
+
 const TOOL_FNS = {
   doctor: toolDoctor,
   validate: toolValidate,
@@ -1976,6 +2034,7 @@ const TOOL_FNS = {
   licensing: toolLicensing,
   plugins: toolPlugins,
   assistant: toolAssistant,
+  buttons: toolButtons,
   batch: workflowBatch,
 };
 
@@ -2131,6 +2190,8 @@ const SLASH_SPECS = {
   tidy: { tool: 'bulkEdit', fixed: { op: 'tidy' } },
   snap: { tool: 'bulkEdit', fixed: { op: 'snap' } },
   overlaps: { tool: 'bulkEdit', fixed: { op: 'overlaps' } },
+  buttons: { tool: 'buttons', first: 'style' },
+  buttonpack: { tool: 'buttons', fixed: { op: 'pack' }, first: 'pack' },
 };
 
 function slashKeyValue(text) {
@@ -2171,6 +2232,11 @@ export function parseSlashCommand(text) {
     } else {
       args[key] = value;
     }
+  }
+  if (spec.tool === 'buttons' && args.style) {
+    const word = String(args.style).toLowerCase();
+    if (['list', 'audit', 'fix'].includes(word)) { args.op = word; delete args.style; }
+    else if (word.startsWith('pack-') || findButtonPack(word)) { args.op = 'pack'; args.pack = args.style; delete args.style; }
   }
   return { tool: spec.tool, args };
 }
@@ -2233,9 +2299,32 @@ function detectToolRequestInner(text, project) {
   if (/audit\s+(?:and\s+)?fix|fix\s+(?:all|the|my|every)|repair\s+(?:my|the|all)/i.test(request) && /\b(menus?|projects?|widgets?|issues?|problems?|layout)\b/i.test(request)) {
     return { tool: 'doctor.fix', args: {} };
   }
+  if (/\b(audit|check|fix)\b[^.!?]*\bbuttons?\b/i.test(request)) {
+    return { tool: 'buttons', args: { op: /\bfix\b/i.test(request) ? 'fix' : 'audit' } };
+  }
   if (/\b(validate|schema check|structure check)\b/i.test(request)) return { tool: 'validate', args: {} };
   if (/\b(audit|project doctor|doctor|find (problems|issues)|check (my |the )?(project|menu|layout))\b/i.test(request)) return { tool: 'doctor', args: {} };
 
+  if (/\b(list|show|what)\b/i.test(request) && /\bbutton (styles?|packs?)\b/i.test(request)) {
+    return { tool: 'buttons', args: { op: 'list' } };
+  }
+  if (/\b(audit|check)\b[^.!?]*\bbuttons?\b|\bdead buttons?\b/i.test(request)) {
+    return { tool: 'buttons', args: { op: 'audit' } };
+  }
+  if (/\bfix\b[^.!?]*\bbuttons?\b/i.test(request)) {
+    return { tool: 'buttons', args: { op: 'fix' } };
+  }
+  const packHit = BUTTON_PACKS.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+  if (packHit && /\b(button|pack|row|add|make)\b/i.test(request)) {
+    return { tool: 'buttons', args: { op: 'pack', pack: packHit.id } };
+  }
+  if (/\b(social|discord|youtube)\b/i.test(request) && /\bbuttons?\b/i.test(request) && /\b(add|make|create)\b/i.test(request)) {
+    return { tool: 'buttons', args: { op: 'pack', pack: 'pack-social' } };
+  }
+  const buttonStyleHit = BUTTON_STYLES.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+  if (buttonStyleHit && /\bbuttons?\b/i.test(request) && /\b(apply|make|use|style|restyle)\b/i.test(request)) {
+    return { tool: 'buttons', args: { op: 'apply', style: buttonStyleHit.id } };
+  }
   if (/\b(list|show|what)\b/i.test(request) && /\bloader (styles?|templates?)\b/i.test(request)) {
     return { tool: 'loaderStyle', args: { op: 'list' } };
   }
