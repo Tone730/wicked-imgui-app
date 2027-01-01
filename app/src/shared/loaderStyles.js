@@ -5,7 +5,7 @@
 // anti-cheat, or other cheat functionality. Every style is a normal project
 // page the user can restyle, rename, and export like any other template.
 
-import { createPage, createWidget } from './model.js';
+import { createPage, createProject, createWidget } from './model.js';
 
 export const LOADER_STYLES = [
   { id: 'aurora-orbit', name: 'Aurora Orbit', icon: 'sparkles', layout: 'orbit', effect: 'aurora',
@@ -44,6 +44,30 @@ export const LOADER_STYLES = [
   { id: 'mono-ring', name: 'Mono Ring', icon: 'loader-bar', layout: 'ring', effect: 'none',
     accent: '#E5E7EB', accent2: '#9CA3AF', bg: '#0A0A0A', card: '#171717', text: '#FAFAFA', dim: '#A3A3A3',
     tagline: 'Please wait', status: 'Loading' },
+  { id: 'neon-tunnel', name: 'Neon Tunnel', icon: 'zap', layout: 'orbit', effect: 'tunnel',
+    accent: '#FF00FF', accent2: '#00FFFF', bg: '#0B0014', card: '#17002B', text: '#FFF0FF', dim: '#C4A6D9',
+    tagline: 'Entering the tunnel', status: 'Charging neon' },
+  { id: 'forest-mist', name: 'Forest Mist', icon: 'sparkles', layout: 'steps', effect: 'fireflies',
+    accent: '#4ADE80', accent2: '#A7F3D0', bg: '#06130C', card: '#0C2116', text: '#ECFDF5', dim: '#9DBFA9',
+    tagline: 'Growing your workspace', status: 'Watering modules' },
+  { id: 'candy-pop', name: 'Candy Pop', icon: 'palette', layout: 'pixel', effect: 'confetti',
+    accent: '#EC4899', accent2: '#FACC15', bg: '#1F0A1A', card: '#30102A', text: '#FFF1F7', dim: '#D8A7C3',
+    tagline: 'Sweetening the interface', status: 'Sprinkling widgets' },
+  { id: 'carbon-steel', name: 'Carbon Steel', icon: 'grid', layout: 'blueprint', effect: 'hexagons',
+    accent: '#CBD5E1', accent2: '#64748B', bg: '#0B0E13', card: '#161C26', text: '#F8FAFC', dim: '#94A3B8',
+    tagline: 'Forging the layout', status: 'Checking tolerances' },
+  { id: 'hologram-deck', name: 'Hologram Deck', icon: 'layers', layout: 'wave', effect: 'plasma',
+    accent: '#22D3EE', accent2: '#A78BFA', bg: '#04121F', card: '#082238', text: '#ECFEFF', dim: '#8FB8CC',
+    tagline: 'Projecting your interface', status: 'Aligning hologram' },
+  { id: 'royal-gold', name: 'Royal Gold', icon: 'star', layout: 'ring', effect: 'sparks',
+    accent: '#FACC15', accent2: '#B45309', bg: '#171006', card: '#261A08', text: '#FFFBEB', dim: '#C9B083',
+    tagline: 'Preparing the crown', status: 'Polishing gold' },
+  { id: 'ice-crystal', name: 'Ice Crystal', icon: 'sparkles', layout: 'skeleton', effect: 'snow',
+    accent: '#BAE6FD', accent2: '#E0F2FE', bg: '#071826', card: '#0E2A3F', text: '#F0F9FF', dim: '#A8C6D8',
+    tagline: 'Freezing the layout in place', status: 'Growing crystals' },
+  { id: 'lava-flow', name: 'Lava Flow', icon: 'zap', layout: 'liquid', effect: 'meteors',
+    accent: '#F97316', accent2: '#DC2626', bg: '#1A0703', card: '#2B0E06', text: '#FFF7ED', dim: '#D8A88F',
+    tagline: 'Heating up', status: 'Melting assets' },
 ];
 
 export const LOADER_STYLE_IDS = LOADER_STYLES.map((s) => s.id);
@@ -80,8 +104,18 @@ function widget(type, id, x, y, w, h, text, props = {}, delay = 0) {
  * widget stays in bounds in the editor, preview, and exporters.
  */
 export function applyLoaderStyle(project, ref, options = {}) {
-  const style = typeof ref === 'object' && ref ? ref : findLoaderStyle(ref);
-  if (!project || !style) return null;
+  const found = typeof ref === 'object' && ref ? ref : findLoaderStyle(ref);
+  if (!project || !found) return null;
+  const hex = (value, fallback) => (/^#[0-9a-f]{6}$/i.test(String(value || '')) ? String(value) : fallback);
+  const style = {
+    ...found,
+    accent: hex(options.accent, found.accent),
+    accent2: hex(options.accent2, found.accent2),
+    bg: hex(options.bg, found.bg),
+    card: hex(options.card, found.card),
+    tagline: String(options.tagline || found.tagline),
+    status: String(options.status || found.status),
+  };
   const title = String(options.title || options.name || project.name || style.name);
   const pct = Math.max(0, Math.min(100, Number(options.percent ?? 68) || 0));
   const prefix = style.id.replace(/-/g, '_');
@@ -112,12 +146,12 @@ export function applyLoaderStyle(project, ref, options = {}) {
     widget('text', `${prefix}_status`, x, y + 18, w, 16, `${style.status} — ${pct}%`,
       { fontSize: 11, color: style.dim, align: 'center' }, 0.25),
   ];
-  const actions = (y = 392) => [
+  const actions = (y = 392) => (options.showActions === false ? [] : [
     widget('button', `${prefix}_cancel`, 250, y, 120, 32, 'Cancel',
       { variant: 'ghost', bg: style.card, textColor: style.text }, 0.3),
     widget('button', `${prefix}_retry`, 390, y, 120, 32, 'Retry',
       { variant: 'gradient', bg: style.accent, bg2: style.accent2, bold: true }, 0.35),
-  ];
+  ]);
 
   if (style.layout === 'terminal') {
     add(widget('panel', `${prefix}_card`, 130, 52, 500, 360, '', { rounding: 10, bg: style.card, border: style.accent, borderSize: 1 }),
@@ -188,6 +222,83 @@ export function applyLoaderStyle(project, ref, options = {}) {
   page.widgets = widgets;
   project.pages = [page];
   project.startPage = page.id;
+  project.modified = Date.now();
+  return project;
+}
+
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+const LAYOUTS = new Set(['orbit', 'terminal', 'wave', 'skeleton', 'steps', 'cinematic', 'pixel', 'liquid', 'blueprint', 'ring']);
+
+/** Validate a custom/imported loader style. Returns {ok, errors, style}. */
+export function validateLoaderStyle(input) {
+  const errors = [];
+  const raw = input && typeof input === 'object' ? input : {};
+  const id = String(raw.id || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!id) errors.push('id is required');
+  if (!LAYOUTS.has(raw.layout)) errors.push('layout must be one of: ' + [...LAYOUTS].join(', '));
+  for (const key of ['accent', 'accent2', 'bg', 'card', 'text', 'dim']) {
+    if (!HEX_RE.test(String(raw[key] || ''))) errors.push(key + ' must be a #RRGGBB colour');
+  }
+  if (errors.length) return { ok: false, errors, style: null };
+  return {
+    ok: true, errors,
+    style: {
+      id, name: String(raw.name || id), icon: String(raw.icon || 'sparkles'),
+      layout: raw.layout, effect: String(raw.effect || 'none'),
+      accent: raw.accent, accent2: raw.accent2, bg: raw.bg, card: raw.card,
+      text: raw.text, dim: raw.dim,
+      tagline: String(raw.tagline || 'Please wait'), status: String(raw.status || 'Loading'),
+    },
+  };
+}
+
+/** Export a style (with optional colour/text overrides) as shareable JSON. */
+export function serializeLoaderStyle(ref, options = {}) {
+  const found = typeof ref === 'object' && ref ? ref : findLoaderStyle(ref);
+  if (!found) return null;
+  const style = { ...found, ...options };
+  const check = validateLoaderStyle(style);
+  if (!check.ok) return null;
+  return JSON.stringify({ kind: 'wicked-loader-style', version: 1, style: check.style }, null, 2);
+}
+
+/** Parse exported loader-style JSON. Returns a validated style or null. */
+export function parseLoaderStyle(json) {
+  try {
+    const data = typeof json === 'string' ? JSON.parse(json) : json;
+    const check = validateLoaderStyle(data?.style || data);
+    return check.ok ? check.style : null;
+  } catch { return null; }
+}
+
+/** Apply only a style's palette/effect to the current project (pages untouched). */
+export function applyLoaderPalette(project, ref, options = {}) {
+  const found = typeof ref === 'object' && ref ? ref : findLoaderStyle(ref);
+  if (!project || !found) return null;
+  const hex = (value, fallback) => (HEX_RE.test(String(value || '')) ? String(value) : fallback);
+  const accent = hex(options.accent, found.accent);
+  const accent2 = hex(options.accent2, found.accent2);
+  project.style = { ...project.style, accent, accent2, text: found.text, textDim: found.dim, frame: found.card, border: accent };
+  project.window = { ...project.window, bg: hex(options.bg, found.bg), bg2: found.card };
+  project.background = { ...(project.background || {}), effect: found.effect, color: accent, color2: accent2 };
+  project.modified = Date.now();
+  return project;
+}
+
+/** Add a loader style as a new page, preserving the rest of the project. */
+export function addLoaderStylePage(project, ref, options = {}) {
+  const found = typeof ref === 'object' && ref ? ref : findLoaderStyle(ref);
+  if (!project || !found) return null;
+  const temp = createProject({ name: options.title || project.name || found.name, type: 'loader', language: project.language || 'cpp', backend: project.backend || 'dx11' });
+  applyLoaderStyle(temp, found, options);
+  const page = temp.pages[0];
+  const ids = new Set((project.pages || []).map((p) => p.id));
+  let pageId = page.id;
+  let n = 2;
+  while (ids.has(pageId)) pageId = page.id + '_' + (n++);
+  page.id = pageId;
+  project.pages = [...(project.pages || []), page];
+  if (options.makeStart) project.startPage = pageId;
   project.modified = Date.now();
   return project;
 }

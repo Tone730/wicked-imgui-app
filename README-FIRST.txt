@@ -18,13 +18,19 @@ HOW TO RUN
 
 WHATS NEW IN 2.12.0
 -------------------
-- 12 new visual loader styles: Aurora Orbit, Terminal Boot,
+- 20 new visual loader styles: Aurora Orbit, Terminal Boot,
   Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic
   Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint
-  Grid, Sunset Wave and Mono Ring. 154 templates total.
+  Grid, Sunset Wave, Mono Ring, Neon Tunnel, Forest Mist,
+  Candy Pop, Carbon Steel, Hologram Deck, Royal Gold,
+  Ice Crystal and Lava Flow. 162 templates total.
 - The offline AI bot can build them for you: try
-  "make an aurora orbit loader", "list loader styles",
-  "surprise loader style", or /loader terminal-boot.
+  "make an aurora orbit loader", "apply aurora orbit palette",
+  "list loader styles", or /loader terminal-boot.
+- Ask the AI /caps for languages (C++/C#/Rust), backends
+  (DX9/DX11/DX12/OpenGL/Vulkan), widgets and backgrounds;
+  /export-check for a UI-only export check; /share for a
+  community bundle. F6 tests in-app, F5 builds & runs.
 
 WHATS NEW IN 2.11.6
 -------------------

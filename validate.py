@@ -137,12 +137,18 @@ for style in [
     "aurora-orbit", "terminal-boot", "waveform-pulse", "skeleton-pulse",
     "checklist-steps", "cinematic-bars", "pixel-quest", "liquid-fill",
     "starfield-drift", "blueprint-grid", "sunset-wave", "mono-ring",
+    "neon-tunnel", "forest-mist", "candy-pop", "carbon-steel",
+    "hologram-deck", "royal-gold", "ice-crystal", "lava-flow",
 ]:
     if style not in loader_styles or style not in templates:
         errors.append(f"loader style missing from catalog/templates: {style}")
 ai_tools = (APP / "src" / "shared" / "aiTools.js").read_text(encoding="utf-8")
-if "loaderStyle" not in ai_tools or "AI_TOOLS_VERSION = 8" not in ai_tools:
-    errors.append("aiTools.js missing loaderStyle tool / version 8")
+if "loaderStyle" not in ai_tools or "capabilities" not in ai_tools or "AI_TOOLS_VERSION = 9" not in ai_tools:
+    errors.append("aiTools.js missing loaderStyle/capabilities tool / version 9")
+capabilities = (APP / "src" / "shared" / "capabilities.js").read_text(encoding="utf-8")
+for needle in ["capabilityReport", "exportReadiness", "drawingProject", "NON_UI_ACTIONS"]:
+    if needle not in capabilities:
+        errors.append(f"capabilities.js missing {needle}")
 
 left = (APP / "src" / "renderer" / "js" / "editor" / "left.js").read_text(
     encoding="utf-8"
