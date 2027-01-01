@@ -968,17 +968,17 @@ check('expanded font list + text styles are available', () => {
 });
 
 // ---- AI local tools: offline registry + plan/act/verify loop ----------------
-check('AI local tools: catalog exposes fifteen tools + workflow', () => {
+check('AI local tools: catalog exposes sixteen tools + workflow', () => {
   const names = aiTools.AI_TOOLS.map(t => t.name);
   return JSON.stringify(names) === JSON.stringify([
     'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
-    'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'batch',
+    'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'batch',
   ])
     && aiTools.AI_TOOL_WORKFLOWS.some(w => w.name === 'doctor.fix')
     && aiTools.toolCatalogText().includes('LOCAL TOOLS');
 });
-check('loader styles: twelve visual templates build in bounds', () => {
-  const ids = ['aurora-orbit','terminal-boot','waveform-pulse','skeleton-pulse','checklist-steps','cinematic-bars','pixel-quest','liquid-fill','starfield-drift','blueprint-grid','sunset-wave','mono-ring'];
+check('loader styles: twenty visual templates build in bounds', () => {
+  const ids = ['aurora-orbit','terminal-boot','waveform-pulse','skeleton-pulse','checklist-steps','cinematic-bars','pixel-quest','liquid-fill','starfield-drift','blueprint-grid','sunset-wave','mono-ring','neon-tunnel','forest-mist','candy-pop','carbon-steel','hologram-deck','royal-gold','ice-crystal','lava-flow'];
   return ids.every((id) => {
     const p = templatesMod.buildFromTemplate({ name: 'Loader', type: 'loader', language: 'cpp', backend: 'dx11', template: id });
     const ws = p.pages[0].widgets;
@@ -991,7 +991,7 @@ check('AI local tools: loaderStyle list/apply/slash routes', () => {
   const p = model.createProject({ name: 'Loader AI' });
   const list = aiTools.runAiTool(p, { tool: 'loaderStyle', args: { op: 'list' } });
   const applied = aiTools.runAiTool(p, aiTools.detectToolRequest('make an aurora orbit loader', p));
-  return list.styles.length === 12 && !list.project && applied.ok
+  return list.styles.length === 20 && !list.project && applied.ok
     && applied.project.type === 'loader' && !!applied.diff
     && aiTools.parseSlashCommand('/loader mono-ring').tool === 'loaderStyle';
 });

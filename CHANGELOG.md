@@ -8,11 +8,12 @@ the existing `changes` array unchanged.
 
 ## [2.12.0] - 2027-01-01
 
-- [Templates] Twelve new visual loader styles: Aurora Orbit, Terminal Boot, Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint Grid, Sunset Wave and Mono Ring. Loading-screen UI only, fully editable and exportable.
-- [Templates] 154 templates in total (34 window + 120 loader), unique widget IDs and in-bounds layouts verified for every new style.
-- [Local AI] New offline `loaderStyle` tool: list styles, apply one by name, or ask for a surprise style. Try "make an aurora orbit loader", "list loader styles", or `/loader terminal-boot`. Results use the normal review Apply/Discard flow and a Loader style suggestion chip was added.
+- [Templates] Twenty new visual loader styles: Aurora Orbit, Terminal Boot, Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint Grid, Sunset Wave, Mono Ring, Neon Tunnel, Forest Mist, Candy Pop, Carbon Steel, Hologram Deck, Royal Gold, Ice Crystal and Lava Flow. Loading-screen UI only, fully editable and exportable, with custom title/tagline/status/colours and show/hide actions.
+- [Templates] 162 templates in total (34 window + 128 loader), unique widget IDs and in-bounds layouts verified for every new style.
+- [Local AI] New offline `loaderStyle` tool: list/apply/surprise, palette-only, add-as-new-page, style JSON export/import. Try "make an aurora orbit loader", "apply aurora orbit palette", or `/loader terminal-boot`. Review Apply/Discard flow plus a Loader style suggestion chip.
+- [Local AI] New offline `capabilities` tool: languages (C++/C#/Rust), C++ backends (DX9/DX11/DX12/OpenGL/Vulkan), widget/background counts, F6 test + F5 build, UI-only export check, community bundle share/import, and build-from-drawing. Try `/caps`, `/share`, `/export-check`.
 - [Quality] QA harness paths are portable now (no hard-coded Windows checkout path): regression, AI tools, visual, compile-export, browser-visual, notices, validate and qa run from any checkout location.
-- [Quality] Regression suite: 1030 checks green. AI local tools: 105 checks green.
+- [Quality] Regression suite: 1038 checks green. AI local tools: 107 checks green. Full QA: 9 gates, 0 failed.
 
 ## [2.2.1] - 2026-11-19
 

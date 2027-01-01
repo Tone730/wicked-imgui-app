@@ -350,7 +350,15 @@ export const TEMPLATES={'window':[
   {'id':'starfield-drift','icon':'star','size':[0x2f8,0x1e0]},
   {'id':'blueprint-grid','icon':'grid','size':[0x2f8,0x1e0]},
   {'id':'sunset-wave','icon':'palette','size':[0x2f8,0x1e0]},
-  {'id':'mono-ring','icon':'loader-bar','size':[0x2f8,0x1e0]}
+  {'id':'mono-ring','icon':'loader-bar','size':[0x2f8,0x1e0]},
+  {'id':'neon-tunnel','icon':'zap','size':[0x2f8,0x1e0]},
+  {'id':'forest-mist','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'candy-pop','icon':'palette','size':[0x2f8,0x1e0]},
+  {'id':'carbon-steel','icon':'grid','size':[0x2f8,0x1e0]},
+  {'id':'hologram-deck','icon':'layers','size':[0x2f8,0x1e0]},
+  {'id':'royal-gold','icon':'star','size':[0x2f8,0x1e0]},
+  {'id':'ice-crystal','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'lava-flow','icon':'zap','size':[0x2f8,0x1e0]}
 ]};
 export const LOGIN_TYPES=['password','key'];
 export const WIDGET_TYPES=['text','button','checkbox','switch','slider','input','combo','progress','separator','image','panel','tabs','list','spinner','shape','colorpicker','hotkey','radio','header','table','plot','textarea','number','custom','badge','stat','rating','stepper','breadcrumb','radar','waveform','keyvalue','led','segmentbar','minimap','gauge','treeview','logpanel','crosshair','userrow','chip','timeline','avatar','progressring','toggle','iconbutton','divider','statcard','taginput','password','searchbox','sparkline','statusbar'];

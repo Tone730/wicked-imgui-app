@@ -33,9 +33,9 @@ function projectWith(widgets, extra = {}) {
 }
 
 // ---- 1. catalog ------------------------------------------------------------
-ok('catalog exposes fifteen local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
+ok('catalog exposes sixteen local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
   'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
-  'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'batch',
+  'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'batch',
 ]));
 ok('catalog exposes doctor.fix workflow', () => assert.equal(tools.AI_TOOL_WORKFLOWS[0].name, 'doctor.fix'));
 ok('prompt lists every tool', () => {
@@ -656,10 +656,10 @@ ok('batch threads one project and fails cleanly on a bad step', () => {
 });
 
 // ---- 11b. loader styles (visual loading screens only) ----------------------
-ok('loaderStyle lists twelve styles read-only', () => {
+ok('loaderStyle lists twenty styles read-only', () => {
   const r = tools.runAiTool(projectWith([]), { tool: 'loaderStyle', args: { op: 'list' } });
   assert.equal(r.ok, true);
-  assert.equal(r.styles.length, 12);
+  assert.equal(r.styles.length, 20);
   assert.equal(r.project, undefined);
   assert.ok(r.summary.includes('Aurora Orbit'));
 });
@@ -688,6 +688,48 @@ ok('loaderStyle rejects unknown styles with the catalog', () => {
   assert.equal(r.ok, false);
   assert.equal(r.error, 'unknown_style');
   assert.ok(r.summary.includes('aurora-orbit'));
+});
+
+ok('loaderStyle palette/addPage/export/import/custom options', () => {
+  const before = projectWith([]);
+  const pal = tools.runAiTool(before, { tool: 'loaderStyle', args: { op: 'palette', style: 'neon-tunnel' } });
+  assert.equal(pal.ok, true);
+  assert.equal(pal.project.pages[0].widgets.length, 0);
+  const added = tools.runAiTool(before, { tool: 'loaderStyle', args: { op: 'addPage', style: 'lava-flow', title: 'Wickz' } });
+  assert.equal(added.ok, true);
+  assert.equal(added.project.pages.length, before.pages.length + 1);
+  const exp = tools.runAiTool(before, { tool: 'loaderStyle', args: { op: 'export', style: 'royal-gold', accent: '#FFD700' } });
+  assert.equal(exp.ok, true);
+  assert.ok(exp.json.includes('wicked-loader-style'));
+  const imp = tools.runAiTool(before, { tool: 'loaderStyle', args: { op: 'import', json: exp.json } });
+  assert.equal(imp.ok, true);
+  assert.equal(imp.project.type, 'loader');
+  const custom = tools.runAiTool(before, { tool: 'loaderStyle', args: { style: 'ice-crystal', tagline: 'Stay frosty', showActions: false, accent: '#00FFFF' } });
+  assert.equal(custom.ok, true);
+  assert.ok(!custom.project.pages[0].widgets.some((w) => /cancel|retry/i.test(w.text || '')));
+  assert.equal(tools.detectToolRequest('apply aurora orbit palette', before).args.op, 'palette');
+  assert.equal(tools.detectToolRequest('add terminal boot loader as a new page', before).args.op, 'addPage');
+});
+ok('capabilities report/exportCheck/share/import/drawing', () => {
+  const p = projectWith([]);
+  const rep = tools.runAiTool(p, { tool: 'capabilities', args: { op: 'report' } });
+  assert.equal(rep.ok, true);
+  assert.equal(rep.report.languages.length, 3);
+  assert.equal(rep.report.backends.length, 5);
+  assert.ok(rep.report.widgetCount >= 24 && rep.report.backgroundCount >= 13);
+  assert.ok(rep.summary.includes('F6') && rep.summary.includes('F5'));
+  const chk = tools.runAiTool(p, { tool: 'capabilities', args: { op: 'exportCheck' } });
+  assert.equal(chk.ok, true);
+  assert.equal(chk.readiness.uiOnly, true);
+  const share = tools.runAiTool(p, { tool: 'capabilities', args: { op: 'share' } });
+  assert.equal(share.ok, true);
+  const back = tools.runAiTool(p, { tool: 'capabilities', args: { op: 'importBundle', json: share.json } });
+  assert.equal(back.ok, true);
+  const draw = tools.runAiTool(p, { tool: 'capabilities', args: { op: 'drawing', description: 'slider: Volume\nbutton: Start' } });
+  assert.equal(draw.ok, true);
+  assert.equal(draw.stats.controls, 2);
+  assert.deepEqual(tools.parseSlashCommand('/caps'), { tool: 'capabilities', args: { op: 'report' } });
+  assert.equal(tools.detectToolRequest('what can wicked do', p).tool, 'capabilities');
 });
 
 // ---- 12. dispatcher safety -------------------------------------------------

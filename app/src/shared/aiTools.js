@@ -12,7 +12,9 @@ import { bulkPatch, bulkOffset, groupWidgets, ungroupWidgets } from './editorToo
 import { UI_KIT_IDS, listKits, buildKitProject } from './uikit.js';
 import { buildPremade, premadeInfo } from './premade.js';
 import { buildFromTemplate, TEMPLATES } from './templates.js';
-import { LOADER_STYLES, loaderStyleInfo, findLoaderStyle, pickLoaderStyle, applyLoaderStyle } from './loaderStyles.js';
+import { capabilityReport, capabilitySummary, exportReadiness, drawingProject } from './capabilities.js';
+import { serializeProjectBundle, parseProjectBundle, bundleFileName } from './projectBundle.js';
+import { LOADER_STYLES, loaderStyleInfo, findLoaderStyle, pickLoaderStyle, applyLoaderStyle, applyLoaderPalette, addLoaderStylePage, serializeLoaderStyle, parseLoaderStyle } from './loaderStyles.js';
 import {
   ID_RE, LANGUAGES, WIDGETS, ACTIONS, PRESETS, EFFECTS, FONTS, THEME_KEYS,
   createWidget, createRaw, createPage, nextWidgetId, nextPageId, sanitizeId,
@@ -22,7 +24,7 @@ import { STYLE_PRESETS, applyStylePreset } from './stylePresets.js';
 import { MENU_TYPES, createMenu, applyMenuToProject } from './menus.js';
 import { luminance } from './colors.js';
 
-export const AI_TOOLS_VERSION = 8;
+export const AI_TOOLS_VERSION = 9;
 
 const SEVERITY_RANK = { error: 0, warning: 1, info: 2 };
 const SAFE_PATCH_KEYS = new Set(['x', 'y', 'w', 'h', 'opacity', 'locked', 'hidden', 'text']);
@@ -170,12 +172,29 @@ export const AI_TOOLS = [
   },
   {
     name: 'loaderStyle',
-    description: 'List or apply a visual loading-screen style (Aurora Orbit, Terminal Boot, Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint Grid, Sunset Wave, Mono Ring). UI templates only. op=list is read-only; op=apply builds a reviewable loader project; op=surprise picks one deterministically from the project name.',
+    description: 'List or apply a visual loading-screen style (20 styles incl. Aurora Orbit, Terminal Boot, Neon Tunnel, Royal Gold, Lava Flow). UI templates only. Ops: list (read-only), apply (reviewable loader project), surprise, palette (colours only, pages untouched), addPage (new page, project preserved), export (style JSON), import (apply exported JSON). Options: title, percent, tagline, status, accent, accent2, bg, showActions.',
     args: [
-      { name: 'op', type: 'list|apply|surprise', required: false, description: 'Defaults to apply when a style is named, otherwise list.' },
+      { name: 'op', type: 'list|apply|surprise|palette|addPage|export|import', required: false, description: 'Defaults to apply when a style is named, otherwise list.' },
       { name: 'style', type: 'string', required: false, description: 'Style id or name, e.g. aurora-orbit or Aurora Orbit.' },
       { name: 'title', type: 'string', required: false, description: 'Loader title; defaults to the project name.' },
       { name: 'percent', type: 'number', required: false, description: 'Progress shown on the loader, 0-100. Defaults to 68.' },
+      { name: 'tagline', type: 'string', required: false, description: 'Custom tagline text.' },
+      { name: 'status', type: 'string', required: false, description: 'Custom status text.' },
+      { name: 'accent', type: 'string', required: false, description: 'Accent colour #RRGGBB.' },
+      { name: 'accent2', type: 'string', required: false, description: 'Second accent colour #RRGGBB.' },
+      { name: 'bg', type: 'string', required: false, description: 'Background colour #RRGGBB.' },
+      { name: 'showActions', type: 'boolean', required: false, description: 'Show Cancel/Retry buttons. Defaults to true.' },
+      { name: 'json', type: 'string', required: false, description: 'Exported loader-style JSON for op=import.' },
+    ],
+  },
+  {
+    name: 'capabilities',
+    description: 'What Wicked-Builder can do and share: languages (C++/C#/Rust), C++ backends (DX9/DX11/DX12/OpenGL/Vulkan), widget/background/loader counts, F6 test + F5 build shortcuts. Ops: report (read-only), exportCheck (UI-only export readiness), share (community bundle JSON), importBundle (reviewable project from bundle JSON), drawing (build UI from a sketch description, one control per line like "slider: Volume").',
+    args: [
+      { name: 'op', type: 'report|exportCheck|share|importBundle|drawing', required: false, description: 'Defaults to report.' },
+      { name: 'json', type: 'string', required: false, description: 'Bundle JSON for op=importBundle.' },
+      { name: 'description', type: 'string', required: false, description: 'Sketch description for op=drawing, one control per line.' },
+      { name: 'name', type: 'string', required: false, description: 'Project name for op=drawing.' },
     ],
   },
   {
@@ -205,7 +224,7 @@ export function toolCatalogText() {
     'Wicked can run deterministic local tools on this project:',
     ...lines,
     '- doctor.fix(): ' + AI_TOOL_WORKFLOWS[0].description,
-    'Slash shortcuts: /doctor /fix /validate /bulk <op> /kit <id> /widget <type> /loader <style>',
+    'Slash shortcuts: /doctor /fix /validate /bulk <op> /kit <id> /widget <type> /loader <style> /caps /share /export-check',
     '/menu <preset> /edit <op> /usage <widget> /snippet <op> /page <op> /theme <preset> /action <widget> <type> /code <op>.',
     'Loader styles are visual loading screens only: "make an aurora orbit loader", "list loader styles", "surprise loader style", or /loader terminal-boot.',
     'usage/snippet support cpp, csharp, rust, javascript, typescript, python and go.',
@@ -1407,25 +1426,91 @@ function toolLoaderStyle(project, args = {}) {
       summary: 'Loader styles (' + styles.length + '): ' + styles.map((x) => x.name + ' (' + x.id + ')').join(', ') + '.',
     };
   }
-  if (!['apply', 'surprise'].includes(op)) {
-    return { ok: false, tool: 'loaderStyle', error: 'unknown_op', summary: 'Loader style op must be list, apply or surprise.' };
+  if (!['apply', 'surprise', 'palette', 'addpage', 'export', 'import'].includes(op)) {
+    return { ok: false, tool: 'loaderStyle', error: 'unknown_op', summary: 'Loader style op must be list, apply, surprise, palette, addPage, export or import.' };
   }
-  const style = op === 'surprise'
-    ? pickLoaderStyle(args.seed || args.title || project.name || 'wicked')
-    : findLoaderStyle(args.style || args.id || args.name);
+  const options = {
+    title: args.title || project.name, percent: args.percent, tagline: args.tagline,
+    status: args.status, accent: args.accent, accent2: args.accent2, bg: args.bg,
+    showActions: args.showActions === false || args.showActions === 'false' ? false : undefined,
+  };
+  let style = null;
+  if (op === 'import') {
+    style = parseLoaderStyle(args.json || args.style);
+    if (!style) return { ok: false, tool: 'loaderStyle', error: 'invalid_style_json', summary: 'That loader-style JSON is not valid. Export one first with op=export.' };
+  } else if (op === 'surprise') {
+    style = pickLoaderStyle(args.seed || args.title || project.name || 'wicked');
+  } else {
+    style = findLoaderStyle(args.style || args.id || args.name);
+  }
   if (!style) {
     return {
       ok: false, tool: 'loaderStyle', error: 'unknown_style',
       summary: 'Unknown loader style "' + String(args.style || '') + '". Try: ' + LOADER_STYLES.map((x) => x.id).join(', ') + '.',
     };
   }
+  if (op === 'export') {
+    const json = serializeLoaderStyle(style, {
+      ...(options.accent ? { accent: options.accent } : {}),
+      ...(options.accent2 ? { accent2: options.accent2 } : {}),
+      ...(options.bg ? { bg: options.bg } : {}),
+      ...(options.tagline ? { tagline: options.tagline } : {}),
+      ...(options.status ? { status: options.status } : {}),
+    });
+    return { ok: true, tool: 'loaderStyle', json, stats: { style: style.id }, summary: 'Exported ' + style.name + ' loader style JSON. Share it or import it later with op=import.' };
+  }
   const next = cloneProject(project);
-  applyLoaderStyle(next, style, { title: args.title || project.name || style.name, percent: args.percent });
+  if (op === 'palette') {
+    applyLoaderPalette(next, style, options);
+    return { ok: true, tool: 'loaderStyle', project: next, stats: { style: style.id, op }, summary: 'Applied the ' + style.name + ' palette only — pages untouched. Review, then Apply or Discard.' };
+  }
+  if (op === 'addpage') {
+    addLoaderStylePage(next, style, { ...options, makeStart: args.makeStart === true });
+    return { ok: true, tool: 'loaderStyle', project: next, stats: { style: style.id, op, pages: next.pages.length }, summary: 'Added ' + style.name + ' as a new page (' + next.pages.length + ' pages total). Review, then Apply or Discard.' };
+  }
+  applyLoaderStyle(next, style, { ...options, title: options.title || style.name });
   return {
     ok: true, tool: 'loaderStyle', project: next,
     stats: { style: style.id, layout: style.layout, widgets: next.pages[0].widgets.length },
     summary: 'Built the ' + style.name + ' loader style (' + next.pages[0].widgets.length + ' widgets). Review, then Apply or Discard.',
   };
+}
+
+function toolCapabilities(project, args = {}) {
+  const op = String(args.op || 'report').toLowerCase();
+  if (op === 'report') {
+    return { ok: true, tool: 'capabilities', report: capabilityReport(), summary: capabilitySummary() };
+  }
+  if (op === 'exportcheck') {
+    const r = exportReadiness(project);
+    return {
+      ok: r.ok, tool: 'capabilities', readiness: r,
+      summary: (r.ok ? 'Export ready: ' : 'Export blocked: ') + r.language + (r.backend ? ' / ' + r.backend : '') +
+        ', ' + r.widgets + ' widgets, ' + (r.uiOnly ? 'UI-only' : 'NOT UI-only') + '.' +
+        (r.errors.length ? ' Errors: ' + r.errors.join(' ') : '') +
+        (r.warnings.length ? ' Warnings: ' + r.warnings.join(' ') : ''),
+    };
+  }
+  if (op === 'share') {
+    const json = serializeProjectBundle(project, project.assets || []);
+    return { ok: true, tool: 'capabilities', json, fileName: bundleFileName(project), summary: 'Community bundle ready: ' + bundleFileName(project) + ' (' + json.length + ' chars). Share the file; anyone can import it here.' };
+  }
+  if (op === 'importbundle') {
+    try {
+      const parsed = parseProjectBundle(args.json || '');
+      return { ok: true, tool: 'capabilities', project: parsed.project, summary: 'Imported bundle "' + (parsed.project.name || 'project') + '". Review, then Apply or Discard.' };
+    } catch (e) {
+      return { ok: false, tool: 'capabilities', error: 'invalid_bundle', summary: 'That bundle is not valid: ' + e.message };
+    }
+  }
+  if (op === 'drawing') {
+    if (!String(args.description || '').trim()) {
+      return { ok: false, tool: 'capabilities', error: 'no_description', summary: 'Describe the drawing one control per line, e.g. "slider: Volume" then "button: Start".' };
+    }
+    const { project: next, controls } = drawingProject(args.description, { name: args.name });
+    return { ok: true, tool: 'capabilities', project: next, stats: { controls }, summary: 'Built ' + controls + ' controls from your drawing. Review, then Apply or Discard.' };
+  }
+  return { ok: false, tool: 'capabilities', error: 'unknown_op', summary: 'Capabilities op must be report, exportCheck, share, importBundle or drawing.' };
 }
 
 function workflowBatch(project, args = {}) {
@@ -1483,6 +1568,7 @@ const TOOL_FNS = {
   usage: toolUsage,
   snippet: toolSnippet,
   loaderStyle: toolLoaderStyle,
+  capabilities: toolCapabilities,
   batch: workflowBatch,
 };
 
@@ -1618,6 +1704,10 @@ const SLASH_SPECS = {
   resize: { tool: 'widget', fixed: { op: 'resize' }, bare: 'widget' },
   loader: { tool: 'loaderStyle', first: 'style' },
   loaders: { tool: 'loaderStyle', fixed: { op: 'list' } },
+  caps: { tool: 'capabilities', fixed: { op: 'report' } },
+  capabilities: { tool: 'capabilities', fixed: { op: 'report' } },
+  share: { tool: 'capabilities', fixed: { op: 'share' } },
+  'export-check': { tool: 'capabilities', fixed: { op: 'exportCheck' } },
 };
 
 function slashKeyValue(text) {
@@ -1726,8 +1816,32 @@ function detectToolRequestInner(text, project) {
   if (/\b(list|show|what)\b/i.test(request) && /\bloader (styles?|templates?)\b/i.test(request)) {
     return { tool: 'loaderStyle', args: { op: 'list' } };
   }
+  if (/\b(what can (you|wicked|it) do|capabilities|features list|backends?|dx9|dx11|dx12|vulkan|opengl)\b/i.test(request) && !/\bloader\b/i.test(request)) {
+    return { tool: 'capabilities', args: { op: 'report' } };
+  }
+  if (/\b(export check|ready to export|ui[- ]only)\b/i.test(request)) {
+    return { tool: 'capabilities', args: { op: 'exportCheck' } };
+  }
+  if (/\b(share (this|my) project|community bundle|export bundle)\b/i.test(request)) {
+    return { tool: 'capabilities', args: { op: 'share' } };
+  }
+  if (/\b(from (my |a )?(drawing|sketch)|drawing to ui|sketch to ui)\b/i.test(request)) {
+    const desc = request.split(/[:\n]/).slice(1).join('\n').trim();
+    return { tool: 'capabilities', args: { op: 'drawing', description: desc || request } };
+  }
   if (/\b(surprise|random|pick)\b/i.test(request) && /\bloader\b/i.test(request)) {
     return { tool: 'loaderStyle', args: { op: 'surprise' } };
+  }
+  const loaderStyleNamed = LOADER_STYLES.find((style) =>
+    request.toLowerCase().includes(style.id) || request.toLowerCase().includes(style.name.toLowerCase()));
+  if (loaderStyleNamed && /\bpalette\b/i.test(request)) {
+    return { tool: 'loaderStyle', args: { op: 'palette', style: loaderStyleNamed.id } };
+  }
+  if (loaderStyleNamed && /\bnew page\b/i.test(request)) {
+    return { tool: 'loaderStyle', args: { op: 'addPage', style: loaderStyleNamed.id } };
+  }
+  if (loaderStyleNamed && /\bexport\b/i.test(request) && /\bloader\b/i.test(request)) {
+    return { tool: 'loaderStyle', args: { op: 'export', style: loaderStyleNamed.id } };
   }
   const loaderStyleHit = LOADER_STYLES.find((style) =>
     request.toLowerCase().includes(style.id) || request.toLowerCase().includes(style.name.toLowerCase()));
