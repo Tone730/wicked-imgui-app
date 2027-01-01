@@ -968,12 +968,12 @@ check('expanded font list + text styles are available', () => {
 });
 
 // ---- AI local tools: offline registry + plan/act/verify loop ----------------
-check('AI local tools: catalog exposes twenty-three tools + workflow', () => {
+check('AI local tools: catalog exposes twenty-four tools + workflow', () => {
   const names = aiTools.AI_TOOLS.map(t => t.name);
   return JSON.stringify(names) === JSON.stringify([
     'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
     'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'loginFlow', 'redirect',
-    'trainerPreset', 'licensing', 'plugins', 'assistant', 'buttons', 'batch',
+    'trainerPreset', 'licensing', 'plugins', 'assistant', 'buttons', 'vfx', 'batch',
   ])
     && aiTools.AI_TOOL_WORKFLOWS.some(w => w.name === 'doctor.fix')
     && aiTools.toolCatalogText().includes('LOCAL TOOLS');
@@ -1014,7 +1014,7 @@ check('v2.13 AI: assistant create→edit→buildCheck, plugins disabled, licensi
   const plugin = aiTools.runAiTool(p, { tool: 'plugins', args: { op: 'install', manifest: { kind: 'wicked-plugin', id: 'wicked-themes', name: 'Themes', version: '1.0.0', permissions: ['themes'], contributes: { themes: [{ id: 'neon-one', accent: '#00E0B8' }] } } } });
   const lic = aiTools.runAiTool(p, { tool: 'licensing', args: { op: 'checkKey', key: 'WICK-1234-5678-7300' } });
   return created.ok && edited.ok && check2.ok && plugin.project.plugins[0].enabled === false
-    && lic.masked === 'WICK-••••-••••-7300' && aiTools.AI_TOOLS_VERSION === 11;
+    && lic.masked === 'WICK-••••-••••-7300' && aiTools.AI_TOOLS_VERSION === 12;
 });
 check('v2.14 buttons: styles/packs/audit/fix + new templates', () => {
   const p = model.createProject({ name: 'Buttons' });
@@ -1026,6 +1026,19 @@ check('v2.14 buttons: styles/packs/audit/fix + new templates', () => {
   return list.styles.length === 24 && list.packs.length === 10 && packed.ok && packed.stats.added.length === 5
     && audit.total >= 5 && fixed.ok && tpl.pages.length === 3
     && aiTools.detectToolRequest('add social buttons', p).tool === 'buttons';
+});
+check('v2.15 vfx: presets/choreography/theme packs/widget packs/audit/fix', () => {
+  const p = model.createProject({ name: 'VFX' });
+  const list = aiTools.runAiTool(p, { tool: 'vfx', args: { op: 'list' } });
+  const themed = aiTools.runAiTool(p, { tool: 'vfx', args: { op: 'themePack', preset: 'theme-dracula-storm' } });
+  const packed = aiTools.runAiTool(themed.project, { tool: 'vfx', args: { op: 'widgetPack', preset: 'widgets-stats-row' } });
+  const calm = aiTools.runAiTool(packed.project, { tool: 'vfx', args: { op: 'vfx', preset: 'vfx-reduced-motion' } });
+  const audit = aiTools.runAiTool(calm.project, { tool: 'vfx', args: { op: 'audit' } });
+  return list.vfx.length === 20 && list.animations.length === 12 && list.themePacks.length === 12 && list.widgetPacks.length === 8
+    && themed.project.background.effect === 'lightning' && themed.project.style.preset === 'dracula'
+    && packed.stats.added.length === 3 && calm.project.background.effect === 'none'
+    && calm.project.window.animations === false && audit.findings.length === 0
+    && aiTools.detectToolRequest('apply matrix rain vfx', p).tool === 'vfx';
 });
 check('AI local tools: doctor reports duplicate ids read-only', () => {
   const p = model.createProject({ name: 'T' });

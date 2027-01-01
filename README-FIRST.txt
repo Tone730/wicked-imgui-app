@@ -1,5 +1,5 @@
 ==========================================================
- WICKED-BUILDER v2.14.0  —  READ ME FIRST
+ WICKED-BUILDER v2.15.0  —  READ ME FIRST
 ==========================================================
 
 WHAT THIS IS
@@ -15,6 +15,15 @@ HOW TO RUN
 3. Double-click  Wicked-Builder.exe.
    - No install, no account, no internet required.
    - If SmartScreen asks, choose "More info" -> "Run anyway".
+
+WHATS NEW IN 2.15.0
+-------------------
+- Animations/VFX lab: 20 VFX presets, 12 animation
+  choreographies, 12 theme packs (theme+VFX+animation),
+  8 widget packs, motion audit/fix, reduced-motion.
+  Try /vfx, /anim anim-cascade, /themepack, /widgetpack.
+- 24 offline AI tools. Downloadable ZIP is still 2.11.6
+  until the Windows package is built and published.
 
 WHATS NEW IN 2.14.0
 -------------------

@@ -19,6 +19,7 @@ import { buildFromTemplate, TEMPLATES } from './templates.js';
 import { capabilityReport, capabilitySummary, exportReadiness, drawingProject } from './capabilities.js';
 import { serializeProjectBundle, parseProjectBundle, bundleFileName } from './projectBundle.js';
 import { BUTTON_STYLES, BUTTON_PACKS, buttonStyleInfo, buttonPackInfo, findButtonStyle, findButtonPack, applyButtonStyle, addButtonPack, auditButtons, fixButtons, serializeButtonStyle, parseButtonStyle } from './buttonLab.js';
+import { VFX_PRESETS, ANIM_PRESETS, THEME_PACKS, WIDGET_PACKS, vfxPresetInfo, animPresetInfo, themePackInfo, widgetPackInfo, findVfxPreset, findAnimPreset, findThemePack, findWidgetPack, applyVfxPreset, applyAnimPreset, applyThemePack, addWidgetPack, auditMotion, fixMotion, serializeVfxPreset, parseVfxPreset } from './vfxLab.js';
 import { LOADER_STYLES, loaderStyleInfo, findLoaderStyle, pickLoaderStyle, applyLoaderStyle, applyLoaderPalette, addLoaderStylePage, serializeLoaderStyle, parseLoaderStyle } from './loaderStyles.js';
 import {
   ID_RE, LANGUAGES, WIDGETS, ACTIONS, PRESETS, EFFECTS, FONTS, THEME_KEYS,
@@ -29,7 +30,7 @@ import { STYLE_PRESETS, applyStylePreset } from './stylePresets.js';
 import { MENU_TYPES, createMenu, applyMenuToProject } from './menus.js';
 import { luminance } from './colors.js';
 
-export const AI_TOOLS_VERSION = 11;
+export const AI_TOOLS_VERSION = 12;
 
 const SEVERITY_RANK = { error: 0, warning: 1, info: 2 };
 const SAFE_PATCH_KEYS = new Set(['x', 'y', 'w', 'h', 'opacity', 'locked', 'hidden', 'text']);
@@ -288,6 +289,17 @@ export const AI_TOOLS = [
     ],
   },
   {
+    name: 'vfx',
+    description: 'Animations/VFX/themes/widgets lab: 20 VFX presets (aurora, starfield, sakura, matrix, glitch, lightning, fireworks, vortex, reduced-motion), 12 animation choreographies (cascade, pop, bounce, zoom, cinematic, none), 12 theme packs (theme+VFX+animation together), 8 widget packs (stats row, settings, profile, media, status, form, search, rating). Ops: list, vfx, anim, themePack, widgetPack, audit (motion, read-only), fix (cap delays/heavy effects), export/import VFX JSON. Reduced-motion turns animation/effect off.',
+    args: [
+      { name: 'op', type: 'list|vfx|anim|themePack|widgetPack|audit|fix|export|import', required: false, description: 'Defaults from named preset, otherwise list.' },
+      { name: 'preset', type: 'string', required: false, description: 'Preset/pack id or name.' },
+      { name: 'page', type: 'string', required: false, description: 'Limit choreography/widget pack to a page.' },
+      { name: 'intensity', type: 'number', required: false, description: 'Animation intensity 0.25-2.' },
+      { name: 'json', type: 'string', required: false, description: 'Exported VFX JSON for op=import.' },
+    ],
+  },
+  {
     name: 'batch',
     description: 'Run several local tools in one reviewable plan, in order. Use for compound requests like "add a slider and a toast button". Steps share one project; "$last" refers to the widget added by the previous step.',
     args: [
@@ -315,7 +327,7 @@ export function toolCatalogText() {
     ...lines,
     '- doctor.fix(): ' + AI_TOOL_WORKFLOWS[0].description,
     'Slash shortcuts: /doctor /fix /validate /bulk <op> /kit <id> /widget <type> /loader <style> /caps /share /export-check',
-    '/login <style|flow> /redirect <audit|nav> /trainer <preset> /redeem /plugins /apis /assistant <op> /tidy /snap /buttons <style|pack|audit|fix>.',
+    '/login <style|flow> /redirect <audit|nav> /trainer <preset> /redeem /plugins /apis /assistant <op> /tidy /snap /buttons <style|pack|audit|fix> /vfx <preset|audit|fix> /anim <preset> /themepack <pack> /widgetpack <pack>.',
     'Login flows, trainer presets (single-player UI only) and redeem/HWID pages are UI templates; credentials/keys are never stored, sent or logged in full.',
     '/menu <preset> /edit <op> /usage <widget> /snippet <op> /page <op> /theme <preset> /action <widget> <type> /code <op>.',
     'Loader styles are visual loading screens only: "make an aurora orbit loader", "list loader styles", "surprise loader style", or /loader terminal-boot.',
@@ -1862,7 +1874,7 @@ function toolAssistant(project, args = {}) {
         : 'I heard: "' + message.slice(0, 160) + '". Offline I can create login flows, loaders, trainer presets and redeem pages, edit widgets/pages/actions, explain this project, and run build checks. Name one and I will plan it.';
     return { ok: true, tool: 'assistant', reply, offline: true,
       context: { goal: goal || message, history: [...history, { role: 'user', text: message }, { role: 'assistant', text: reply }] },
-      suggestions: ['/login flow', '/loader aurora-orbit', '/trainer trainer-story', '/redeem', '/redirect audit', '/buttons audit', 'assistant buildCheck'],
+      suggestions: ['/login flow', '/loader aurora-orbit', '/trainer trainer-story', '/redeem', '/redirect audit', '/buttons audit', '/vfx audit', '/themepack theme-wicked-aurora', 'assistant buildCheck'],
       summary: reply };
   }
   if (op === 'plan') {
@@ -2012,6 +2024,45 @@ function toolButtons(project, args = {}) {
   return { ok: false, tool: 'buttons', error: 'unknown_op', summary: 'Buttons op must be list, apply, pack, audit, fix, export or import.' };
 }
 
+
+// ---- vfx: animations, effects, theme packs, widget packs ------------------
+function toolVfx(project, args = {}) {
+  const ref = args.preset || args.style || args.pack;
+  let op = args.op;
+  if (!op && ['list','audit','fix','export'].includes(ref)) op = ref;
+  if (!op) op = !ref ? 'list' : findThemePack(ref) ? 'themePack' : findWidgetPack(ref) ? 'widgetPack' : findAnimPreset(ref) ? 'anim' : 'vfx';
+  if (op === 'list') return { ok: true, tool: 'vfx', vfx: vfxPresetInfo(), animations: animPresetInfo(), themePacks: themePackInfo(), widgetPacks: widgetPackInfo(),
+    summary: VFX_PRESETS.length + ' VFX presets, ' + ANIM_PRESETS.length + ' animation choreographies, ' + THEME_PACKS.length + ' theme packs, ' + WIDGET_PACKS.length + ' widget packs. Try /vfx vfx-matrix, /anim anim-cascade, /themepack theme-dracula-storm, /widgetpack widgets-stats-row.' };
+  if (op === 'audit') { const r = auditMotion(project); return { ok: true, tool: 'vfx', ...r,
+    summary: r.findings.length ? r.animated + '/' + r.total + ' widgets animated, effect ' + r.effect + ', ' + r.findings.length + ' motion issue(s): ' + r.findings.slice(0,5).map(f=>f.message).join(' ')
+      : r.animated + '/' + r.total + ' widgets animated, effect ' + r.effect + ' — motion looks healthy.' }; }
+  if (op === 'export') { const json = serializeVfxPreset(ref); if (!json) return { ok:false, tool:'vfx', error:'unknown_preset', summary:'Name a VFX preset to export, e.g. vfx-matrix.' };
+    return { ok:true, tool:'vfx', json, summary:'Exported VFX preset JSON. Import it later with op=import.' }; }
+  const next = cloneProject(project);
+  const opts = { page: args.page, intensity: args.intensity };
+  if (op === 'fix') { const { fixed } = fixMotion(next); return { ok:true, tool:'vfx', project:next, stats:{fixed},
+    summary: fixed ? 'Calmed motion in ' + fixed + ' place(s): capped delays/durations/heavy effects. Review, then Apply or Discard.' : 'Motion already within healthy limits — nothing to fix.' }; }
+  if (op === 'widgetPack') { const pack = findWidgetPack(ref);
+    if (!pack) return { ok:false, tool:'vfx', error:'unknown_pack', summary:'Unknown widget pack. Packs: ' + WIDGET_PACKS.map(x=>x.id).join(', ') + '.' };
+    const result = addWidgetPack(next, pack, opts);
+    if (!result) return { ok:false, tool:'vfx', error:'no_page', summary:'Project has no page to add widgets to.' };
+    return { ok:true, tool:'vfx', project:next, stats:result, summary:'Added the ' + pack.name + ' widget pack (' + result.added.length + ' widgets) to ' + result.page + '. Review, then Apply or Discard.' }; }
+  if (op === 'themePack') { const pack = findThemePack(ref);
+    if (!pack) return { ok:false, tool:'vfx', error:'unknown_pack', summary:'Unknown theme pack. Packs: ' + THEME_PACKS.map(x=>x.id).join(', ') + '.' };
+    const result = applyThemePack(next, pack, opts);
+    return { ok:true, tool:'vfx', project:next, stats:result, summary:'Applied theme pack ' + pack.name + ' (theme + VFX + animation). Review, then Apply or Discard.' }; }
+  if (op === 'anim') { const preset = findAnimPreset(ref);
+    if (!preset) return { ok:false, tool:'vfx', error:'unknown_preset', summary:'Unknown animation. Animations: ' + ANIM_PRESETS.map(x=>x.id).join(', ') + '.' };
+    const result = applyAnimPreset(next, preset, opts);
+    return { ok:true, tool:'vfx', project:next, stats:result, summary:'Applied ' + preset.name + ' choreography to ' + result.changed + ' widget(s). Review, then Apply or Discard.' }; }
+  if (op === 'vfx' || op === 'import') { const preset = op === 'import' ? parseVfxPreset(args.json) : findVfxPreset(ref);
+    if (!preset) return { ok:false, tool:'vfx', error: op==='import'?'invalid_vfx_json':'unknown_preset',
+      summary: op==='import' ? 'That VFX JSON is not valid. Export one first with op=export.' : 'Unknown VFX preset. Presets: ' + VFX_PRESETS.map(x=>x.id).join(', ') + '.' };
+    const result = applyVfxPreset(next, preset, opts);
+    return { ok:true, tool:'vfx', project:next, stats:result, summary:'Applied VFX ' + preset.name + ' (' + result.effect + ') to ' + result.changed + ' widget(s). Review, then Apply or Discard.' }; }
+  return { ok:false, tool:'vfx', error:'unknown_op', summary:'VFX op must be list, vfx, anim, themePack, widgetPack, audit, fix, export or import.' };
+}
+
 const TOOL_FNS = {
   doctor: toolDoctor,
   validate: toolValidate,
@@ -2035,6 +2086,7 @@ const TOOL_FNS = {
   plugins: toolPlugins,
   assistant: toolAssistant,
   buttons: toolButtons,
+  vfx: toolVfx,
   batch: workflowBatch,
 };
 
@@ -2192,6 +2244,10 @@ const SLASH_SPECS = {
   overlaps: { tool: 'bulkEdit', fixed: { op: 'overlaps' } },
   buttons: { tool: 'buttons', first: 'style' },
   buttonpack: { tool: 'buttons', fixed: { op: 'pack' }, first: 'pack' },
+  vfx: { tool: 'vfx', first: 'preset' },
+  anim: { tool: 'vfx', fixed: { op: 'anim' }, first: 'preset' },
+  themepack: { tool: 'vfx', fixed: { op: 'themePack' }, first: 'preset' },
+  widgetpack: { tool: 'vfx', fixed: { op: 'widgetPack' }, first: 'preset' },
 };
 
 function slashKeyValue(text) {
@@ -2233,6 +2289,7 @@ export function parseSlashCommand(text) {
       args[key] = value;
     }
   }
+  if (spec.tool === 'vfx' && args.preset && ['list','audit','fix'].includes(String(args.preset).toLowerCase())) { args.op = String(args.preset).toLowerCase(); delete args.preset; }
   if (spec.tool === 'buttons' && args.style) {
     const word = String(args.style).toLowerCase();
     if (['list', 'audit', 'fix'].includes(word)) { args.op = word; delete args.style; }
@@ -2302,6 +2359,9 @@ function detectToolRequestInner(text, project) {
   if (/\b(audit|check|fix)\b[^.!?]*\bbuttons?\b/i.test(request)) {
     return { tool: 'buttons', args: { op: /\bfix\b/i.test(request) ? 'fix' : 'audit' } };
   }
+  if (/\b(audit|check|fix)\b[^.!?]*\b(animations?|motion|vfx|effects?)\b/i.test(request)) {
+    return { tool: 'vfx', args: { op: /\bfix\b/i.test(request) ? 'fix' : 'audit' } };
+  }
   if (/\b(validate|schema check|structure check)\b/i.test(request)) return { tool: 'validate', args: {} };
   if (/\b(audit|project doctor|doctor|find (problems|issues)|check (my |the )?(project|menu|layout))\b/i.test(request)) return { tool: 'doctor', args: {} };
 
@@ -2325,6 +2385,21 @@ function detectToolRequestInner(text, project) {
   if (buttonStyleHit && /\bbuttons?\b/i.test(request) && /\b(apply|make|use|style|restyle)\b/i.test(request)) {
     return { tool: 'buttons', args: { op: 'apply', style: buttonStyleHit.id } };
   }
+  if (/\b(list|show|what)\b/i.test(request) && /\b(vfx|animations?|theme packs?|widget packs?)\b/i.test(request)) {
+    return { tool: 'vfx', args: { op: 'list' } };
+  }
+  if (/\b(reduced motion|no animations?|turn off animations?|disable animations?)\b/i.test(request)) {
+    return { tool: 'vfx', args: { op: 'vfx', preset: 'vfx-reduced-motion' } };
+  }
+  const themePackHit = THEME_PACKS.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+  if (themePackHit && /\b(theme|apply|use|make|pack)\b/i.test(request)) return { tool: 'vfx', args: { op: 'themePack', preset: themePackHit.id } };
+  const widgetPackHit = WIDGET_PACKS.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+  if (widgetPackHit && /\b(add|make|pack|widgets?)\b/i.test(request)) return { tool: 'vfx', args: { op: 'widgetPack', preset: widgetPackHit.id } };
+  const animHit = ANIM_PRESETS.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+  if (animHit && /\b(anim|choreography|entrance|apply|make)\b/i.test(request)) return { tool: 'vfx', args: { op: 'anim', preset: animHit.id } };
+  const vfxHit = VFX_PRESETS.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+  if (vfxHit && /\b(vfx|effect|background|apply|make|use)\b/i.test(request)) return { tool: 'vfx', args: { op: 'vfx', preset: vfxHit.id } };
+
   if (/\b(list|show|what)\b/i.test(request) && /\bloader (styles?|templates?)\b/i.test(request)) {
     return { tool: 'loaderStyle', args: { op: 'list' } };
   }

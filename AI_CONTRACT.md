@@ -135,7 +135,7 @@ project code from it. Never duplicate kit/palette data into `ai.cjs` or `aiTools
   `parseToolCall`, `runAiTool`, `doctor.fix`, `bulkEdit`, `applyKit`,
   `addWidget`, `page`, `theme`, `action`, `code`, `widget`, `usage`, `snippet`, `batch`,
   `withMarkers`, `cleanCodeSnippet`, `diffProjects`, `formatToolDiff`,
-  `parseSlashCommand`, `detectToolPlan`, `loaderStyle`, `capabilities`, `AI_TOOLS_VERSION = 11`, `loginFlow`, `redirect`, `trainerPreset`, `licensing`, `plugins`, `assistant`, `buttons`
+  `parseSlashCommand`, `detectToolPlan`, `loaderStyle`, `capabilities`, `AI_TOOLS_VERSION = 12`, `loginFlow`, `redirect`, `trainerPreset`, `licensing`, `plugins`, `assistant`, `buttons`, `vfx`
 
 `app/src/renderer/js/editor/ai.js` (minified — structural needles only):
 - `toolCatalogText`, `detectToolRequest`, `parseToolCall`, `runAiTool`,

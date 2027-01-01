@@ -34,10 +34,10 @@ function projectWith(widgets, extra = {}) {
 }
 
 // ---- 1. catalog ------------------------------------------------------------
-ok('catalog exposes twenty-three local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
+ok('catalog exposes twenty-four local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
   'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
   'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'loginFlow', 'redirect',
-  'trainerPreset', 'licensing', 'plugins', 'assistant', 'buttons', 'batch',
+  'trainerPreset', 'licensing', 'plugins', 'assistant', 'buttons', 'vfx', 'batch',
 ]));
 ok('catalog exposes doctor.fix workflow', () => assert.equal(tools.AI_TOOL_WORKFLOWS[0].name, 'doctor.fix'));
 ok('prompt lists every tool', () => {
@@ -903,6 +903,43 @@ ok('v2.14 templates build in bounds', () => {
     assert.ok(ws.every((w) => w.x >= 0 && w.y >= 0 && w.x + w.w <= p.window.width && w.y + w.h <= p.window.height), id);
     assert.equal(new Set(ws.map((w) => w.id)).size, ws.length, id + ' unique ids');
   }
+});
+
+// ---- 11e. v2.15: animations/VFX/themes/widgets lab -----------------------
+ok('vfx list/apply/anim/themePack/widgetPack/audit/fix/export/import', () => {
+  const list = tools.runAiTool(projectWith([]), { tool: 'vfx', args: { op: 'list' } });
+  assert.equal(list.vfx.length, 20); assert.equal(list.animations.length, 12);
+  assert.equal(list.themePacks.length, 12); assert.equal(list.widgetPacks.length, 8);
+  const themed = tools.runAiTool(projectWith([]), { tool: 'vfx', args: { op: 'themePack', preset: 'dracula storm' } });
+  assert.equal(themed.ok, true); assert.equal(themed.project.background.effect, 'lightning');
+  assert.equal(themed.project.style.preset, 'dracula');
+  const packed = tools.runAiTool(themed.project, { tool: 'vfx', args: { op: 'widgetPack', preset: 'stats row' } });
+  assert.equal(packed.stats.added.length, 3);
+  const anim = tools.runAiTool(packed.project, { tool: 'vfx', args: { op: 'anim', preset: 'cascade' } });
+  assert.ok(anim.project.pages[0].widgets.every((w) => w.anim.type === 'slideUp'));
+  const calm = tools.runAiTool(anim.project, { tool: 'vfx', args: { op: 'vfx', preset: 'reduced-motion' } });
+  assert.equal(calm.project.background.effect, 'none'); assert.equal(calm.project.window.animations, false);
+  const heavy = projectWith([model.createWidget('button', 'btn_slow', 10, 10, { text: 'Go' })]);
+  heavy.background = { ...heavy.background, count: 300, speed: 9, opacity: 1 };
+  heavy.pages[0].widgets[0].anim = { type: 'bogus', delay: 9, duration: 9 };
+  const audit = tools.runAiTool(heavy, { tool: 'vfx', args: { op: 'audit' } });
+  assert.ok(audit.findings.some((f) => f.kind === 'heavy-effect'));
+  assert.ok(audit.findings.some((f) => f.kind === 'long-delay'));
+  const fixed = tools.runAiTool(heavy, { tool: 'vfx', args: { op: 'fix' } });
+  assert.equal(fixed.project.background.count, 120);
+  assert.equal(fixed.project.pages[0].widgets[0].anim.type, 'fade');
+  const exp = tools.runAiTool(heavy, { tool: 'vfx', args: { op: 'export', preset: 'vfx-matrix' } });
+  assert.ok(exp.json.includes('wickedVfxPreset'));
+  const imp = tools.runAiTool(projectWith([]), { tool: 'vfx', args: { op: 'import', json: exp.json } });
+  assert.equal(imp.project.background.effect, 'matrix');
+  assert.equal(tools.runAiTool(heavy, { tool: 'vfx', args: { op: 'vfx', preset: 'nope' } }).ok, false);
+});
+ok('vfx slash + natural language routes', () => {
+  assert.deepEqual(tools.parseSlashCommand('/vfx audit').args, { op: 'audit' });
+  assert.equal(tools.parseSlashCommand('/themepack theme-dracula-storm').args.preset, 'theme-dracula-storm');
+  assert.equal(tools.detectToolRequest('apply matrix rain vfx', projectWith([])).tool, 'vfx');
+  assert.equal(tools.detectToolRequest('reduced motion please', projectWith([])).args.preset, 'vfx-reduced-motion');
+  assert.equal(tools.detectToolRequest('audit my animations', projectWith([])).args.op, 'audit');
 });
 
 // ---- 12. dispatcher safety -------------------------------------------------

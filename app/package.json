@@ -1,8 +1,8 @@
 {
   "name": "wicked-imgui-maker",
   "productName": "Wicked-Builder",
-  "version": "2.14.0",
-  "description": "Wicked-Builder — a powerful ImGui window, loader, and interface builder with expanded widgets, theming, code generation, and workflow tools.",
+  "version": "2.15.0",
+  "description": "Wicked-Builder \u2014 a powerful ImGui window, loader, and interface builder with expanded widgets, theming, code generation, and workflow tools.",
   "main": "main.cjs",
   "type": "module",
   "author": "Wicked",
