@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const base = 'file:///C:/Users/Wick/WickedImguiMaker/app/src/shared/';
+const base = new URL('./app/src/shared/', import.meta.url).href;
 const tools = await import(base + 'aiTools.js');
 const model = await import(base + 'model.js');
 const menus = await import(base + 'menus.js');
@@ -33,9 +33,9 @@ function projectWith(widgets, extra = {}) {
 }
 
 // ---- 1. catalog ------------------------------------------------------------
-ok('catalog exposes fourteen local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
+ok('catalog exposes fifteen local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
   'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
-  'menu', 'widget', 'usage', 'snippet', 'batch',
+  'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'batch',
 ]));
 ok('catalog exposes doctor.fix workflow', () => assert.equal(tools.AI_TOOL_WORKFLOWS[0].name, 'doctor.fix'));
 ok('prompt lists every tool', () => {
@@ -653,6 +653,41 @@ ok('batch threads one project and fails cleanly on a bad step', () => {
   assert.equal(bad.error, 'unknown_step');
   assert.equal(bad.steps.length, 1);
   assert.equal(tools.runAiTool(widgetProject(), { tool: 'batch', args: { calls: [] } }).error, 'empty_plan');
+});
+
+// ---- 11b. loader styles (visual loading screens only) ----------------------
+ok('loaderStyle lists twelve styles read-only', () => {
+  const r = tools.runAiTool(projectWith([]), { tool: 'loaderStyle', args: { op: 'list' } });
+  assert.equal(r.ok, true);
+  assert.equal(r.styles.length, 12);
+  assert.equal(r.project, undefined);
+  assert.ok(r.summary.includes('Aurora Orbit'));
+});
+ok('loaderStyle applies a reviewable loader project', () => {
+  const before = projectWith([]);
+  const r = tools.runAiTool(before, { tool: 'loaderStyle', args: { style: 'terminal-boot', title: 'Wickz', percent: 42 } });
+  assert.equal(r.ok, true);
+  assert.equal(r.project.type, 'loader');
+  assert.equal(r.project.window.title, 'Wickz');
+  assert.ok(r.project.pages[0].widgets.length >= 6);
+  assert.ok(r.diff.count >= 1);
+  assert.equal(before.pages[0].widgets.length, 0);
+});
+ok('loaderStyle natural language + slash + surprise route', () => {
+  assert.deepEqual(tools.detectToolRequest('list loader styles', projectWith([])),
+    { tool: 'loaderStyle', args: { op: 'list' } });
+  assert.equal(tools.detectToolRequest('make an aurora orbit loader', projectWith([])).args.style, 'aurora-orbit');
+  assert.equal(tools.detectToolRequest('surprise loader style', projectWith([])).args.op, 'surprise');
+  assert.deepEqual(tools.parseSlashCommand('/loader mono-ring percent=42'),
+    { tool: 'loaderStyle', args: { style: 'mono-ring', percent: 42 } });
+  const surprise = tools.runAiTool(projectWith([]), { tool: 'loaderStyle', args: { op: 'surprise' } });
+  assert.equal(surprise.ok, true);
+});
+ok('loaderStyle rejects unknown styles with the catalog', () => {
+  const r = tools.runAiTool(projectWith([]), { tool: 'loaderStyle', args: { style: 'nope' } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error, 'unknown_style');
+  assert.ok(r.summary.includes('aurora-orbit'));
 });
 
 // ---- 12. dispatcher safety -------------------------------------------------

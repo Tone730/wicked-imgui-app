@@ -28,8 +28,8 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const SNAP = join(ROOT, 'snapshots', 'browser');
 const UPDATE = process.argv.includes('--update');
 
-const uikit = await import('file:///C:/Users/Wick/WickedImguiMaker/app/src/shared/uikit.js');
-const { parseHex } = await import('file:///C:/Users/Wick/WickedImguiMaker/app/src/shared/colors.js');
+const uikit = await import(new URL('./app/src/shared/uikit.js', import.meta.url).href);
+const { parseHex } = await import(new URL('./app/src/shared/colors.js', import.meta.url).href);
 
 // Representative spread: dark, light, gold, combat, clean and candy palettes.
 const PICK = [

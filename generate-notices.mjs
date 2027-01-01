@@ -13,7 +13,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const uikit = await import('file:///C:/Users/Wick/WickedImguiMaker/app/src/shared/uikit.js');
+const uikit = await import(new URL('./app/src/shared/uikit.js', import.meta.url).href);
 const kits = uikit.listKits();
 const licenseDir = join(root, 'licenses');
 

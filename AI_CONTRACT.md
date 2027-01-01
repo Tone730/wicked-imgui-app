@@ -49,7 +49,7 @@ project code from it. Never duplicate kit/palette data into `ai.cjs` or `aiTools
    matches, the request is handled fully offline — no provider call, no key, no network.
    `parseToolCall()` handles tool JSON emitted by a remote model that followed
    `toolCatalogText()` (both on typed input and in the model's answer).
-8. **Fourteen tools + one workflow.** `doctor` (read-only audit via `checkProject`
+8. **Fifteen tools + one workflow.** `doctor` (read-only audit via `checkProject`
    plus contrast and stale-start-page checks), `validate` (schema check), `bulkEdit`
    (align/distribute/offset/set/lock/hide/rename/group/ungroup/fixGeometry),
    `applyKit` (kit/premade/template), `addWidget` (validated widget specs, safe
@@ -59,11 +59,13 @@ project code from it. Never duplicate kit/palette data into `ai.cjs` or `aiTools
    fences stripped, `@widget`/`@page` markers preserved), `menu` (reusable
    GUI/DUI/IMGUI/NUI/UI presets including the glass/web `nui` layout), `widget`
    (duplicate/remove/move/resize one widget), `usage` (widget value reads in seven
-   languages) and `snippet` (read/react/set examples in seven languages). The
+   languages), `snippet` (read/react/set examples in seven languages) and
+   `loaderStyle` (list/apply/surprise visual loading-screen styles from
+   `loaderStyles.js`; UI templates only, reviewable project result). The
    `batch` tool runs up to 12 local tools in order against one threaded project;
    `$last`, `$lastWidget`, `it` and `$lastPage` resolve to ids found by earlier steps.
    Slash shortcuts (`/doctor`, `/fix`, `/validate`, `/bulk`, `/kit`, `/widget`,
-   `/menu`, `/edit`, `/usage`, `/snippet`, `/page`, `/theme`, `/action`, `/code`) map to the
+   `/menu`, `/edit`, `/usage`, `/snippet`, `/page`, `/theme`, `/action`, `/code`, `/loader`) map to the
    same tools; separate several with `;` or `|` for a plan. Natural compound
    requests using "then" or "a … and a …" also build a `batch` plan.
    The composite `doctor.fix` is a **plan → act → verify** loop: doctor → targeted
@@ -121,7 +123,7 @@ project code from it. Never duplicate kit/palette data into `ai.cjs` or `aiTools
   `parseToolCall`, `runAiTool`, `doctor.fix`, `bulkEdit`, `applyKit`,
   `addWidget`, `page`, `theme`, `action`, `code`, `widget`, `usage`, `snippet`, `batch`,
   `withMarkers`, `cleanCodeSnippet`, `diffProjects`, `formatToolDiff`,
-  `parseSlashCommand`, `detectToolPlan`, `AI_TOOLS_VERSION = 6`
+  `parseSlashCommand`, `detectToolPlan`, `loaderStyle`, `AI_TOOLS_VERSION = 8`
 
 `app/src/renderer/js/editor/ai.js` (minified — structural needles only):
 - `toolCatalogText`, `detectToolRequest`, `parseToolCall`, `runAiTool`,

@@ -1,5 +1,7 @@
 // required template ids (static validation): "window:wizard" "loader:splash" "window:settings" "loader:branded" "window:chat" "window:login" "loader:minimal"
 import{createProject,createWidget,createPage,applyPreset}from'./model.js';
+import{LOADER_STYLES,findLoaderStyle,applyLoaderStyle}from'./loaderStyles.js';
+export{LOADER_STYLES,findLoaderStyle,applyLoaderStyle}from'./loaderStyles.js';
 
 const W=(p,X,K,V,E,C,S,J={},r={})=>createWidget(p,X,K,V,{'w':E,'h':C,...S!==undefined?{'text':S}:{},'props':J,...r});
 
@@ -336,7 +338,19 @@ export const TEMPLATES={'window':[
   {'id':'account-management','icon':'users','size':[0x334,0x22c]},
   {'id':'login-pro','icon':'star','size':[0x2f8,0x1e0]},
   {'id':'redeem-key','icon':'gift','size':[0x2f8,0x1e0]},
-  {'id':'register-account','icon':'user-check','size':[0x2f8,0x1e0]},{'id':'sentinel','icon':'lock','size':[0x2f8,0x1e0]}
+  {'id':'register-account','icon':'user-check','size':[0x2f8,0x1e0]},{'id':'sentinel','icon':'lock','size':[0x2f8,0x1e0]},
+  {'id':'aurora-orbit','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'terminal-boot','icon':'terminal','size':[0x2f8,0x1e0]},
+  {'id':'waveform-pulse','icon':'radio','size':[0x2f8,0x1e0]},
+  {'id':'skeleton-pulse','icon':'layout','size':[0x2f8,0x1e0]},
+  {'id':'checklist-steps','icon':'check-square','size':[0x2f8,0x1e0]},
+  {'id':'cinematic-bars','icon':'play','size':[0x2f8,0x1e0]},
+  {'id':'pixel-quest','icon':'game','size':[0x2f8,0x1e0]},
+  {'id':'liquid-fill','icon':'loader-bar','size':[0x2f8,0x1e0]},
+  {'id':'starfield-drift','icon':'star','size':[0x2f8,0x1e0]},
+  {'id':'blueprint-grid','icon':'grid','size':[0x2f8,0x1e0]},
+  {'id':'sunset-wave','icon':'palette','size':[0x2f8,0x1e0]},
+  {'id':'mono-ring','icon':'loader-bar','size':[0x2f8,0x1e0]}
 ]};
 export const LOGIN_TYPES=['password','key'];
 export const WIDGET_TYPES=['text','button','checkbox','switch','slider','input','combo','progress','separator','image','panel','tabs','list','spinner','shape','colorpicker','hotkey','radio','header','table','plot','textarea','number','custom','badge','stat','rating','stepper','breadcrumb','radar','waveform','keyvalue','led','segmentbar','minimap','gauge','treeview','logpanel','crosshair','userrow','chip','timeline','avatar','progressring','toggle','iconbutton','divider','statcard','taginput','password','searchbox','sparkline','statusbar'];
@@ -392,8 +406,9 @@ export const DEMO_LICENSE_KEY='WICKED-DEMO-KEY';
 export function buildFromTemplate({name:y,type:X,language:K,backend:V,template:E,preset:preset='wicked',login:login='password'}){
   const C=createProject({'name':y,'type':X,'language':K,'backend':V});
   applyPreset(C,preset);
-  const S=BUILDERS[X+':'+E]||BUILDERS[X+':blank'];
-  S(C);
+  const loaderStyle=X==='loader'?findLoaderStyle(E):null;
+  if(loaderStyle){applyLoaderStyle(C,loaderStyle,{title:y});}
+  else{const S=BUILDERS[X+':'+E]||BUILDERS[X+':blank'];S(C);}
   if(login==='key')useLicenseKeyLogin(C);
   return C['window']['title']=y,C['titlebar']['title']=y,C;
 }
@@ -3350,7 +3365,7 @@ export function importPack(jsonText,signature,publicKey){
 }
 
 export function exportPack(templates,privateKey){
-  const pack={templates:templates,exported:new Date().toISOString(),version:'2.11.6'};
+  const pack={templates:templates,exported:new Date().toISOString(),version:'2.12.0'};
   let signature='';
   if(privateKey){
     try{signature=signPack(pack,privateKey);}catch(e){signature='';}
@@ -3377,5 +3392,5 @@ export function importTemplates(jsonText){
 }
 
 export function exportTemplates(){
-  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.11.6'},null,2);
+  return JSON.stringify({templates:getUserTemplates(),exported:new Date().toISOString(),version:'2.12.0'},null,2);
 }
