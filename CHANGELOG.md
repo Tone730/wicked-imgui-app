@@ -6,6 +6,13 @@ newest `## [<version>]` section below. Every `- [Tag] text` bullet becomes one
 When a section for the version being published does not exist, the pipeline keeps
 the existing `changes` array unchanged.
 
+## [2.15.0] - 2027-01-01
+
+- [VFX] Animations/VFX lab (`app/src/shared/vfxLab.js`): 20 VFX presets (aurora, starfield, sakura, fireflies, snowfall, bubbles, confetti, hearts, matrix, glitch, CRT scanlines, lightning, fireworks, meteors, vortex, plasma, DNA, hex grid, ripples, reduced-motion) and 12 animation choreographies (cascade, waterfall, sweeps, pop, bounce, zoom, gentle fade, pulse, snappy, cinematic, none) with staggered entrances, open/page transitions and intensity scaling. Existing background/window/widget fields only, so exports stay buildable. Motion audit (heavy/fast/strong effects, runaway delays) and safe fix (caps only, never deletes).
+- [Themes] Twelve theme packs applying theme + matching VFX + choreography together (Wicked Aurora, Dracula Storm, Tokyo Rain, Sakura Dream, Ocean Depths, Gold Royale, Cyber Glitch, Arctic Calm, Ember Sparks, Retro CRT, Catppuccin Soft, Mono Focus). Reduced-motion/Mono Focus turns effects and animations off.
+- [Widgets] Eight widget packs from existing widget types: stats row, settings block, profile card, media controls, status strip, form block, search + results, rating block — staggered entrance, toast actions on buttons.
+- [Local AI] New offline `vfx` tool (24 total, AI_TOOLS_VERSION 12): list/vfx/anim/themePack/widgetPack/audit/fix/export/import, `/vfx`, `/anim`, `/themepack`, `/widgetpack`, and natural language ("apply matrix rain vfx", "reduced motion please", "audit my animations").
+
 ## [2.14.0] - 2027-01-01
 
 - [Buttons] Button lab (`app/src/shared/buttonLab.js`): 24 button styles and 10 ready-made button packs (primary/secondary, confirm/delete, social links, nav row, tab row, toolbar, pagination, wizard stepper, status actions, icon row), button audit (dead/tiny/duplicate-label/low-contrast) and safe fix (grow targets, tooltips, hand cursor). Style JSON export/import. Existing button props only, so exports stay buildable.
