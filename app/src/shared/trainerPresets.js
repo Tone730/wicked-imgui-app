@@ -27,6 +27,14 @@ export const TRAINER_PRESETS = [
     toggles: ['Unlimited energy', 'Freeze season', 'Instant growth', 'Friendly critters'], sliders: [['Day length', 100, '%'], ['Rain chance', 30, '%'], ['Walk speed', 100, '%']] },
   { id: 'trainer-modmenu', name: 'Own-Game Mod Menu', effect: 'plasma', accent: '#E879F9', accent2: '#818CF8', bg: '#1A0624', card: '#2B0E3D', text: '#FDF4FF', dim: '#C9A6D9',
     toggles: ['Debug overlay', 'Spawn props', 'Teleport markers', 'Weather control'], sliders: [['Fly speed', 100, '%'], ['Spawn count', 5, ''], ['World time', 12, ':00']] },
+  { id: 'trainer-racing', name: 'Racing Trainer', effect: 'sparks', accent: '#F43F5E', accent2: '#FB923C', bg: '#1A050B', card: '#2B0A14', text: '#FFF1F2', dim: '#D8A7B3',
+    toggles: ['No damage (story)', 'Infinite nitro', 'Ghost mode', 'Free roam camera'], sliders: [['Top speed', 100, '%'], ['Grip', 100, '%'], ['Traffic density', 50, '%']] },
+  { id: 'trainer-survival', name: 'Survival Trainer', effect: 'fireflies', accent: '#4ADE80', accent2: '#A7F3D0', bg: '#06130C', card: '#0C2116', text: '#ECFDF5', dim: '#9DBFA9',
+    toggles: ['No hunger', 'No thirst', 'Instant craft', 'Friendly wildlife'], sliders: [['Day length', 100, '%'], ['Loot multiplier', 1, 'x'], ['Temperature', 50, '%']] },
+  { id: 'trainer-platformer', name: 'Platformer Trainer', effect: 'confetti', accent: '#EC4899', accent2: '#FACC15', bg: '#1F0A1A', card: '#30102A', text: '#FFF1F7', dim: '#D8A7C3',
+    toggles: ['Double jump', 'Infinite lives', 'Slow fall', 'Level select'], sliders: [['Jump height', 100, '%'], ['Move speed', 100, '%'], ['Coyote time', 50, '%']] },
+  { id: 'trainer-city', name: 'City Builder Trainer', effect: 'grid', accent: '#38BDF8', accent2: '#818CF8', bg: '#07101F', card: '#0C1830', text: '#E0F2FE', dim: '#93A8C4',
+    toggles: ['Unlimited money (sandbox)', 'Instant build', 'No disasters', 'Free camera'], sliders: [['Game speed', 100, '%'], ['Population cap', 100, '%'], ['Tax rate', 10, '%']] },
 ];
 export const TRAINER_PRESET_IDS = TRAINER_PRESETS.map((t) => t.id);
 

@@ -147,7 +147,7 @@ for style in [
         errors.append(f"loader style missing from catalog/templates: {style}")
 ai_tools = (APP / "src" / "shared" / "aiTools.js").read_text(encoding="utf-8")
 for needle in ["loaderStyle", "capabilities", "loginFlow", "redirect", "trainerPreset",
-               "licensing", "plugins", "assistant", "AI_TOOLS_VERSION = 10"]:
+               "licensing", "plugins", "assistant", "buttons", "AI_TOOLS_VERSION = 11"]:
     if needle not in ai_tools:
         errors.append(f"aiTools.js missing {needle}")
 for module, needles in [

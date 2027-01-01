@@ -9,6 +9,7 @@ const model = await import(base + 'model.js');
 const menus = await import(base + 'menus.js');
 const uikit = await import(base + 'uikit.js');
 const premade = await import(base + 'premade.js');
+const templatesMod = await import(base + 'templates.js');
 
 const require = createRequire(import.meta.url);
 void require;
@@ -33,10 +34,10 @@ function projectWith(widgets, extra = {}) {
 }
 
 // ---- 1. catalog ------------------------------------------------------------
-ok('catalog exposes twenty-two local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
+ok('catalog exposes twenty-three local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
   'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
   'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'loginFlow', 'redirect',
-  'trainerPreset', 'licensing', 'plugins', 'assistant', 'batch',
+  'trainerPreset', 'licensing', 'plugins', 'assistant', 'buttons', 'batch',
 ]));
 ok('catalog exposes doctor.fix workflow', () => assert.equal(tools.AI_TOOL_WORKFLOWS[0].name, 'doctor.fix'));
 ok('prompt lists every tool', () => {
@@ -660,7 +661,7 @@ ok('batch threads one project and fails cleanly on a bad step', () => {
 ok('loaderStyle lists thirty-two styles read-only', () => {
   const r = tools.runAiTool(projectWith([]), { tool: 'loaderStyle', args: { op: 'list' } });
   assert.equal(r.ok, true);
-  assert.equal(r.styles.length, 32);
+  assert.equal(r.styles.length, 44);
   assert.equal(r.project, undefined);
   assert.ok(r.summary.includes('Aurora Orbit'));
 });
@@ -734,10 +735,10 @@ ok('capabilities report/exportCheck/share/import/drawing', () => {
 });
 
 // ---- 11c. v2.13: login flows, redirects, trainer, licensing, plugins, assistant
-ok('loginFlow lists ten styles + flows, apply is UI-only', () => {
+ok('loginFlow lists sixteen styles + flows, apply is UI-only', () => {
   const before = projectWith([]);
   const list = tools.runAiTool(before, { tool: 'loginFlow', args: { op: 'list' } });
-  assert.equal(list.styles.length, 10);
+  assert.equal(list.styles.length, 16);
   assert.ok(list.flows.includes('login-products-launch'));
   const r = tools.runAiTool(before, { tool: 'loginFlow', args: { style: 'login-neon', title: 'Wickz' } });
   assert.equal(r.ok, true);
@@ -771,7 +772,7 @@ ok('redirect add validates pages and https URLs', () => {
 });
 ok('trainerPreset is single-player UI only', () => {
   const list = tools.runAiTool(projectWith([]), { tool: 'trainerPreset', args: { op: 'list' } });
-  assert.equal(list.presets.length, 8);
+  assert.equal(list.presets.length, 12);
   assert.ok(list.presets.every((p) => p.singlePlayerOnly));
   const r = tools.runAiTool(projectWith([]), { tool: 'trainerPreset', args: { preset: 'trainer-story', title: 'Wickz' } });
   assert.equal(r.ok, true);
@@ -860,6 +861,47 @@ ok('loaderStyle new layouts + footer/version options', () => {
     const ws = r.project.pages[0].widgets;
     assert.ok(ws.every((w) => w.x >= 0 && w.y >= 0 && w.x + w.w <= 760 && w.y + w.h <= 480), style + ' in bounds');
     assert.ok(ws.some((w) => w.text === 'v2.13.0'), style + ' version label');
+  }
+});
+
+// ---- 11d. v2.14: button lab + more templates -------------------------------
+ok('buttons list/apply/pack/audit/fix/export/import', () => {
+  const list = tools.runAiTool(projectWith([]), { tool: 'buttons', args: { op: 'list' } });
+  assert.equal(list.styles.length, 24); assert.equal(list.packs.length, 10);
+  const packed = tools.runAiTool(projectWith([]), { tool: 'buttons', args: { op: 'pack', pack: 'social' } });
+  assert.equal(packed.ok, true); assert.equal(packed.stats.added.length, 4);
+  const styled = tools.runAiTool(packed.project, { tool: 'buttons', args: { op: 'apply', style: 'aurora' } });
+  assert.equal(styled.ok, true); assert.ok(styled.stats.changed >= 4);
+  const audit = tools.runAiTool(styled.project, { tool: 'buttons', args: { op: 'audit' } });
+  assert.ok(audit.total >= 4);
+  const tiny = projectWith([model.createWidget('button', 'btn_tiny', 10, 10, { w: 30, h: 16, text: 'Go' })]);
+  const tinyAudit = tools.runAiTool(tiny, { tool: 'buttons', args: { op: 'audit' } });
+  assert.ok(tinyAudit.findings.some((f) => f.kind === 'tiny-target'));
+  assert.ok(tinyAudit.findings.some((f) => f.kind === 'no-action'));
+  const fixed = tools.runAiTool(tiny, { tool: 'buttons', args: { op: 'fix' } });
+  assert.equal(fixed.project.pages[0].widgets[0].h, 32);
+  assert.equal(fixed.project.pages[0].widgets[0].tooltip, 'Go');
+  const exp = tools.runAiTool(tiny, { tool: 'buttons', args: { op: 'export', style: 'btn-neon' } });
+  assert.ok(exp.json.includes('wickedButtonStyle'));
+  const imp = tools.runAiTool(packed.project, { tool: 'buttons', args: { op: 'import', json: exp.json } });
+  assert.equal(imp.ok, true);
+  assert.equal(tools.runAiTool(tiny, { tool: 'buttons', args: { op: 'apply', style: 'nope' } }).ok, false);
+});
+ok('buttons slash + natural language routes', () => {
+  assert.deepEqual(tools.parseSlashCommand('/buttons audit').args, { op: 'audit' });
+  assert.equal(tools.parseSlashCommand('/buttons pack-social').args.pack, 'pack-social');
+  assert.equal(tools.detectToolRequest('add social buttons', projectWith([])).tool, 'buttons');
+  assert.equal(tools.detectToolRequest('audit my buttons', projectWith([])).args.op, 'audit');
+  assert.equal(tools.detectToolRequest('apply neon outline button style', projectWith([])).args.style, 'btn-neon');
+});
+ok('v2.14 templates build in bounds', () => {
+  const templates = templatesMod;
+  assert.equal(templates.TEMPLATES.loader.length, 185);
+  for (const id of ['violet-orbit-pro','login-violet-orbit','trainer-racing','trainer-city']) {
+    const p = templates.buildFromTemplate({ name: 'Wickz', type: 'loader', template: id });
+    const ws = p.pages.flatMap((pg) => pg.widgets);
+    assert.ok(ws.every((w) => w.x >= 0 && w.y >= 0 && w.x + w.w <= p.window.width && w.y + w.h <= p.window.height), id);
+    assert.equal(new Set(ws.map((w) => w.id)).size, ws.length, id + ' unique ids');
   }
 });
 

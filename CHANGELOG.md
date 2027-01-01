@@ -6,6 +6,12 @@ newest `## [<version>]` section below. Every `- [Tag] text` bullet becomes one
 When a section for the version being published does not exist, the pipeline keeps
 the existing `changes` array unchanged.
 
+## [2.14.0] - 2027-01-01
+
+- [Buttons] Button lab (`app/src/shared/buttonLab.js`): 24 button styles and 10 ready-made button packs (primary/secondary, confirm/delete, social links, nav row, tab row, toolbar, pagination, wizard stepper, status actions, icon row), button audit (dead/tiny/duplicate-label/low-contrast) and safe fix (grow targets, tooltips, hand cursor). Style JSON export/import. Existing button props only, so exports stay buildable.
+- [Templates] Twelve more loader styles (44 total), six more login styles (16 total) and four more single-player trainer presets (racing/survival/platformer/city builder, 12 total). 219 templates total (34 window + 185 loader).
+- [Local AI] New offline `buttons` tool (23 total, AI_TOOLS_VERSION 11): list/apply/pack/audit/fix/export/import, `/buttons`, `/buttonpack`, and natural language ("add social buttons", "audit my buttons", "apply neon outline button style").
+
 ## [2.13.0] - 2027-01-01
 
 - [Templates] Twelve more loader styles (Violet Split, Emerald Sidebar, Solar Hero, Compact Pill, Crimson Split, Ocean Sidebar, Magenta Hero, Mint Compact, Graphite Orbit, Amber Terminal, Rose Steps, Arctic Wave) with four new layouts (split/sidebar/hero/compact) plus version/footer text and custom Cancel/Retry labels. 32 loader styles, 197 templates total (34 window + 163 loader).

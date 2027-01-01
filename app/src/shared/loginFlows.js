@@ -20,6 +20,12 @@ export const LOGIN_STYLES = [
   { id: 'login-forest', name: 'Forest Login', layout: 'card', effect: 'fireflies', accent: '#4ADE80', accent2: '#A7F3D0', bg: '#06130C', card: '#0C2116', text: '#ECFDF5', dim: '#9DBFA9', tagline: 'Welcome back to the grove' },
   { id: 'login-candy', name: 'Candy Login', layout: 'minimal', effect: 'confetti', accent: '#EC4899', accent2: '#FACC15', bg: '#1F0A1A', card: '#30102A', text: '#FFF1F7', dim: '#D8A7C3', tagline: 'Sweet to see you' },
   { id: 'login-ice', name: 'Ice Login', layout: 'key', effect: 'snow', accent: '#BAE6FD', accent2: '#E0F2FE', bg: '#071826', card: '#0E2A3F', text: '#F0F9FF', dim: '#A8C6D8', tagline: 'Enter your key to continue' },
+  { id: 'login-violet-orbit', name: 'Violet Orbit Login', layout: 'card', effect: 'aurora', accent: '#A78BFA', accent2: '#F472B6', bg: '#120A24', card: '#1D1238', text: '#F5F0FF', dim: '#B8A6D9', tagline: 'Welcome back' },
+  { id: 'login-emerald', name: 'Emerald Login', layout: 'split', effect: 'fireflies', accent: '#34D399', accent2: '#2DD4BF', bg: '#04150F', card: '#0A241B', text: '#ECFDF5', dim: '#8FB8A6', tagline: 'Sign in to continue' },
+  { id: 'login-crimson', name: 'Crimson Login', layout: 'card', effect: 'glitch', accent: '#F43F5E', accent2: '#FB923C', bg: '#1A050B', card: '#2B0A14', text: '#FFF1F2', dim: '#D8A7B3', tagline: 'Welcome back' },
+  { id: 'login-ocean-key', name: 'Ocean Key Login', layout: 'key', effect: 'waves', accent: '#22D3EE', accent2: '#38BDF8', bg: '#04141F', card: '#082238', text: '#ECFEFF', dim: '#8FB8CC', tagline: 'Enter your key to continue' },
+  { id: 'login-rose', name: 'Rose Login', layout: 'minimal', effect: 'hearts', accent: '#FB7185', accent2: '#F472B6', bg: '#1F0A12', card: '#33111E', text: '#FFF1F2', dim: '#D8A7B8', tagline: 'Sweet to see you' },
+  { id: 'login-graphite', name: 'Graphite Login', layout: 'terminal', effect: 'grid', accent: '#E2E8F0', accent2: '#94A3B8', bg: '#0C0F14', card: '#171D28', text: '#F8FAFC', dim: '#94A3B8', tagline: 'Authenticate to proceed' },
 ];
 export const LOGIN_STYLE_IDS = LOGIN_STYLES.map((s) => s.id);
 
