@@ -1,6 +1,9 @@
 // required template ids (static validation): "window:wizard" "loader:splash" "window:settings" "loader:branded" "window:chat" "window:login" "loader:minimal"
 import{createProject,createWidget,createPage,applyPreset}from'./model.js';
 import{LOADER_STYLES,findLoaderStyle,applyLoaderStyle}from'./loaderStyles.js';
+import{findLoginStyle,applyLoginStyle,buildLoginFlow}from'./loginFlows.js';
+import{findTrainerPreset,applyTrainerPreset}from'./trainerPresets.js';
+import{buildLicensingFlow,LICENSING_PAGES}from'./licensing.js';
 export{LOADER_STYLES,findLoaderStyle,applyLoaderStyle}from'./loaderStyles.js';
 
 const W=(p,X,K,V,E,C,S,J={},r={})=>createWidget(p,X,K,V,{'w':E,'h':C,...S!==undefined?{'text':S}:{},'props':J,...r});
@@ -358,7 +361,42 @@ export const TEMPLATES={'window':[
   {'id':'hologram-deck','icon':'layers','size':[0x2f8,0x1e0]},
   {'id':'royal-gold','icon':'star','size':[0x2f8,0x1e0]},
   {'id':'ice-crystal','icon':'sparkles','size':[0x2f8,0x1e0]},
-  {'id':'lava-flow','icon':'zap','size':[0x2f8,0x1e0]}
+  {'id':'lava-flow','icon':'zap','size':[0x2f8,0x1e0]},
+  {'id':'violet-split','icon':'layout','size':[0x2f8,0x1e0]},
+  {'id':'emerald-sidebar','icon':'layout-sidebar','size':[0x2f8,0x1e0]},
+  {'id':'solar-hero','icon':'star','size':[0x2f8,0x1e0]},
+  {'id':'compact-pill','icon':'loader-bar','size':[0x2f8,0x1e0]},
+  {'id':'crimson-split','icon':'zap','size':[0x2f8,0x1e0]},
+  {'id':'ocean-sidebar','icon':'layout-sidebar','size':[0x2f8,0x1e0]},
+  {'id':'magenta-hero','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'mint-compact','icon':'loader-bar','size':[0x2f8,0x1e0]},
+  {'id':'graphite-orbit','icon':'layers','size':[0x2f8,0x1e0]},
+  {'id':'amber-terminal','icon':'terminal','size':[0x2f8,0x1e0]},
+  {'id':'rose-steps','icon':'check-square','size':[0x2f8,0x1e0]},
+  {'id':'arctic-wave','icon':'radio','size':[0x2f8,0x1e0]},
+  {'id':'login-aurora','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-split-violet','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-key-gold','icon':'key','size':[0x2f8,0x1e0]},
+  {'id':'login-terminal','icon':'terminal','size':[0x2f8,0x1e0]},
+  {'id':'login-glass','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-neon','icon':'zap','size':[0x2f8,0x1e0]},
+  {'id':'login-mono','icon':'layout-login','size':[0x2f8,0x1e0]},
+  {'id':'login-forest','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'login-candy','icon':'palette','size':[0x2f8,0x1e0]},
+  {'id':'login-ice','icon':'key','size':[0x2f8,0x1e0]},
+  {'id':'login-flow','icon':'layout','size':[0x2f8,0x1e0]},
+  {'id':'trainer-story','icon':'book','size':[0x2f8,0x1e0]},
+  {'id':'trainer-sandbox','icon':'grid','size':[0x2f8,0x1e0]},
+  {'id':'trainer-photo','icon':'image','size':[0x2f8,0x1e0]},
+  {'id':'trainer-accessibility','icon':'eye','size':[0x2f8,0x1e0]},
+  {'id':'trainer-practice','icon':'star','size':[0x2f8,0x1e0]},
+  {'id':'trainer-retro','icon':'terminal','size':[0x2f8,0x1e0]},
+  {'id':'trainer-cozy','icon':'sparkles','size':[0x2f8,0x1e0]},
+  {'id':'trainer-modmenu','icon':'layers','size':[0x2f8,0x1e0]},
+  {'id':'redeem-key-flow','icon':'key','size':[0x2f8,0x1e0]},
+  {'id':'key-status','icon':'check-circle','size':[0x2f8,0x1e0]},
+  {'id':'hwid-reset','icon':'refresh','size':[0x2f8,0x1e0]},
+  {'id':'license-admin','icon':'settings','size':[0x2f8,0x1e0]}
 ]};
 export const LOGIN_TYPES=['password','key'];
 export const WIDGET_TYPES=['text','button','checkbox','switch','slider','input','combo','progress','separator','image','panel','tabs','list','spinner','shape','colorpicker','hotkey','radio','header','table','plot','textarea','number','custom','badge','stat','rating','stepper','breadcrumb','radar','waveform','keyvalue','led','segmentbar','minimap','gauge','treeview','logpanel','crosshair','userrow','chip','timeline','avatar','progressring','toggle','iconbutton','divider','statcard','taginput','password','searchbox','sparkline','statusbar'];
@@ -415,7 +453,14 @@ export function buildFromTemplate({name:y,type:X,language:K,backend:V,template:E
   const C=createProject({'name':y,'type':X,'language':K,'backend':V});
   applyPreset(C,preset);
   const loaderStyle=X==='loader'?findLoaderStyle(E):null;
+  const loginStyle=X==='loader'?findLoginStyle(E):null;
+  const trainerPreset=X==='loader'?findTrainerPreset(E):null;
+  const licensingPage=X==='loader'?LICENSING_PAGES.find((entry)=>entry.id===E):null;
   if(loaderStyle){applyLoaderStyle(C,loaderStyle,{title:y});}
+  else if(E==='login-flow'){buildLoginFlow(C,{title:y});}
+  else if(loginStyle){applyLoginStyle(C,loginStyle,{title:y});}
+  else if(trainerPreset){applyTrainerPreset(C,trainerPreset,{title:y});}
+  else if(licensingPage){buildLicensingFlow(C,{title:y,startPage:licensingPage.page});}
   else{const S=BUILDERS[X+':'+E]||BUILDERS[X+':blank'];S(C);}
   if(login==='key')useLicenseKeyLogin(C);
   return C['window']['title']=y,C['titlebar']['title']=y,C;

@@ -68,6 +68,42 @@ export const LOADER_STYLES = [
   { id: 'lava-flow', name: 'Lava Flow', icon: 'zap', layout: 'liquid', effect: 'meteors',
     accent: '#F97316', accent2: '#DC2626', bg: '#1A0703', card: '#2B0E06', text: '#FFF7ED', dim: '#D8A88F',
     tagline: 'Heating up', status: 'Melting assets' },
+  { id: 'violet-split', name: 'Violet Split', icon: 'layout', layout: 'split', effect: 'aurora',
+    accent: '#A78BFA', accent2: '#F472B6', bg: '#120A24', card: '#1D1238', text: '#F5F0FF', dim: '#B8A6D9',
+    tagline: 'Two halves, one launch', status: 'Loading panels' },
+  { id: 'emerald-sidebar', name: 'Emerald Sidebar', icon: 'layout-sidebar', layout: 'sidebar', effect: 'fireflies',
+    accent: '#34D399', accent2: '#2DD4BF', bg: '#04150F', card: '#0A241B', text: '#ECFDF5', dim: '#8FB8A6',
+    tagline: 'Navigation first', status: 'Loading sections' },
+  { id: 'solar-hero', name: 'Solar Hero', icon: 'star', layout: 'hero', effect: 'sparks',
+    accent: '#FBBF24', accent2: '#F97316', bg: '#1C1002', card: '#2B1A06', text: '#FFFBEB', dim: '#D8B88F',
+    tagline: 'Big title energy', status: 'Raising the sun' },
+  { id: 'compact-pill', name: 'Compact Pill', icon: 'loader-bar', layout: 'compact', effect: 'none',
+    accent: '#38BDF8', accent2: '#818CF8', bg: '#0B1220', card: '#141E33', text: '#E0F2FE', dim: '#93A8C4',
+    tagline: 'Small footprint', status: 'Loading' },
+  { id: 'crimson-split', name: 'Crimson Split', icon: 'zap', layout: 'split', effect: 'glitch',
+    accent: '#F43F5E', accent2: '#FB923C', bg: '#1A050B', card: '#2B0A14', text: '#FFF1F2', dim: '#D8A7B3',
+    tagline: 'Bold on both sides', status: 'Loading modules' },
+  { id: 'ocean-sidebar', name: 'Ocean Sidebar', icon: 'layout-sidebar', layout: 'sidebar', effect: 'waves',
+    accent: '#22D3EE', accent2: '#38BDF8', bg: '#04141F', card: '#082238', text: '#ECFEFF', dim: '#8FB8CC',
+    tagline: 'Deep and organised', status: 'Loading sections' },
+  { id: 'magenta-hero', name: 'Magenta Hero', icon: 'sparkles', layout: 'hero', effect: 'plasma',
+    accent: '#E879F9', accent2: '#818CF8', bg: '#1A0624', card: '#2B0E3D', text: '#FDF4FF', dim: '#C9A6D9',
+    tagline: 'Centre stage', status: 'Loading the show' },
+  { id: 'mint-compact', name: 'Mint Compact', icon: 'loader-bar', layout: 'compact', effect: 'bubbles',
+    accent: '#6EE7B7', accent2: '#2DD4BF', bg: '#05201A', card: '#0A332A', text: '#ECFDF5', dim: '#8FC7B4',
+    tagline: 'Fresh and tiny', status: 'Loading' },
+  { id: 'graphite-orbit', name: 'Graphite Orbit', icon: 'layers', layout: 'orbit', effect: 'rings',
+    accent: '#E2E8F0', accent2: '#94A3B8', bg: '#0C0F14', card: '#171D28', text: '#F8FAFC', dim: '#94A3B8',
+    tagline: 'Quietly precise', status: 'Loading modules' },
+  { id: 'amber-terminal', name: 'Amber Terminal', icon: 'terminal', layout: 'terminal', effect: 'matrix',
+    accent: '#F59E0B', accent2: '#FACC15', bg: '#140D02', card: '#241A06', text: '#FFFBEB', dim: '#C4A97A',
+    tagline: 'Retro console boot', status: 'Running checks' },
+  { id: 'rose-steps', name: 'Rose Steps', icon: 'check-square', layout: 'steps', effect: 'hearts',
+    accent: '#FB7185', accent2: '#F472B6', bg: '#1F0A12', card: '#33111E', text: '#FFF1F2', dim: '#D8A7B8',
+    tagline: 'Step by gentle step', status: 'Checking setup' },
+  { id: 'arctic-wave', name: 'Arctic Wave', icon: 'radio', layout: 'wave', effect: 'snow',
+    accent: '#7DD3FC', accent2: '#E0F2FE', bg: '#071826', card: '#0E2A3F', text: '#F0F9FF', dim: '#A8C6D8',
+    tagline: 'Cold signal, clear sound', status: 'Buffering interface' },
 ];
 
 export const LOADER_STYLE_IDS = LOADER_STYLES.map((s) => s.id);
@@ -146,10 +182,22 @@ export function applyLoaderStyle(project, ref, options = {}) {
     widget('text', `${prefix}_status`, x, y + 18, w, 16, `${style.status} — ${pct}%`,
       { fontSize: 11, color: style.dim, align: 'center' }, 0.25),
   ];
+  const footer = () => {
+    const bits = [];
+    if (options.showVersion !== false && (options.versionText || options.version)) {
+      bits.push(widget('text', `${prefix}_version`, 24, 448, 220, 16,
+        String(options.versionText || options.version), { fontSize: 11, color: style.dim, align: 'left' }, 0.4));
+    }
+    if (options.footerText) {
+      bits.push(widget('text', `${prefix}_footer`, 516, 448, 220, 16,
+        String(options.footerText), { fontSize: 11, color: style.dim, align: 'right' }, 0.4));
+    }
+    return bits;
+  };
   const actions = (y = 392) => (options.showActions === false ? [] : [
-    widget('button', `${prefix}_cancel`, 250, y, 120, 32, 'Cancel',
+    widget('button', `${prefix}_cancel`, 250, y, 120, 32, String(options.cancelText || 'Cancel'),
       { variant: 'ghost', bg: style.card, textColor: style.text }, 0.3),
-    widget('button', `${prefix}_retry`, 390, y, 120, 32, 'Retry',
+    widget('button', `${prefix}_retry`, 390, y, 120, 32, String(options.retryText || 'Retry'),
       { variant: 'gradient', bg: style.accent, bg2: style.accent2, bold: true }, 0.35),
   ]);
 
@@ -208,6 +256,50 @@ export function applyLoaderStyle(project, ref, options = {}) {
       widget('text', `${prefix}_status`, 230, 292, 300, 16, `${style.status} — ${pct}%`,
         { fontSize: 11, color: style.dim, align: 'center' }, 0.25),
       ...actions(356));
+  } else if (style.layout === 'split') {
+    add(widget('panel', `${prefix}_side`, 0, 0, 300, 480, '', { rounding: 0, bg: style.card, border: style.accent, borderSize: 1 }),
+      widget('spinner', `${prefix}_spinner`, 118, 110, 64, 64, '',
+        { variant: 'ring', color: style.accent, color2: style.accent2 }, 0.05),
+      widget('chip', `${prefix}_chip`, 100, 206, 100, 22, style.name, { bg: style.bg, color: style.accent }, 0.12),
+      ...header(340, 110, 380, 'left'),
+      ...progress(340, 230, 360),
+      widget('button', `${prefix}_cancel`, 340, 300, 120, 32, String(options.cancelText || 'Cancel'),
+        { variant: 'ghost', bg: style.card, textColor: style.text }, 0.3),
+      widget('button', `${prefix}_retry`, 476, 300, 120, 32, String(options.retryText || 'Retry'),
+        { variant: 'gradient', bg: style.accent, bg2: style.accent2, bold: true }, 0.35));
+    if (options.showActions === false) widgets.splice(widgets.length - 2, 2);
+  } else if (style.layout === 'sidebar') {
+    add(widget('panel', `${prefix}_rail`, 0, 0, 190, 480, '', { rounding: 0, bg: style.card, border: style.accent, borderSize: 1 }),
+      widget('text', `${prefix}_rail_title`, 24, 36, 142, 26, title.toUpperCase(),
+        { fontSize: 16, bold: true, gradient: true, gradientFrom: style.accent, gradientTo: style.accent2, align: 'left' }, 0.05),
+      widget('badge', `${prefix}_rail_badge`, 24, 76, 110, 22, 'LOADING', { bg: style.bg, color: style.accent }, 0.1),
+      widget('timeline', `${prefix}_steps`, 24, 130, 142, 160,
+        'Start|Load|Prepare|Ready', { orientation: 'vertical', progress: pct / 100, lineActive: style.accent, nodeActive: style.accent, colorActive: style.text }, 0.15),
+      ...header(240, 90, 440, 'left'),
+      ...progress(240, 220, 440),
+      widget('button', `${prefix}_cancel`, 240, 300, 120, 32, String(options.cancelText || 'Cancel'),
+        { variant: 'ghost', bg: style.card, textColor: style.text }, 0.3),
+      widget('button', `${prefix}_retry`, 376, 300, 120, 32, String(options.retryText || 'Retry'),
+        { variant: 'gradient', bg: style.accent, bg2: style.accent2, bold: true }, 0.35));
+    if (options.showActions === false) widgets.splice(widgets.length - 2, 2);
+  } else if (style.layout === 'hero') {
+    add(widget('badge', `${prefix}_kicker`, 330, 64, 100, 22, 'LOADING', { bg: style.card, color: style.accent }, 0.05),
+      widget('text', `${prefix}_title`, 80, 104, 600, 52, title.toUpperCase(),
+        { fontSize: 40, bold: true, gradient: true, gradientFrom: style.accent, gradientTo: style.accent2, align: 'center' }, 0.08),
+      widget('text', `${prefix}_tagline`, 180, 166, 400, 20, style.tagline,
+        { fontSize: 14, color: style.dim, align: 'center' }, 0.12),
+      widget('spinner', `${prefix}_spinner`, 356, 210, 48, 48, '',
+        { variant: 'ring', color: style.accent, color2: style.accent2 }, 0.15),
+      ...progress(180, 292, 400), ...actions(362));
+  } else if (style.layout === 'compact') {
+    add(widget('panel', `${prefix}_card`, 180, 150, 400, 180, '', { rounding: 24, bg: style.card, border: style.accent, borderSize: 1 }),
+      widget('spinner', `${prefix}_spinner`, 216, 186, 40, 40, '',
+        { variant: 'ring', color: style.accent, color2: style.accent2 }, 0.05),
+      widget('text', `${prefix}_title`, 272, 186, 280, 26, title.toUpperCase(),
+        { fontSize: 18, bold: true, gradient: true, gradientFrom: style.accent, gradientTo: style.accent2, align: 'left' }, 0.08),
+      widget('text', `${prefix}_tagline`, 272, 214, 280, 16, style.tagline,
+        { fontSize: 11, color: style.dim, align: 'left' }, 0.1),
+      ...progress(216, 262, 328));
   } else { // orbit (aurora / starfield)
     add(widget('panel', `${prefix}_card`, 190, 48, 380, 384, '', { rounding: 20, bg: style.card, border: style.accent, borderSize: 1 }),
       widget('spinner', `${prefix}_spinner`, 348, 82, 64, 64, '',
@@ -218,6 +310,7 @@ export function applyLoaderStyle(project, ref, options = {}) {
       ...actions(364));
   }
 
+  add(...footer());
   const page = createPage(prefix, style.name);
   page.widgets = widgets;
   project.pages = [page];
@@ -227,7 +320,7 @@ export function applyLoaderStyle(project, ref, options = {}) {
 }
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
-const LAYOUTS = new Set(['orbit', 'terminal', 'wave', 'skeleton', 'steps', 'cinematic', 'pixel', 'liquid', 'blueprint', 'ring']);
+const LAYOUTS = new Set(['orbit', 'terminal', 'wave', 'skeleton', 'steps', 'cinematic', 'pixel', 'liquid', 'blueprint', 'ring', 'split', 'sidebar', 'hero', 'compact']);
 
 /** Validate a custom/imported loader style. Returns {ok, errors, style}. */
 export function validateLoaderStyle(input) {

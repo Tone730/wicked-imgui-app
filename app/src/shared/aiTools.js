@@ -8,7 +8,11 @@
 //   - Adapter code lives here, not in the minified ai.cjs provider.
 
 import { checkProject } from './projectDoctor.js';
-import { bulkPatch, bulkOffset, groupWidgets, ungroupWidgets } from './editorTools.js';
+import { bulkPatch, bulkOffset, groupWidgets, ungroupWidgets, snapWidgets, tidyPage, findOverlaps } from './editorTools.js';
+import { LOGIN_STYLES, loginStyleInfo, findLoginStyle, applyLoginStyle, buildLoginFlow, addRedirectButton, auditRedirects, wireNavBar, validateSafeUrl, FLOW_KINDS } from './loginFlows.js';
+import { TRAINER_PRESETS, trainerPresetInfo, findTrainerPreset, applyTrainerPreset } from './trainerPresets.js';
+import { buildLicensingFlow, validateKeyFormat, maskKey, licensingEnvTemplate, licensingClientScaffold, licensingAuditEntry } from './licensing.js';
+import { installPlugin, setPluginEnabled, removePlugin, pluginContributions, parsePlugin, keylessApiInfo, keylessUrl } from './plugins.js';
 import { UI_KIT_IDS, listKits, buildKitProject } from './uikit.js';
 import { buildPremade, premadeInfo } from './premade.js';
 import { buildFromTemplate, TEMPLATES } from './templates.js';
@@ -24,7 +28,7 @@ import { STYLE_PRESETS, applyStylePreset } from './stylePresets.js';
 import { MENU_TYPES, createMenu, applyMenuToProject } from './menus.js';
 import { luminance } from './colors.js';
 
-export const AI_TOOLS_VERSION = 9;
+export const AI_TOOLS_VERSION = 10;
 
 const SEVERITY_RANK = { error: 0, warning: 1, info: 2 };
 const SAFE_PATCH_KEYS = new Set(['x', 'y', 'w', 'h', 'opacity', 'locked', 'hidden', 'text']);
@@ -44,9 +48,9 @@ export const AI_TOOLS = [
   },
   {
     name: 'bulkEdit',
-    description: 'Change many widgets at once. Ops: align, distribute, offset, set, lock, hide, rename, group, ungroup, fixGeometry.',
+    description: 'Change many widgets at once. Ops: align, distribute, offset, set, lock, hide, rename, group, ungroup, fixGeometry, snap (grid), tidy (snap+clamp+de-overlap), overlaps (read-only report).',
     args: [
-      { name: 'op', type: 'string', required: true, description: 'One of align, distribute, offset, set, lock, hide, rename, group, ungroup, fixGeometry.' },
+      { name: 'op', type: 'string', required: true, description: 'One of align, distribute, offset, set, lock, hide, rename, group, ungroup, fixGeometry, snap, tidy, overlaps.' },
       { name: 'value', type: 'string', required: false, description: 'Alignment side, visibility flag, group label or group id.' },
       { name: 'selector', type: 'object', required: false, description: '{page,type,id,ids,text} — limits which widgets change.' },
       { name: 'dx', type: 'number', required: false, description: 'Horizontal offset.' },
@@ -172,7 +176,7 @@ export const AI_TOOLS = [
   },
   {
     name: 'loaderStyle',
-    description: 'List or apply a visual loading-screen style (20 styles incl. Aurora Orbit, Terminal Boot, Neon Tunnel, Royal Gold, Lava Flow). UI templates only. Ops: list (read-only), apply (reviewable loader project), surprise, palette (colours only, pages untouched), addPage (new page, project preserved), export (style JSON), import (apply exported JSON). Options: title, percent, tagline, status, accent, accent2, bg, showActions.',
+    description: 'List or apply a visual loading-screen style (32 styles incl. Aurora Orbit, Terminal Boot, Neon Tunnel, Violet Split, Solar Hero, Compact Pill). UI templates only. Ops: list (read-only), apply (reviewable loader project), surprise, palette (colours only, pages untouched), addPage (new page, project preserved), export (style JSON), import (apply exported JSON). Options: title, percent, tagline, status, accent, accent2, bg, showActions.',
     args: [
       { name: 'op', type: 'list|apply|surprise|palette|addPage|export|import', required: false, description: 'Defaults to apply when a style is named, otherwise list.' },
       { name: 'style', type: 'string', required: false, description: 'Style id or name, e.g. aurora-orbit or Aurora Orbit.' },
@@ -185,6 +189,10 @@ export const AI_TOOLS = [
       { name: 'bg', type: 'string', required: false, description: 'Background colour #RRGGBB.' },
       { name: 'showActions', type: 'boolean', required: false, description: 'Show Cancel/Retry buttons. Defaults to true.' },
       { name: 'json', type: 'string', required: false, description: 'Exported loader-style JSON for op=import.' },
+      { name: 'versionText', type: 'string', required: false, description: 'Version label shown bottom-left, e.g. v2.13.0.' },
+      { name: 'footerText', type: 'string', required: false, description: 'Footer text shown bottom-right.' },
+      { name: 'cancelText', type: 'string', required: false, description: 'Cancel button label.' },
+      { name: 'retryText', type: 'string', required: false, description: 'Retry button label.' },
     ],
   },
   {
@@ -195,6 +203,75 @@ export const AI_TOOLS = [
       { name: 'json', type: 'string', required: false, description: 'Bundle JSON for op=importBundle.' },
       { name: 'description', type: 'string', required: false, description: 'Sketch description for op=drawing, one control per line.' },
       { name: 'name', type: 'string', required: false, description: 'Project name for op=drawing.' },
+    ],
+  },
+  {
+    name: 'loginFlow',
+    description: 'Login-loader styles (10) and multi-page flows: login → product selection → launch/progress → home, welcome/key variants, redirect link buttons (forgot/register/help as page or validated https). UI templates only — sign-in navigates pages, credentials are never stored or sent. Ops: list, apply, addPage, flow.',
+    args: [
+      { name: 'op', type: 'list|apply|addPage|flow', required: false, description: 'Defaults to apply when a style is named, otherwise list.' },
+      { name: 'style', type: 'string', required: false, description: 'Login style id, e.g. login-aurora.' },
+      { name: 'kind', type: 'string', required: false, description: 'Flow kind for op=flow: login-products-launch, login-launch, welcome-login-home, key-products-launch.' },
+      { name: 'title', type: 'string', required: false, description: 'App title.' },
+      { name: 'products', type: 'array', required: false, description: 'Product/plan names for the selection page (max 6).' },
+      { name: 'helpUrl', type: 'string', required: false, description: 'Validated https help link.' },
+      { name: 'forgotUrl', type: 'string', required: false, description: 'Validated https forgot-password link.' },
+      { name: 'registerUrl', type: 'string', required: false, description: 'Validated https register link.' },
+    ],
+  },
+  {
+    name: 'redirect',
+    description: 'Redirect/navigation buttons between pages (goto) and safe external links (https only, no embedded credentials). Ops: audit (dangling gotos, unsafe URLs, unreachable pages), add (button to a page or https URL), nav (nav row on every page), validateUrl.',
+    args: [
+      { name: 'op', type: 'audit|add|nav|validateUrl', required: false, description: 'Defaults to audit.' },
+      { name: 'label', type: 'string', required: false, description: 'Button label for op=add.' },
+      { name: 'page', type: 'string', required: false, description: 'Page to put the button on.' },
+      { name: 'to', type: 'string', required: false, description: 'Destination page id/name.' },
+      { name: 'url', type: 'string', required: false, description: 'External https URL destination.' },
+    ],
+  },
+  {
+    name: 'trainerPreset',
+    description: 'Single-player trainer UI presets (8: story, sandbox, photo, accessibility, practice, retro, cozy, own-game mod menu) with Trainer/Hotkeys/Profiles pages. UI/config state only — no memory editing, injection, anti-cheat bypass or online use. Ops: list, apply.',
+    args: [
+      { name: 'op', type: 'list|apply', required: false, description: 'Defaults to apply when a preset is named, otherwise list.' },
+      { name: 'preset', type: 'string', required: false, description: 'Preset id, e.g. trainer-story.' },
+      { name: 'title', type: 'string', required: false, description: 'Menu title.' },
+      { name: 'profiles', type: 'array', required: false, description: 'Profile names (max 3).' },
+    ],
+  },
+  {
+    name: 'licensing',
+    description: 'Redeem-key / key-status / HWID device / license-admin pages for your own software licensing, plus masked key/HWID helpers, .env template (names only) and client scaffold. Seller/API keys stay in host .env, never bundled or in chat; HWID shown masked, stored hashed server-side, resets audited. Ops: flow, env, scaffold, checkKey, auditEntry.',
+    args: [
+      { name: 'op', type: 'flow|env|scaffold|checkKey|auditEntry', required: false, description: 'Defaults to flow.' },
+      { name: 'title', type: 'string', required: false, description: 'App title.' },
+      { name: 'plan', type: 'string', required: false, description: 'Plan name shown on key status.' },
+      { name: 'deviceLimit', type: 'number', required: false, description: 'Device limit shown on key status.' },
+      { name: 'supportUrl', type: 'string', required: false, description: 'Validated https support link.' },
+      { name: 'key', type: 'string', required: false, description: 'Key to format-check/mask (never logged in full).' },
+    ],
+  },
+  {
+    name: 'plugins',
+    description: 'Declarative plugins (manifest data only — templates/themes/widget presets/AI chips/loader styles; never code execution) that install disabled until explicitly enabled, plus keyless API URL builders (DiceBear, Picsum, Placehold.co, UI Avatars — no signup/key, offline tools never fetch). Ops: list, install, enable, disable, remove, apis, url.',
+    args: [
+      { name: 'op', type: 'list|install|enable|disable|remove|apis|url', required: false, description: 'Defaults to list.' },
+      { name: 'manifest', type: 'object', required: false, description: 'Plugin manifest for op=install.' },
+      { name: 'json', type: 'string', required: false, description: 'Plugin manifest JSON for op=install.' },
+      { name: 'id', type: 'string', required: false, description: 'Plugin id, or keyless API id for op=url.' },
+      { name: 'seed', type: 'string', required: false, description: 'Seed/name text for keyless avatar/photo URLs.' },
+    ],
+  },
+  {
+    name: 'assistant',
+    description: 'Conversational offline assistant: talk (multi-turn, pass context back), plan, create (describe → project/pages/widgets), edit (instruction → reviewable change), explain (project/generated code), buildCheck (doctor+validate+export+redirects, plain errors), fix. Review/undo-safe; no silent fallback. Provider chat uses your own key/host-held secrets only.',
+    args: [
+      { name: 'op', type: 'talk|plan|create|edit|explain|buildCheck|fix', required: false, description: 'Defaults to talk.' },
+      { name: 'message', type: 'string', required: false, description: 'Chat message / edit instruction.' },
+      { name: 'description', type: 'string', required: false, description: 'What to create, for op=create/plan.' },
+      { name: 'context', type: 'object', required: false, description: 'Multi-turn context {goal, history} from the previous reply.' },
+      { name: 'title', type: 'string', required: false, description: 'Project title for op=create.' },
     ],
   },
   {
@@ -225,6 +302,8 @@ export function toolCatalogText() {
     ...lines,
     '- doctor.fix(): ' + AI_TOOL_WORKFLOWS[0].description,
     'Slash shortcuts: /doctor /fix /validate /bulk <op> /kit <id> /widget <type> /loader <style> /caps /share /export-check',
+    '/login <style|flow> /redirect <audit|nav> /trainer <preset> /redeem /plugins /apis /assistant <op> /tidy /snap.',
+    'Login flows, trainer presets (single-player UI only) and redeem/HWID pages are UI templates; credentials/keys are never stored, sent or logged in full.',
     '/menu <preset> /edit <op> /usage <widget> /snippet <op> /page <op> /theme <preset> /action <widget> <type> /code <op>.',
     'Loader styles are visual loading screens only: "make an aurora orbit loader", "list loader styles", "surprise loader style", or /loader terminal-boot.',
     'usage/snippet support cpp, csharp, rust, javascript, typescript, python and go.',
@@ -510,8 +589,13 @@ function toolBulkEdit(project, args = {}) {
   const chosen = selectWidgets(next, selector);
   let changed = 0;
 
-  if (!['align', 'distribute', 'offset', 'set', 'lock', 'hide', 'rename', 'group', 'ungroup', 'fixGeometry'].includes(op)) {
+  if (!['align', 'distribute', 'offset', 'set', 'lock', 'hide', 'rename', 'group', 'ungroup', 'fixGeometry', 'snap', 'tidy', 'overlaps'].includes(op)) {
     return { ok: false, tool: 'bulkEdit', error: 'unknown_op', summary: 'Unknown bulk operation "' + op + '".' };
+  }
+  if (op === 'overlaps') {
+    const pairs = (project.pages || []).flatMap((page) => findOverlaps(page.widgets || []).map((pair) => ({ page: page.id, ...pair })));
+    return { ok: true, tool: 'bulkEdit', overlaps: pairs, stats: { overlaps: pairs.length },
+      summary: pairs.length ? pairs.length + ' overlapping pair(s): ' + pairs.slice(0, 4).map((x) => x.a + ' × ' + x.b).join(', ') + '. Run bulkEdit tidy to fix.' : 'No overlapping widgets.' };
   }
   if (!chosen.length) return { ok: true, tool: 'bulkEdit', project: next, stats: { changed: 0 }, summary: 'No widgets matched that selector.' };
 
@@ -619,9 +703,19 @@ function toolBulkEdit(project, args = {}) {
       widget.x = x; widget.y = y; widget.w = w; widget.h = h;
       changed++;
     }
+  } else if (op === 'snap' || op === 'tidy') {
+    const grid = Math.max(1, Math.min(64, num(args.grid, 8)));
+    for (const [pageId] of byPage) {
+      const page = next.pages.find((pg) => pg.id === pageId);
+      if (op === 'snap') { page.widgets = snapWidgets(page.widgets, grid); changed += page.widgets.length; }
+      else {
+        const result = tidyPage(page.widgets, { width: num(next.window?.width, 760), height: num(next.window?.height, 480) }, grid);
+        page.widgets = result.widgets; changed += result.moved;
+      }
+    }
   }
 
-  const labels = { align: 'aligned', distribute: 'distributed', offset: 'moved', set: 'updated', lock: 'locked', hide: 'hidden', rename: 'renamed', group: 'grouped', ungroup: 'ungrouped', fixGeometry: 'repaired' };
+  const labels = { align: 'aligned', distribute: 'distributed', offset: 'moved', set: 'updated', lock: 'locked', hide: 'hidden', rename: 'renamed', group: 'grouped', ungroup: 'ungrouped', fixGeometry: 'repaired', snap: 'snapped', tidy: 'tidied' };
   return {
     ok: true,
     tool: 'bulkEdit',
@@ -1433,6 +1527,8 @@ function toolLoaderStyle(project, args = {}) {
     title: args.title || project.name, percent: args.percent, tagline: args.tagline,
     status: args.status, accent: args.accent, accent2: args.accent2, bg: args.bg,
     showActions: args.showActions === false || args.showActions === 'false' ? false : undefined,
+    versionText: args.versionText, footerText: args.footerText,
+    cancelText: args.cancelText, retryText: args.retryText,
   };
   let style = null;
   if (op === 'import') {
@@ -1513,6 +1609,311 @@ function toolCapabilities(project, args = {}) {
   return { ok: false, tool: 'capabilities', error: 'unknown_op', summary: 'Capabilities op must be report, exportCheck, share, importBundle or drawing.' };
 }
 
+function toolLoginFlow(project, args = {}) {
+  if (args.style === 'flow') args = { ...args, op: 'flow', style: undefined };
+  if (args.style === 'list') args = { ...args, op: 'list', style: undefined };
+  const op = String(args.op || (args.style ? 'apply' : 'list')).toLowerCase();
+  if (op === 'list') {
+    const styles = loginStyleInfo();
+    return { ok: true, tool: 'loginFlow', styles, flows: FLOW_KINDS,
+      summary: 'Login styles (' + styles.length + '): ' + styles.map((x) => x.name + ' (' + x.id + ')').join(', ') +
+        '. Flows: ' + FLOW_KINDS.join(', ') + '. UI templates only — sign-in navigates pages, nothing stores or sends credentials.' };
+  }
+  const next = cloneProject(project);
+  const options = { title: args.title || project.name, tagline: args.tagline, mode: args.mode,
+    showRemember: args.showRemember === false ? false : undefined, signInText: args.signInText,
+    userLabel: args.userLabel, passLabel: args.passLabel, percent: args.percent,
+    forgotUrl: args.forgotUrl, registerUrl: args.registerUrl, helpUrl: args.helpUrl,
+    forgotPage: args.forgotPage, registerPage: args.registerPage, helpPage: args.helpPage,
+    products: args.products, nav: args.nav === false ? false : undefined };
+  if (op === 'flow') {
+    buildLoginFlow(next, { ...options, style: args.style, kind: args.kind });
+    const audit = auditRedirects(next);
+    return { ok: true, tool: 'loginFlow', project: next,
+      stats: { pages: next.pages.length, kind: args.kind || 'login-products-launch', redirectProblems: audit.problems.length },
+      summary: 'Built login flow (' + next.pages.map((p) => p.id).join(' → ') + ') with redirect buttons wired. Review, then Apply or Discard.' };
+  }
+  if (op === 'apply' || op === 'addpage') {
+    const style = findLoginStyle(args.style || args.id || args.name);
+    if (!style) return { ok: false, tool: 'loginFlow', error: 'unknown_style',
+      summary: 'Unknown login style "' + String(args.style || '') + '". Try: ' + LOGIN_STYLES.map((x) => x.id).join(', ') + '.' };
+    if (op === 'addpage') {
+      const temp = cloneProject(project);
+      applyLoginStyle(temp, style, { ...options, nextPage: args.nextPage || temp.startPage });
+      const page = temp.pages[0];
+      const ids = new Set(next.pages.map((p) => p.id));
+      let pageId = 'login'; let n = 2;
+      while (ids.has(pageId)) pageId = 'login_' + (n++);
+      page.id = pageId;
+      next.pages = [...next.pages, page];
+      return { ok: true, tool: 'loginFlow', project: next, stats: { style: style.id, pageId },
+        summary: 'Added ' + style.name + ' as page "' + pageId + '". Review, then Apply or Discard.' };
+    }
+    applyLoginStyle(next, style, { ...options, nextPage: args.nextPage || 'login' });
+    return { ok: true, tool: 'loginFlow', project: next, stats: { style: style.id },
+      summary: 'Built the ' + style.name + ' login page (UI template only). Review, then Apply or Discard.' };
+  }
+  return { ok: false, tool: 'loginFlow', error: 'unknown_op', summary: 'Login flow op must be list, apply, addPage or flow.' };
+}
+
+function toolRedirect(project, args = {}) {
+  const op = String(args.op || 'audit').toLowerCase();
+  if (op === 'audit' || op === 'check') {
+    const audit = auditRedirects(project);
+    return { ok: audit.ok, tool: 'redirect', audit,
+      summary: audit.ok
+        ? 'Redirect audit clean: ' + audit.buttons + ' navigation/link button(s) across ' + audit.pages + ' page(s), all targets exist and links are https.'
+        : 'Redirect problems: ' + audit.problems.map((p) => p.message).join(' ') };
+  }
+  const next = cloneProject(project);
+  if (op === 'add' || op === 'button') {
+    const result = addRedirectButton(next, args);
+    if (!result.ok) return { ok: false, tool: 'redirect', error: result.error, summary: result.summary };
+    return { ok: true, tool: 'redirect', project: next, stats: { widgetId: result.widgetId, target: result.target },
+      summary: result.summary + ' Review, then Apply or Discard.' };
+  }
+  if (op === 'nav' || op === 'navbar') {
+    const result = wireNavBar(next);
+    if (!result.ok) return { ok: false, tool: 'redirect', error: result.error, summary: result.summary };
+    return { ok: true, tool: 'redirect', project: next, stats: { added: result.added },
+      summary: result.summary + ' Review, then Apply or Discard.' };
+  }
+  if (op === 'validateurl') {
+    const check = validateSafeUrl(args.url);
+    return { ok: check.ok, tool: 'redirect', url: check.url || null,
+      summary: check.ok ? 'Safe https link: ' + check.url : check.error };
+  }
+  return { ok: false, tool: 'redirect', error: 'unknown_op', summary: 'Redirect op must be audit, add, nav or validateUrl.' };
+}
+
+function toolTrainerPreset(project, args = {}) {
+  const op = String(args.op || (args.preset || args.style ? 'apply' : 'list')).toLowerCase();
+  if (op === 'list') {
+    const presets = trainerPresetInfo();
+    return { ok: true, tool: 'trainerPreset', presets,
+      summary: 'Single-player trainer presets (' + presets.length + '): ' + presets.map((x) => x.name + ' (' + x.id + ')').join(', ') +
+        '. UI/config state only — no memory editing, injection or online use.' };
+  }
+  if (op !== 'apply') return { ok: false, tool: 'trainerPreset', error: 'unknown_op', summary: 'Trainer preset op must be list or apply.' };
+  const preset = findTrainerPreset(args.preset || args.style || args.id || args.name);
+  if (!preset) return { ok: false, tool: 'trainerPreset', error: 'unknown_preset',
+    summary: 'Unknown trainer preset "' + String(args.preset || args.style || '') + '". Try: ' + TRAINER_PRESETS.map((x) => x.id).join(', ') + '.' };
+  const next = cloneProject(project);
+  applyTrainerPreset(next, preset, { title: args.title || project.name, profiles: args.profiles });
+  return { ok: true, tool: 'trainerPreset', project: next,
+    stats: { preset: preset.id, pages: next.pages.length, singlePlayerOnly: true },
+    summary: 'Built ' + preset.name + ' (Trainer/Hotkeys/Profiles, single-player UI only). Review, then Apply or Discard.' };
+}
+
+function toolLicensing(project, args = {}) {
+  const op = String(args.op || 'flow').toLowerCase();
+  if (op === 'env') {
+    return { ok: true, tool: 'licensing', text: licensingEnvTemplate(args.provider),
+      summary: 'Licensing .env template (names only). Real seller/API keys go in your host .env — never in chat or the client.' };
+  }
+  if (op === 'scaffold' || op === 'client') {
+    return { ok: true, tool: 'licensing', text: licensingClientScaffold({ appName: args.title || project.name }),
+      summary: 'Licensing client scaffold ready. It sends the entered key + HWID hash to YOUR backend; secrets stay server-side. Live proof needs your backend keys.' };
+  }
+  if (op === 'checkkey' || op === 'mask') {
+    const check = validateKeyFormat(args.key || '');
+    return { ok: check.ok, tool: 'licensing', masked: check.masked,
+      summary: check.ok ? 'Key format looks right. Display/log it only as ' + check.masked + '.' : check.error };
+  }
+  if (op === 'auditentry') {
+    const entry = licensingAuditEntry(args.event || 'hwid-reset', args);
+    return { ok: true, tool: 'licensing', entry, summary: 'Audit entry (masked): ' + JSON.stringify(entry) };
+  }
+  if (op === 'flow' || op === 'apply') {
+    const next = cloneProject(project);
+    buildLicensingFlow(next, { title: args.title || project.name, plan: args.plan, expiry: args.expiry,
+      deviceLimit: args.deviceLimit, supportUrl: args.supportUrl, startPage: args.startPage });
+    return { ok: true, tool: 'licensing', project: next, stats: { pages: next.pages.length },
+      summary: 'Built licensing pages (Redeem → Key Status → Device/HWID → Admin) with masked key/HWID display. UI only — wire your backend with host .env keys. Review, then Apply or Discard.' };
+  }
+  return { ok: false, tool: 'licensing', error: 'unknown_op', summary: 'Licensing op must be flow, env, scaffold, checkKey or auditEntry.' };
+}
+
+function toolPlugins(project, args = {}) {
+  const op = String(args.op || 'list').toLowerCase();
+  if (op === 'apis' || op === 'keyless') {
+    const apis = keylessApiInfo();
+    return { ok: true, tool: 'plugins', apis,
+      summary: 'Keyless APIs (no signup, no key): ' + apis.map((a) => a.name).join(', ') +
+        '. URL builders only — offline tools never fetch. Respect rate limits; no IP/proxy rotation to dodge limits.' };
+  }
+  if (op === 'url') {
+    const result = keylessUrl(args.api || args.id, args);
+    return { ok: result.ok, tool: 'plugins', url: result.url || null, summary: result.summary };
+  }
+  if (op === 'list') {
+    const installed = (project.plugins || []).map((p) => ({ id: p.id, name: p.name, version: p.version, enabled: !!p.enabled, permissions: p.permissions }));
+    const contributions = pluginContributions(project);
+    const counts = Object.entries(contributions).map(([k, v]) => k + ': ' + v.length).join(', ');
+    return { ok: true, tool: 'plugins', plugins: installed, contributions,
+      summary: installed.length
+        ? 'Plugins: ' + installed.map((p) => p.name + ' v' + p.version + ' (' + (p.enabled ? 'enabled' : 'disabled') + ')').join(', ') + '. Active contributions — ' + counts + '.'
+        : 'No plugins installed. Plugins are declarative data (templates/themes/presets/chips), install disabled, and never run code.' };
+  }
+  const next = cloneProject(project);
+  if (op === 'install') {
+    const manifest = args.manifest || (args.json ? parsePlugin(args.json) : null);
+    if (!manifest) return { ok: false, tool: 'plugins', error: 'invalid_manifest', summary: 'That plugin manifest JSON is not valid. Plugins are declarative data with id, name, version, permissions and contributes.' };
+    const result = installPlugin(next, manifest);
+    if (!result.ok) return { ok: false, tool: 'plugins', error: 'invalid_manifest', summary: result.summary };
+    return { ok: true, tool: 'plugins', project: next, stats: { plugin: result.plugin.id, enabled: false },
+      summary: result.summary + ' Review, then Apply or Discard.' };
+  }
+  if (op === 'enable' || op === 'disable') {
+    const result = setPluginEnabled(next, args.id || args.plugin, op === 'enable');
+    if (!result.ok) return { ok: false, tool: 'plugins', error: result.error, summary: result.summary };
+    return { ok: true, tool: 'plugins', project: next, summary: result.summary + ' Review, then Apply or Discard.' };
+  }
+  if (op === 'remove') {
+    const result = removePlugin(next, args.id || args.plugin);
+    if (!result.ok) return { ok: false, tool: 'plugins', error: result.error, summary: result.summary };
+    return { ok: true, tool: 'plugins', project: next, summary: result.summary + ' Review, then Apply or Discard.' };
+  }
+  return { ok: false, tool: 'plugins', error: 'unknown_op', summary: 'Plugins op must be list, install, enable, disable, remove, apis or url.' };
+}
+
+// ---- assistant: talk / plan / create / edit / explain / build-check ---------
+// Offline and honest: this runs the deterministic local tools. Provider-backed
+// chat (user's own key, host-held) can call the same tools; nothing here
+// pretends a model answered when it did not.
+
+function assistantPlan(description) {
+  const text = String(description || '').toLowerCase();
+  const steps = ['Understand the request and pick pages/widgets'];
+  if (/login|sign in|key/.test(text)) steps.push('Build login/redeem pages with redirect buttons');
+  if (/trainer|hotkey|profile/.test(text)) steps.push('Apply a single-player trainer preset (UI state only)');
+  if (/loader|loading|splash/.test(text)) steps.push('Apply a loader style');
+  steps.push('Add/edit widgets, pages and actions', 'Validate + doctor + redirect audit', 'Export check (language/backend/UI-only)', 'Review diff, then Apply or Discard (undo-safe)');
+  return steps;
+}
+
+function assistantCreate(project, args) {
+  const description = String(args.description || args.text || '').trim();
+  if (!description) return { ok: false, tool: 'assistant', error: 'no_description',
+    summary: 'Describe what to build, e.g. "a login flow with product selection" or one control per line like "slider: Volume".' };
+  const lower = description.toLowerCase();
+  const title = args.title || args.name || project.name || 'Wicked';
+  if (/redeem|licen[cs]e|hwid|activate.*key/.test(lower)) {
+    return toolLicensing(project, { op: 'flow', title });
+  }
+  if (/trainer|hotkey|single[- ]player/.test(lower)) {
+    const preset = TRAINER_PRESETS.find((t) => lower.includes(t.id) || lower.includes(t.name.toLowerCase())) || TRAINER_PRESETS[0];
+    return toolTrainerPreset(project, { op: 'apply', preset: preset.id, title });
+  }
+  if (/login|sign in/.test(lower)) {
+    const style = LOGIN_STYLES.find((s) => lower.includes(s.id) || lower.includes(s.name.toLowerCase()));
+    if (/flow|product|page|launch|welcome/.test(lower)) {
+      return toolLoginFlow(project, { op: 'flow', style: style?.id, title,
+        kind: /welcome/.test(lower) ? 'welcome-login-home' : /key/.test(lower) ? 'key-products-launch' : 'login-products-launch' });
+    }
+    return toolLoginFlow(project, { op: 'apply', style: style?.id || 'login-aurora', title });
+  }
+  const loaderHit = LOADER_STYLES.find((s) => lower.includes(s.id) || lower.includes(s.name.toLowerCase()));
+  if (loaderHit || /\b(loader|loading|splash)\b/.test(lower)) {
+    return toolLoaderStyle(project, { op: 'apply', style: loaderHit?.id || pickLoaderStyle(description).id, title });
+  }
+  if (/[:;]|\n/.test(description)) {
+    return toolCapabilities(project, { op: 'drawing', description, name: title });
+  }
+  // "a settings page with a volume slider and a save button" style requests.
+  const types = ['slider', 'button', 'toggle', 'checkbox', 'input', 'password', 'combo', 'progress', 'badge', 'text', 'header'];
+  const found = types.filter((t) => new RegExp('\\b' + t + 's?\\b').test(lower));
+  if (found.length) {
+    const lines = found.map((t) => {
+      const label = new RegExp('([a-z][a-z ]{0,24}?)\\s+' + t + '\\b').exec(lower)?.[1]?.trim();
+      return t + ': ' + (label ? label.replace(/\b(a|an|the|with|and)\b/g, '').trim() || t : t);
+    });
+    return toolCapabilities(project, { op: 'drawing', description: lines.join('\n'), name: title });
+  }
+  return { ok: false, tool: 'assistant', error: 'unclear_description',
+    summary: 'I could not turn that into UI offline — no silent fallback. Try naming a login flow, loader style, trainer preset, redeem pages, or list controls like "slider: Volume; button: Save".' };
+}
+
+function toolAssistant(project, args = {}) {
+  const op = String(args.op || 'talk').toLowerCase();
+  const context = (args.context && typeof args.context === 'object') ? args.context : {};
+  const history = Array.isArray(context.history) ? context.history.slice(-12) : [];
+  if (op === 'talk' || op === 'chat') {
+    const message = String(args.message || args.text || '').trim();
+    const goal = String(args.goal || context.goal || '').trim();
+    const routed = message ? detectToolRequestInner(message, project) : null;
+    const reply = !message
+      ? 'Tell me what to build or change — a login flow, loader style, trainer preset, redeem pages, or an edit like "add a volume slider". I run offline local tools; provider chat needs your own key.'
+      : routed && routed.tool !== 'assistant'
+        ? 'I can do that with the local ' + routed.tool + ' tool. Say "do it" (or use op=edit) and I will prepare a reviewable change — nothing applies without your Apply.'
+        : 'I heard: "' + message.slice(0, 160) + '". Offline I can create login flows, loaders, trainer presets and redeem pages, edit widgets/pages/actions, explain this project, and run build checks. Name one and I will plan it.';
+    return { ok: true, tool: 'assistant', reply, offline: true,
+      context: { goal: goal || message, history: [...history, { role: 'user', text: message }, { role: 'assistant', text: reply }] },
+      suggestions: ['/login flow', '/loader aurora-orbit', '/trainer trainer-story', '/redeem', '/redirect audit', 'assistant buildCheck'],
+      summary: reply };
+  }
+  if (op === 'plan') {
+    const steps = assistantPlan(args.description || args.message || context.goal);
+    return { ok: true, tool: 'assistant', steps, offline: true,
+      context: { goal: String(args.description || context.goal || ''), history },
+      summary: 'Plan: ' + steps.map((s, i) => (i + 1) + ') ' + s).join(' ') };
+  }
+  if (op === 'create' || op === 'build') {
+    const result = assistantCreate(project, args);
+    return { ...result, tool: 'assistant', via: result.tool, offline: true,
+      summary: result.summary + (result.project ? ' Next: validate/build-check, then export (F6 test, F5 build on Windows).' : '') };
+  }
+  if (op === 'edit') {
+    const instruction = String(args.instruction || args.message || args.text || '').trim();
+    if (!instruction) return { ok: false, tool: 'assistant', error: 'no_instruction', summary: 'Say what to edit, e.g. "add a save button" or "apply neon tunnel loader".' };
+    const routed = detectToolRequestInner(instruction, project);
+    if (!routed || routed.tool === 'assistant') {
+      return { ok: false, tool: 'assistant', error: 'unclear_edit',
+        summary: 'I could not map that edit to a local tool — nothing was changed (no silent fallback). Try "add a <widget>", "rename all X to Y", "/loader <style>", "/login flow", or "tidy the page".' };
+    }
+    const result = runAiTool(project, routed);
+    return { ...result, tool: 'assistant', via: routed.tool, offline: true };
+  }
+  if (op === 'explain') {
+    const pages = (project.pages || []).map((page) => {
+      const kinds = {};
+      for (const w of page.widgets || []) kinds[w.type] = (kinds[w.type] || 0) + 1;
+      const actions = (page.widgets || []).flatMap((w) => (w.actions || []).map((a) => a.type));
+      return { id: page.id, name: page.name, widgets: (page.widgets || []).length, kinds, actions: [...new Set(actions)] };
+    });
+    const audit = auditRedirects(project);
+    return { ok: true, tool: 'assistant', pages, offline: true,
+      summary: 'Project "' + (project.name || 'unnamed') + '" (' + (project.language || 'cpp') + (project.backend ? '/' + project.backend : '') +
+        ', start: ' + (project.startPage || '?') + '): ' + pages.map((p) =>
+          p.id + ' has ' + p.widgets + ' widget(s)' + (p.actions.length ? ' with ' + p.actions.join('/') + ' actions' : '')).join('; ') +
+        '. Redirects: ' + (audit.ok ? 'all wired' : audit.problems.length + ' problem(s)') +
+        '. Generated code draws these pages each frame; widget values are read with GetBool/GetFloat/GetText (see usage tool).' };
+  }
+  if (op === 'buildcheck' || op === 'build-check' || op === 'check') {
+    const doctor = toolDoctor(project, {});
+    const validate = toolValidate(project);
+    const readiness = exportReadiness(project);
+    const audit = auditRedirects(project);
+    const problems = [
+      ...(doctor.findings || []).filter((f) => f.severity === 'error').map((f) => f.message),
+      ...(validate.errors || []),
+      ...readiness.errors,
+      ...audit.problems.map((p) => p.message),
+    ];
+    return { ok: problems.length === 0, tool: 'assistant', offline: true,
+      checks: { doctor: doctor.counts || null, validateOk: validate.ok, readiness, redirectProblems: audit.problems.length },
+      summary: problems.length
+        ? 'Build check found ' + problems.length + ' problem(s): ' + problems.slice(0, 6).join(' ') + ' Fix with assistant op=fix, then re-check. F6 tests in-app; F5 build runs on Windows.'
+        : 'Build check clean: doctor, schema, export readiness (' + readiness.language + (readiness.backend ? '/' + readiness.backend : '') +
+          ', ' + readiness.widgets + ' widgets, ' + (readiness.uiOnly ? 'UI-only' : 'not UI-only') + ') and redirects all pass. F6 tests in-app; F5 build/export runs on Windows.' };
+  }
+  if (op === 'fix') {
+    const result = workflowDoctorFix(project, args);
+    return { ...result, tool: 'assistant', via: 'doctor.fix', offline: true };
+  }
+  return { ok: false, tool: 'assistant', error: 'unknown_op', summary: 'Assistant op must be talk, plan, create, edit, explain, buildCheck or fix.' };
+}
+
 function workflowBatch(project, args = {}) {
   const calls = (Array.isArray(args.calls) ? args.calls : []).slice(0, 12);
   if (!calls.length) return { ok: false, tool: 'batch', error: 'empty_plan', summary: 'The plan has no steps.' };
@@ -1569,6 +1970,12 @@ const TOOL_FNS = {
   snippet: toolSnippet,
   loaderStyle: toolLoaderStyle,
   capabilities: toolCapabilities,
+  loginFlow: toolLoginFlow,
+  redirect: toolRedirect,
+  trainerPreset: toolTrainerPreset,
+  licensing: toolLicensing,
+  plugins: toolPlugins,
+  assistant: toolAssistant,
   batch: workflowBatch,
 };
 
@@ -1708,6 +2115,22 @@ const SLASH_SPECS = {
   capabilities: { tool: 'capabilities', fixed: { op: 'report' } },
   share: { tool: 'capabilities', fixed: { op: 'share' } },
   'export-check': { tool: 'capabilities', fixed: { op: 'exportCheck' } },
+  login: { tool: 'loginFlow', first: 'style' },
+  logins: { tool: 'loginFlow', fixed: { op: 'list' } },
+  flow: { tool: 'loginFlow', fixed: { op: 'flow' }, first: 'kind' },
+  redirect: { tool: 'redirect', first: 'op' },
+  nav: { tool: 'redirect', fixed: { op: 'nav' } },
+  trainer: { tool: 'trainerPreset', first: 'preset' },
+  trainers: { tool: 'trainerPreset', fixed: { op: 'list' } },
+  redeem: { tool: 'licensing', fixed: { op: 'flow' } },
+  licensing: { tool: 'licensing', first: 'op' },
+  plugins: { tool: 'plugins', fixed: { op: 'list' } },
+  plugin: { tool: 'plugins', first: 'op', second: 'id' },
+  apis: { tool: 'plugins', fixed: { op: 'apis' } },
+  assistant: { tool: 'assistant', first: 'op', bare: 'message' },
+  tidy: { tool: 'bulkEdit', fixed: { op: 'tidy' } },
+  snap: { tool: 'bulkEdit', fixed: { op: 'snap' } },
+  overlaps: { tool: 'bulkEdit', fixed: { op: 'overlaps' } },
 };
 
 function slashKeyValue(text) {
@@ -1831,6 +2254,52 @@ function detectToolRequestInner(text, project) {
   }
   if (/\b(surprise|random|pick)\b/i.test(request) && /\bloader\b/i.test(request)) {
     return { tool: 'loaderStyle', args: { op: 'surprise' } };
+  }
+  if (/\b(list|show|what)\b/i.test(request) && /\blogin (styles?|templates?)\b/i.test(request)) {
+    return { tool: 'loginFlow', args: { op: 'list' } };
+  }
+  if (/\b(redeem|licen[cs]e key|hwid|key status|activate (my )?key)\b/i.test(request) && /\b(make|build|create|add|page|flow|template|show)\b/i.test(request)) {
+    return { tool: 'licensing', args: { op: 'flow' } };
+  }
+  if (/\btrainer\b/i.test(request) && /\b(list|show|what)\b/i.test(request)) {
+    return { tool: 'trainerPreset', args: { op: 'list' } };
+  }
+  const trainerHit = TRAINER_PRESETS.find((t) => request.toLowerCase().includes(t.id) || request.toLowerCase().includes(t.name.toLowerCase()));
+  if (trainerHit || (/\btrainer\b/i.test(request) && /\b(make|build|create|apply|use|single[- ]player)\b/i.test(request) && !/\b(imgui|gui|dui|nui|menu|overlay)\b/i.test(request))) {
+    return { tool: 'trainerPreset', args: { op: 'apply', preset: trainerHit?.id || 'trainer-story' } };
+  }
+  if (/\b(redirect|navigation) (audit|check)\b|\bcheck (my )?(redirects|links|buttons)\b/i.test(request)) {
+    return { tool: 'redirect', args: { op: 'audit' } };
+  }
+  if (/\b(add|wire|make)\b[^.!?]*\bnav(igation)? (bar|buttons?)\b/i.test(request)) {
+    return { tool: 'redirect', args: { op: 'nav' } };
+  }
+  const redirectMatch = /\b(?:add|make|create)\b[^.!?]*\bbutton\b[^.!?]*\b(?:to|opens?|goes to|redirects? to)\s+(https:\/\/[^\s"'`]+|[a-z][\w-]*)/i.exec(request);
+  if (redirectMatch && /\bredirect|link|button\b/i.test(request)) {
+    const dest = redirectMatch[1];
+    const label = labelAfter(request, /\bbutton\s+(?:called|named|labelled|labeled)\s+["'`]?([^"'`\n.!?]+?)["'`]?\s+(?:to|that|which)\b/i) || 'Continue';
+    return { tool: 'redirect', args: { op: 'add', label, ...(dest.startsWith('https://') ? { url: dest } : { to: dest }) } };
+  }
+  if (/\b(login|sign[- ]in)\b/i.test(request) && /\b(flow|product|launch|pages?)\b/i.test(request) && /\b(make|build|create|add)\b/i.test(request)) {
+    const style = LOGIN_STYLES.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+    return { tool: 'loginFlow', args: { op: 'flow', ...(style ? { style: style.id } : {}),
+      kind: /welcome/i.test(request) ? 'welcome-login-home' : /key/i.test(request) ? 'key-products-launch' : 'login-products-launch' } };
+  }
+  const loginHit = LOGIN_STYLES.find((x) => request.toLowerCase().includes(x.id) || request.toLowerCase().includes(x.name.toLowerCase()));
+  if (loginHit && /\b(login|sign[- ]in)\b/i.test(request)) {
+    return { tool: 'loginFlow', args: { op: 'apply', style: loginHit.id } };
+  }
+  if (/\b(keyless|no[- ]key|free) apis?\b|\bplugins?\b/i.test(request) && /\b(list|show|what)\b/i.test(request)) {
+    return { tool: 'plugins', args: { op: /api/i.test(request) ? 'apis' : 'list' } };
+  }
+  if (/\b(tidy|clean up|de-?overlap)\b[^.!?]*\b(page|layout|widgets?)\b/i.test(request)) {
+    return { tool: 'bulkEdit', args: { op: 'tidy' } };
+  }
+  if (/\b(build check|ready to build|check before (export|build))\b/i.test(request)) {
+    return { tool: 'assistant', args: { op: 'buildCheck' } };
+  }
+  if (/\bexplain\b[^.!?]*\b(project|code|pages?)\b/i.test(request)) {
+    return { tool: 'assistant', args: { op: 'explain' } };
   }
   const loaderStyleNamed = LOADER_STYLES.find((style) =>
     request.toLowerCase().includes(style.id) || request.toLowerCase().includes(style.name.toLowerCase()));

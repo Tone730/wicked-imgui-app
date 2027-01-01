@@ -139,12 +139,27 @@ for style in [
     "starfield-drift", "blueprint-grid", "sunset-wave", "mono-ring",
     "neon-tunnel", "forest-mist", "candy-pop", "carbon-steel",
     "hologram-deck", "royal-gold", "ice-crystal", "lava-flow",
+    "violet-split", "emerald-sidebar", "solar-hero", "compact-pill",
+    "crimson-split", "ocean-sidebar", "magenta-hero", "mint-compact",
+    "graphite-orbit", "amber-terminal", "rose-steps", "arctic-wave",
 ]:
     if style not in loader_styles or style not in templates:
         errors.append(f"loader style missing from catalog/templates: {style}")
 ai_tools = (APP / "src" / "shared" / "aiTools.js").read_text(encoding="utf-8")
-if "loaderStyle" not in ai_tools or "capabilities" not in ai_tools or "AI_TOOLS_VERSION = 9" not in ai_tools:
-    errors.append("aiTools.js missing loaderStyle/capabilities tool / version 9")
+for needle in ["loaderStyle", "capabilities", "loginFlow", "redirect", "trainerPreset",
+               "licensing", "plugins", "assistant", "AI_TOOLS_VERSION = 10"]:
+    if needle not in ai_tools:
+        errors.append(f"aiTools.js missing {needle}")
+for module, needles in [
+    ("loginFlows.js", ["LOGIN_STYLES", "buildLoginFlow", "auditRedirects", "validateSafeUrl"]),
+    ("trainerPresets.js", ["TRAINER_PRESETS", "Single-player UI only", "applyTrainerPreset"]),
+    ("licensing.js", ["buildLicensingFlow", "maskKey", "maskHwid", "licensingEnvTemplate"]),
+    ("plugins.js", ["validatePluginManifest", "KEYLESS_APIS", "enabled: false"]),
+]:
+    text = (APP / "src" / "shared" / module).read_text(encoding="utf-8")
+    for needle in needles:
+        if needle not in text:
+            errors.append(f"{module} missing {needle}")
 capabilities = (APP / "src" / "shared" / "capabilities.js").read_text(encoding="utf-8")
 for needle in ["capabilityReport", "exportReadiness", "drawingProject", "NON_UI_ACTIONS"]:
     if needle not in capabilities:

@@ -84,3 +84,52 @@ export function rulerTicks(zoom,gridSize,length,maxTicks=160){
 export function snapshotName(projectName){
   return(String(projectName||'wicked-ui').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'wicked-ui')+'.png';
 }
+
+/** Snap widget positions/sizes to a grid (builder tidy-up). Pure. */
+export function snapWidgets(widgets, grid = 8) {
+  const g = Math.max(1, Number(grid) || 8);
+  const snap = (v) => Math.round((Number(v) || 0) / g) * g;
+  return (widgets || []).map((w) => ({ ...w, x: snap(w.x), y: snap(w.y), w: Math.max(g, snap(w.w)), h: Math.max(g, snap(w.h)) }));
+}
+
+/** Overlapping widget pairs on a page (ignores panels/backgrounds + parent/child). */
+export function findOverlaps(widgets) {
+  const items = (widgets || []).filter((w) => !w.hidden && w.type !== 'panel' && w.type !== 'separator' && w.type !== 'divider');
+  const pairs = [];
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j];
+      if (a.parent === b.id || b.parent === a.id) continue;
+      const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (ox > 4 && oy > 4) pairs.push({ a: a.id, b: b.id, area: ox * oy });
+    }
+  }
+  return pairs.sort((x, y) => y.area - x.area);
+}
+
+/**
+ * Tidy a page: snap to grid, clamp inside the window, and nudge overlapping
+ * widgets down until clear (bounded). Returns {widgets, moved}.
+ */
+export function tidyPage(widgets, windowSize = { width: 760, height: 480 }, grid = 8) {
+  let moved = 0;
+  const out = snapWidgets(widgets, grid).map((w) => {
+    const x = Math.max(0, Math.min(w.x, Math.max(0, windowSize.width - w.w)));
+    const y = Math.max(0, Math.min(w.y, Math.max(0, windowSize.height - w.h)));
+    if (x !== w.x || y !== w.y) moved++;
+    return { ...w, x, y };
+  });
+  for (let pass = 0; pass < 40; pass++) {
+    const pairs = findOverlaps(out);
+    if (!pairs.length) break;
+    const target = out.find((w) => w.id === pairs[0].b);
+    const other = out.find((w) => w.id === pairs[0].a);
+    if (!target || !other) break;
+    const nextY = Math.min(windowSize.height - target.h, other.y + other.h + grid);
+    if (nextY <= target.y) break;
+    target.y = nextY;
+    moved++;
+  }
+  return { widgets: out, moved, overlapsLeft: findOverlaps(out).length };
+}
