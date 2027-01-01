@@ -1,5 +1,5 @@
 ==========================================================
- WICKED-BUILDER v2.11.6  —  READ ME FIRST
+ WICKED-BUILDER v2.12.0  —  READ ME FIRST
 ==========================================================
 
 WHAT THIS IS
@@ -15,6 +15,16 @@ HOW TO RUN
 3. Double-click  Wicked-Builder.exe.
    - No install, no account, no internet required.
    - If SmartScreen asks, choose "More info" -> "Run anyway".
+
+WHATS NEW IN 2.12.0
+-------------------
+- 12 new visual loader styles: Aurora Orbit, Terminal Boot,
+  Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic
+  Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint
+  Grid, Sunset Wave and Mono Ring. 154 templates total.
+- The offline AI bot can build them for you: try
+  "make an aurora orbit loader", "list loader styles",
+  "surprise loader style", or /loader terminal-boot.
 
 WHATS NEW IN 2.11.6
 -------------------

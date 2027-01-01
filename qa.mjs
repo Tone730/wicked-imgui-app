@@ -7,7 +7,8 @@
 // compile checks. The standalone visual gate remains for a clear separate signal
 // and for --update baseline regeneration.
 import { spawnSync } from 'child_process';
-import { dirname } from 'path';
+import { dirname, join } from 'path';
+import { existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -16,12 +17,15 @@ const steps = [
   ['AI intent contract', 'node', ['test-ai-contract.js']],
   ['AI local tools', 'node', ['test-ai-tools.mjs']],
   ['HTML import', 'node', ['test-htmlimport.mjs']],
-  ['static validation', 'python', ['validate.py']],
+  ['static validation', process.platform === 'win32' ? 'python' : 'python3', ['validate.py']],
   ['updater runtime', 'node', ['test-updater.js']],
-  ['server API', 'node', ['C:/Users/Wick/wicked-imgui/server/test.js']],
   ['export compile', 'node', ['compile-exports.mjs']],
   ['visual regression', 'node', ['visual-regression.mjs']],
 ];
+const serverTest = [join(root, '..', 'wicked-imgui-site', 'server', 'test.js'),
+  join(root, '..', 'wicked-imgui', 'server', 'test.js')].find((candidate) => existsSync(candidate));
+if (serverTest) steps.splice(6, 0, ['server API', 'node', [serverTest]]);
+else console.log('server API: SKIP (site repo is not a sibling checkout)');
 let failed = 0;
 for (const [label, cmd, args] of steps) {
   console.log('\n==> ' + label);

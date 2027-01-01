@@ -10,7 +10,7 @@ import struct
 import subprocess
 import sys
 
-ROOT = pathlib.Path(r"C:\Users\Wick\WickedImguiMaker")
+ROOT = pathlib.Path(__file__).resolve().parent
 APP = ROOT / "app"
 DIST = ROOT / "dist"
 
@@ -131,6 +131,18 @@ for template in [
 ]:
     if template not in templates:
         errors.append(f"templates.js missing template: {template}")
+
+loader_styles = (APP / "src" / "shared" / "loaderStyles.js").read_text(encoding="utf-8")
+for style in [
+    "aurora-orbit", "terminal-boot", "waveform-pulse", "skeleton-pulse",
+    "checklist-steps", "cinematic-bars", "pixel-quest", "liquid-fill",
+    "starfield-drift", "blueprint-grid", "sunset-wave", "mono-ring",
+]:
+    if style not in loader_styles or style not in templates:
+        errors.append(f"loader style missing from catalog/templates: {style}")
+ai_tools = (APP / "src" / "shared" / "aiTools.js").read_text(encoding="utf-8")
+if "loaderStyle" not in ai_tools or "AI_TOOLS_VERSION = 8" not in ai_tools:
+    errors.append("aiTools.js missing loaderStyle tool / version 8")
 
 left = (APP / "src" / "renderer" / "js" / "editor" / "left.js").read_text(
     encoding="utf-8"
@@ -424,10 +436,13 @@ for rel in runtime_files:
 
 main_exe = DIST / "Wicked-Builder.exe"
 updater_exe = DIST / "resources" / "updater" / "WickedBuilderUpdate.exe"
-if not main_exe.exists():
-    errors.append("dist main executable missing")
-if not updater_exe.exists():
-    errors.append("dist updater executable missing")
+if not DIST.exists():
+    warnings.append("dist/ not present (source checkout) - packaged Windows build not checked")
+else:
+    if not main_exe.exists():
+        errors.append("dist main executable missing")
+    if not updater_exe.exists():
+        errors.append("dist updater executable missing")
 
 package_version = json.loads((APP / "package.json").read_text(encoding="utf-8"))["version"]
 for exe in (main_exe, updater_exe):
@@ -438,9 +453,9 @@ if '"2.0.0"' in pe_script or "'2.0.0'" in pe_script:
     errors.append("patch_pe_version.py still hard-codes version 2.0.0")
 
 asar = DIST / "resources" / "app.asar"
-if not asar.exists():
+if DIST.exists() and not asar.exists():
     errors.append("dist app.asar missing")
-else:
+elif asar.exists():
     data = asar.read_bytes()
     if data[:4] != b"\x04\x00\x00\x00":
         errors.append("app.asar has unexpected header prefix")

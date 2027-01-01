@@ -13,16 +13,18 @@
 //   node compile-exports.mjs
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
-import { join } from 'path';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const base = 'file:///C:/Users/Wick/WickedImguiMaker/app/src/shared/';
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const base = new URL('./app/src/shared/', import.meta.url).href;
 const model = await import(base + 'model.js');
 const codegen = await import(base + 'codegen/index.js');
-const { createRuntimes } = require('C:/Users/Wick/WickedImguiMaker/app/src/main/runtimes.cjs');
-const runtimes = createRuntimes({ root: 'C:/Users/Wick/WickedImguiMaker/app' });
+const { createRuntimes } = require(join(ROOT, 'app/src/main/runtimes.cjs'));
+const runtimes = createRuntimes({ root: join(ROOT, 'app') });
 
 const results = [];
 const record = (label, status, detail) => {
@@ -71,6 +73,10 @@ if (gxx) {
   writeFileSync(join(dir, 'check_stubs.cpp'),
     '#include "kavro.h"\n#include "kavro_win32.h"\n#include "kavro_assets.h"\nint main(){return 0;}\n');
   for (const [label, file] of [['C++ generated theme.h + credits.h', 'check_theme.cpp'], ['C++ offline runtime stubs', 'check_stubs.cpp']]) {
+    if (file === 'check_stubs.cpp' && process.platform !== 'win32') {
+      record(label, 'SKIP', 'kavro_win32.h needs windows.h (Windows toolchain)');
+      continue;
+    }
     const r = run(gxx, ['-std=c++17', '-fsyntax-only', '-I', dir, file], dir, 60000);
     record(label, r.status === 0 ? 'PASS' : 'FAIL', r.status === 0 ? gxx : (r.stderr || '').split('\n').filter((l) => /error|fatal/.test(l)).slice(0, 2).join(' | '));
   }

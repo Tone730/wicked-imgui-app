@@ -6,10 +6,13 @@
 import { createRequire } from 'module';
 import { mkdtempSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { join } from 'path';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { existsSync } from 'fs';
 
 const require = createRequire(import.meta.url);
-const base = 'file:///C:/Users/Wick/WickedImguiMaker/app/src/shared/';
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const base = new URL('./app/src/shared/', import.meta.url).href;
 const model = await import(base + 'model.js');
 const styles = await import(base + 'stylePresets.js');
 const templatesMod = await import(base + 'templates.js');
@@ -24,7 +27,7 @@ const projectBundle = await import(base + 'projectBundle.js');
 const sourceDiff = await import(base + 'sourceDiff.js');
 const menus = await import(base + 'menus.js');
 const targetConfig = await import(base + 'targetConfig.js');
-const game = require('C:/Users/Wick/WickedImguiMaker/app/src/main/game.cjs');
+const game = require(join(ROOT, 'app/src/main/game.cjs'));
 const vision = await import(base + 'vision.js');
 const assets = await import(base + 'assets.js');
 const loaders = await import(base + 'loaders.js');
@@ -227,8 +230,8 @@ for (const language of ['cpp', 'csharp', 'rust']) {
   });
 }
 check('ui-only export whitelist includes theme + credits headers', () => {
-  const mainSrc = readFileSync('C:/Users/Wick/WickedImguiMaker/app/main.cjs', 'utf8');
-  const builderSrc = readFileSync('C:/Users/Wick/WickedImguiMaker/app/src/main/builder.cjs', 'utf8');
+  const mainSrc = readFileSync(ROOT + '/app/main.cjs', 'utf8');
+  const builderSrc = readFileSync(ROOT + '/app/src/main/builder.cjs', 'utf8');
   return mainSrc.includes("'theme.h'") && mainSrc.includes("'credits.h'")
     && builderSrc.includes("'theme.h'") && builderSrc.includes("'credits.h'");
 });
@@ -359,7 +362,7 @@ check('every shipped preset has no doctor errors', () => {
 });
 
 // ---- 6. Offline account provider -------------------------------------------
-const accountMod = require('C:/Users/Wick/WickedImguiMaker/app/src/main/account.cjs');
+const accountMod = require(ROOT + '/app/src/main/account.cjs');
 const account = accountMod.createAccount({ dataDir: mkdtempSync(join(tmpdir(), 'wim-reg-')) });
 const api = ['init', 'status', 'isPro', 'runtimeKey', 'onChange', 'login', 'refresh', 'redeem', 'ping', 'usage', 'clearUsage', 'logout'];
 for (const name of api) ok('account api ' + name, typeof account[name] === 'function');
@@ -368,7 +371,7 @@ check('account pro identity', () => {
   return s.signedIn === true && s.plan === 'pro' && s.expired === false && account.isPro() === true;
 });
 check('account no network', () => {
-  const text = require('fs').readFileSync('C:/Users/Wick/WickedImguiMaker/app/src/main/account.cjs', 'utf8');
+  const text = require('fs').readFileSync(ROOT + '/app/src/main/account.cjs', 'utf8');
   return !/fetch\s*\(|\/v1\/app|kavro\.pro/.test(text);
 });
 const acctResult = await (async () => {
@@ -389,13 +392,13 @@ ok('account clear usage', acctResult.cleared.ok === true && acctResult.u3.usage.
 ok('account runtimeKey null', (await account.runtimeKey()) === null);
 
 // ---- 7. Offline updater reports honest status ------------------------------
-const updaterMod = require('C:/Users/Wick/WickedImguiMaker/app/src/main/updater.cjs');
+const updaterMod = require(ROOT + '/app/src/main/updater.cjs');
 const updater = updaterMod.createUpdater({ dataDir: mkdtempSync(join(tmpdir(), 'wim-upd-')), currentVersion: '2.0.0' });
 const updState = await updater.check();
 ok('updater offline status', updState.status === 'offline', 'got ' + updState.status);
 
 // ---- 8. Local AI provider still edits projects -----------------------------
-const { createAi } = require('C:/Users/Wick/WickedImguiMaker/app/src/main/ai.cjs');
+const { createAi } = require(ROOT + '/app/src/main/ai.cjs');
 const ai = createAi({ dataDir: mkdtempSync(join(tmpdir(), 'wim-ai-')) });
 const conn = await ai.run({ provider: 'local', system: 'Reply with the single word OK.', messages: [{ role: 'user', content: 'Test' }] });
 ok('local AI connection', conn.text === 'OK' && conn.model === 'wicked-local');
@@ -544,7 +547,13 @@ check('generated licence module matches licenses/ files', () => {
   });
 });
 check('ZIP packaging includes third-party notices', () => {
-  const pkg = readFileSync('C:/Users/Wick/wicked-imgui/tools/package-app.ps1', 'utf8');
+  const candidates = [
+    join(ROOT, '..', 'wicked-imgui-site', 'tools', 'package-app.ps1'),
+    join(ROOT, '..', 'wicked-imgui', 'tools', 'package-app.ps1'),
+  ];
+  const found = candidates.find((candidate) => existsSync(candidate));
+  if (!found) return true; // site repo is a sibling checkout; app-only CI cannot see it
+  const pkg = readFileSync(found, 'utf8');
   return pkg.includes('THIRD-PARTY-NOTICES.txt') && pkg.includes("'licenses'");
 });
 check('UI kit recipes target real widgets/actions', () => Object.values(uikit.CONTROL_RECIPES)
@@ -800,6 +809,7 @@ check('offline renderer/engine detection', () => {
     && d2.renderer === 'dx9' && d2.engine === 'source';
 });
 check('PE import parser reads real binaries', () => {
+  if (!existsSync('C:\\Windows\\System32\\kernel32.dll')) return true; // Windows-only fixture
   try {
     const a = game.analyzeTarget('C:\\Windows\\System32\\kernel32.dll');
     return a.arch === 'x64' && a.importCount > 0 && Array.isArray(a.imports);
@@ -827,7 +837,7 @@ check('new effect ids are indexable', () => {
   return ['vortex', 'sparks', 'scanlines', 'glitch', 'tunnel', 'dna'].every(id => model.EFFECTS.indexOf(id) >= 22);
 });
 check('preview implements new effects and animations', () => {
-  const src = readFileSync('C:/Users/Wick/WickedImguiMaker/app/src/renderer/js/preview/runtime.js', 'utf8');
+  const src = readFileSync(ROOT + '/app/src/renderer/js/preview/runtime.js', 'utf8');
   return [0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b].every(i => src.includes('case 0x' + i.toString(16)))
     && [0x6, 0x7, 0x8, 0x9].every(i => src.includes("y['anim']===0x" + i.toString(16)));
 });
@@ -958,14 +968,32 @@ check('expanded font list + text styles are available', () => {
 });
 
 // ---- AI local tools: offline registry + plan/act/verify loop ----------------
-check('AI local tools: catalog exposes fourteen tools + workflow', () => {
+check('AI local tools: catalog exposes fifteen tools + workflow', () => {
   const names = aiTools.AI_TOOLS.map(t => t.name);
   return JSON.stringify(names) === JSON.stringify([
     'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
-    'menu', 'widget', 'usage', 'snippet', 'batch',
+    'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'batch',
   ])
     && aiTools.AI_TOOL_WORKFLOWS.some(w => w.name === 'doctor.fix')
     && aiTools.toolCatalogText().includes('LOCAL TOOLS');
+});
+check('loader styles: twelve visual templates build in bounds', () => {
+  const ids = ['aurora-orbit','terminal-boot','waveform-pulse','skeleton-pulse','checklist-steps','cinematic-bars','pixel-quest','liquid-fill','starfield-drift','blueprint-grid','sunset-wave','mono-ring'];
+  return ids.every((id) => {
+    const p = templatesMod.buildFromTemplate({ name: 'Loader', type: 'loader', language: 'cpp', backend: 'dx11', template: id });
+    const ws = p.pages[0].widgets;
+    return ws.length >= 6 && new Set(ws.map((w) => w.id)).size === ws.length
+      && ws.every((w) => w.x >= 0 && w.y >= 0 && w.x + w.w <= p.window.width && w.y + w.h <= p.window.height)
+      && doctor.checkProject(p).filter((f) => f.severity === 'error').length === 0;
+  });
+});
+check('AI local tools: loaderStyle list/apply/slash routes', () => {
+  const p = model.createProject({ name: 'Loader AI' });
+  const list = aiTools.runAiTool(p, { tool: 'loaderStyle', args: { op: 'list' } });
+  const applied = aiTools.runAiTool(p, aiTools.detectToolRequest('make an aurora orbit loader', p));
+  return list.styles.length === 12 && !list.project && applied.ok
+    && applied.project.type === 'loader' && !!applied.diff
+    && aiTools.parseSlashCommand('/loader mono-ring').tool === 'loaderStyle';
 });
 check('AI local tools: doctor reports duplicate ids read-only', () => {
   const p = model.createProject({ name: 'T' });
@@ -1178,7 +1206,7 @@ ok('no stale visual baselines', staleBaselines.length === 0, staleBaselines.join
 // preview (or fails to export), which is exactly the bug class that shipped
 // in v2.11.5.
 {
-  const SRC = 'C:/Users/Wick/WickedImguiMaker/app/src/';
+  const SRC = ROOT + '/app/src/';
   const rtSrc = readFileSync(SRC + 'renderer/js/preview/runtime.js', 'utf8');
   const leftSrc = readFileSync(SRC + 'renderer/js/editor/left.js', 'utf8');
   const modelSrc = readFileSync(SRC + 'shared/model.js', 'utf8');

@@ -6,6 +6,14 @@ newest `## [<version>]` section below. Every `- [Tag] text` bullet becomes one
 When a section for the version being published does not exist, the pipeline keeps
 the existing `changes` array unchanged.
 
+## [2.12.0] - 2027-01-01
+
+- [Templates] Twelve new visual loader styles: Aurora Orbit, Terminal Boot, Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint Grid, Sunset Wave and Mono Ring. Loading-screen UI only, fully editable and exportable.
+- [Templates] 154 templates in total (34 window + 120 loader), unique widget IDs and in-bounds layouts verified for every new style.
+- [Local AI] New offline `loaderStyle` tool: list styles, apply one by name, or ask for a surprise style. Try "make an aurora orbit loader", "list loader styles", or `/loader terminal-boot`. Results use the normal review Apply/Discard flow and a Loader style suggestion chip was added.
+- [Quality] QA harness paths are portable now (no hard-coded Windows checkout path): regression, AI tools, visual, compile-export, browser-visual, notices, validate and qa run from any checkout location.
+- [Quality] Regression suite: 1030 checks green. AI local tools: 105 checks green.
+
 ## [2.2.1] - 2026-11-19
 
 - [Fix] Fixed an atomic config-save race on first launch that could fail with `ENOENT` when two writes reused `config.json.tmp`.

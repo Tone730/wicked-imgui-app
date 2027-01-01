@@ -12,6 +12,7 @@ import { bulkPatch, bulkOffset, groupWidgets, ungroupWidgets } from './editorToo
 import { UI_KIT_IDS, listKits, buildKitProject } from './uikit.js';
 import { buildPremade, premadeInfo } from './premade.js';
 import { buildFromTemplate, TEMPLATES } from './templates.js';
+import { LOADER_STYLES, loaderStyleInfo, findLoaderStyle, pickLoaderStyle, applyLoaderStyle } from './loaderStyles.js';
 import {
   ID_RE, LANGUAGES, WIDGETS, ACTIONS, PRESETS, EFFECTS, FONTS, THEME_KEYS,
   createWidget, createRaw, createPage, nextWidgetId, nextPageId, sanitizeId,
@@ -21,7 +22,7 @@ import { STYLE_PRESETS, applyStylePreset } from './stylePresets.js';
 import { MENU_TYPES, createMenu, applyMenuToProject } from './menus.js';
 import { luminance } from './colors.js';
 
-export const AI_TOOLS_VERSION = 7;
+export const AI_TOOLS_VERSION = 8;
 
 const SEVERITY_RANK = { error: 0, warning: 1, info: 2 };
 const SAFE_PATCH_KEYS = new Set(['x', 'y', 'w', 'h', 'opacity', 'locked', 'hidden', 'text']);
@@ -168,6 +169,16 @@ export const AI_TOOLS = [
     ],
   },
   {
+    name: 'loaderStyle',
+    description: 'List or apply a visual loading-screen style (Aurora Orbit, Terminal Boot, Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint Grid, Sunset Wave, Mono Ring). UI templates only. op=list is read-only; op=apply builds a reviewable loader project; op=surprise picks one deterministically from the project name.',
+    args: [
+      { name: 'op', type: 'list|apply|surprise', required: false, description: 'Defaults to apply when a style is named, otherwise list.' },
+      { name: 'style', type: 'string', required: false, description: 'Style id or name, e.g. aurora-orbit or Aurora Orbit.' },
+      { name: 'title', type: 'string', required: false, description: 'Loader title; defaults to the project name.' },
+      { name: 'percent', type: 'number', required: false, description: 'Progress shown on the loader, 0-100. Defaults to 68.' },
+    ],
+  },
+  {
     name: 'batch',
     description: 'Run several local tools in one reviewable plan, in order. Use for compound requests like "add a slider and a toast button". Steps share one project; "$last" refers to the widget added by the previous step.',
     args: [
@@ -194,8 +205,9 @@ export function toolCatalogText() {
     'Wicked can run deterministic local tools on this project:',
     ...lines,
     '- doctor.fix(): ' + AI_TOOL_WORKFLOWS[0].description,
-    'Slash shortcuts: /doctor /fix /validate /bulk <op> /kit <id> /widget <type>',
+    'Slash shortcuts: /doctor /fix /validate /bulk <op> /kit <id> /widget <type> /loader <style>',
     '/menu <preset> /edit <op> /usage <widget> /snippet <op> /page <op> /theme <preset> /action <widget> <type> /code <op>.',
+    'Loader styles are visual loading screens only: "make an aurora orbit loader", "list loader styles", "surprise loader style", or /loader terminal-boot.',
     'usage/snippet support cpp, csharp, rust, javascript, typescript, python and go.',
     '/menu builds GUI, DUI, IMGUI, NUI and UI layouts; "nui" is the glass/web preset.',
     'Separate several',
@@ -1386,6 +1398,36 @@ function stepWidgetIds(result) {
   return [];
 }
 
+function toolLoaderStyle(project, args = {}) {
+  const op = String(args.op || (args.style ? 'apply' : 'list')).toLowerCase();
+  if (op === 'list') {
+    const styles = loaderStyleInfo();
+    return {
+      ok: true, tool: 'loaderStyle', styles,
+      summary: 'Loader styles (' + styles.length + '): ' + styles.map((x) => x.name + ' (' + x.id + ')').join(', ') + '.',
+    };
+  }
+  if (!['apply', 'surprise'].includes(op)) {
+    return { ok: false, tool: 'loaderStyle', error: 'unknown_op', summary: 'Loader style op must be list, apply or surprise.' };
+  }
+  const style = op === 'surprise'
+    ? pickLoaderStyle(args.seed || args.title || project.name || 'wicked')
+    : findLoaderStyle(args.style || args.id || args.name);
+  if (!style) {
+    return {
+      ok: false, tool: 'loaderStyle', error: 'unknown_style',
+      summary: 'Unknown loader style "' + String(args.style || '') + '". Try: ' + LOADER_STYLES.map((x) => x.id).join(', ') + '.',
+    };
+  }
+  const next = cloneProject(project);
+  applyLoaderStyle(next, style, { title: args.title || project.name || style.name, percent: args.percent });
+  return {
+    ok: true, tool: 'loaderStyle', project: next,
+    stats: { style: style.id, layout: style.layout, widgets: next.pages[0].widgets.length },
+    summary: 'Built the ' + style.name + ' loader style (' + next.pages[0].widgets.length + ' widgets). Review, then Apply or Discard.',
+  };
+}
+
 function workflowBatch(project, args = {}) {
   const calls = (Array.isArray(args.calls) ? args.calls : []).slice(0, 12);
   if (!calls.length) return { ok: false, tool: 'batch', error: 'empty_plan', summary: 'The plan has no steps.' };
@@ -1440,6 +1482,7 @@ const TOOL_FNS = {
   widget: toolWidget,
   usage: toolUsage,
   snippet: toolSnippet,
+  loaderStyle: toolLoaderStyle,
   batch: workflowBatch,
 };
 
@@ -1573,6 +1616,8 @@ const SLASH_SPECS = {
   remove: { tool: 'widget', fixed: { op: 'remove' }, bare: 'widget' },
   move: { tool: 'widget', fixed: { op: 'move' }, bare: 'widget' },
   resize: { tool: 'widget', fixed: { op: 'resize' }, bare: 'widget' },
+  loader: { tool: 'loaderStyle', first: 'style' },
+  loaders: { tool: 'loaderStyle', fixed: { op: 'list' } },
 };
 
 function slashKeyValue(text) {
@@ -1677,6 +1722,19 @@ function detectToolRequestInner(text, project) {
   }
   if (/\b(validate|schema check|structure check)\b/i.test(request)) return { tool: 'validate', args: {} };
   if (/\b(audit|project doctor|doctor|find (problems|issues)|check (my |the )?(project|menu|layout))\b/i.test(request)) return { tool: 'doctor', args: {} };
+
+  if (/\b(list|show|what)\b/i.test(request) && /\bloader (styles?|templates?)\b/i.test(request)) {
+    return { tool: 'loaderStyle', args: { op: 'list' } };
+  }
+  if (/\b(surprise|random|pick)\b/i.test(request) && /\bloader\b/i.test(request)) {
+    return { tool: 'loaderStyle', args: { op: 'surprise' } };
+  }
+  const loaderStyleHit = LOADER_STYLES.find((style) =>
+    request.toLowerCase().includes(style.id) || request.toLowerCase().includes(style.name.toLowerCase()));
+  if (loaderStyleHit && /\b(loader|loading|splash)\b/i.test(request)) {
+    const title = labelAfter(request, /\b(?:called|named|titled)\s+["'`]?([^"'`\n.!?]+)["'`]?/i);
+    return { tool: 'loaderStyle', args: { op: 'apply', style: loaderStyleHit.id, ...(title ? { title: title.trim() } : {}) } };
+  }
 
   if (/\b(apply|use|load|build|start from|make me)\b/i.test(request) && /\b(kit|premade|template)\b/i.test(request)) {
     const kitId = matchId(request, UI_KIT_IDS.map((id) => ({ id, name: (listKits().find((k) => k.id === id) || {}).name })));
