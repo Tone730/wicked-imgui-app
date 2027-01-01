@@ -6,6 +6,17 @@ newest `## [<version>]` section below. Every `- [Tag] text` bullet becomes one
 When a section for the version being published does not exist, the pipeline keeps
 the existing `changes` array unchanged.
 
+## [2.13.0] - 2027-01-01
+
+- [Templates] Twelve more loader styles (Violet Split, Emerald Sidebar, Solar Hero, Compact Pill, Crimson Split, Ocean Sidebar, Magenta Hero, Mint Compact, Graphite Orbit, Amber Terminal, Rose Steps, Arctic Wave) with four new layouts (split/sidebar/hero/compact) plus version/footer text and custom Cancel/Retry labels. 32 loader styles, 197 templates total (34 window + 163 loader).
+- [Templates] Ten login-loader styles and multi-page flows (login → product selection → launch/progress → home, welcome and key variants) with redirect/navigation buttons and validated https link buttons. UI templates only — credentials are never stored or sent.
+- [Templates] Eight single-player trainer presets (story, sandbox, photo, accessibility, practice, retro, cozy, own-game mod menu) with Trainer/Hotkeys/Profiles pages. UI/config state only, clearly labeled single-player.
+- [Templates] Redeem-key, key-status/expiry/device-limit, HWID reset-request and license-admin pages for your own software licensing. Keys/HWIDs shown masked, seller keys stay in host .env, resets audited.
+- [Local AI] Six new offline tools (22 total, AI_TOOLS_VERSION 10): loginFlow, redirect (audit/add/nav), trainerPreset, licensing, plugins and assistant (talk/plan/create/edit/explain/buildCheck/fix, multi-turn context, review/undo-safe, no silent fallback). Try /login flow, /trainer trainer-story, /redeem, /redirect audit, /tidy.
+- [Plugins] Declarative plugin manifests (templates/themes/presets/chips) install disabled until explicitly enabled; no code execution. Keyless API URL builders: DiceBear, Lorem Picsum, Placehold.co, UI Avatars (no signup/key, offline tools never fetch).
+- [Editor] bulkEdit snap/tidy/overlaps builder tools; export check now flags unsafe links and dangling redirects.
+- [Quality] Regression 1075 checks, AI local tools 116, AI contract 104, full QA 9 gates 0 failed. Downloadable portable ZIP is still 2.11.6 until the Windows package is built/hashed and assets attached.
+
 ## [2.12.0] - 2027-01-01
 
 - [Templates] Twenty new visual loader styles: Aurora Orbit, Terminal Boot, Waveform Pulse, Skeleton Pulse, Checklist Steps, Cinematic Bars, Pixel Quest, Liquid Fill, Starfield Drift, Blueprint Grid, Sunset Wave, Mono Ring, Neon Tunnel, Forest Mist, Candy Pop, Carbon Steel, Hologram Deck, Royal Gold, Ice Crystal and Lava Flow. Loading-screen UI only, fully editable and exportable, with custom title/tagline/status/colours and show/hide actions.

@@ -4,6 +4,10 @@
 // produces interface code, never game/cheat functionality.
 import { WIDGET_TYPES, EFFECTS, LANGUAGES, CPP_BACKENDS, createProject, createWidget } from './model.js';
 import { LOADER_STYLES } from './loaderStyles.js';
+import { LOGIN_STYLES, FLOW_KINDS, auditRedirects } from './loginFlows.js';
+import { TRAINER_PRESETS } from './trainerPresets.js';
+import { LICENSING_PAGES } from './licensing.js';
+import { KEYLESS_APIS, PLUGIN_PERMISSIONS } from './plugins.js';
 
 export const SHORTCUTS = [
   { keys: 'F6', action: 'Test the window inside Wicked-Builder' },
@@ -26,6 +30,15 @@ export function capabilityReport() {
     backgroundCount: EFFECTS.filter((e) => e !== 'none').length,
     loaderStyles: LOADER_STYLES.map((s) => s.id),
     loaderStyleCount: LOADER_STYLES.length,
+    loginStyles: LOGIN_STYLES.map((s) => s.id),
+    loginStyleCount: LOGIN_STYLES.length,
+    loginFlows: [...FLOW_KINDS],
+    trainerPresets: TRAINER_PRESETS.map((t) => t.id),
+    trainerPresetCount: TRAINER_PRESETS.length,
+    trainerSinglePlayerOnly: true,
+    licensingPages: LICENSING_PAGES.map((entry) => entry.id),
+    plugins: { declarativeOnly: true, installDisabledByDefault: true, permissions: [...PLUGIN_PERMISSIONS] },
+    keylessApis: KEYLESS_APIS.map((a) => a.id),
     customWidgets: true,
     aiFromDrawing: true,
     communityBundles: true,
@@ -39,7 +52,7 @@ export function capabilitySummary() {
   return [
     'Languages: ' + r.languages.map((l) => l.label).join(', ') + '.',
     'C++ backends: ' + r.backends.map((b) => b.label).join(', ') + '.',
-    r.widgetCount + ' widgets (incl. custom code widgets), ' + r.backgroundCount + ' animated backgrounds, ' + r.loaderStyleCount + ' loader styles.',
+    r.widgetCount + ' widgets (incl. custom code widgets), ' + r.backgroundCount + ' animated backgrounds, ' + r.loaderStyleCount + ' loader styles, ' + r.loginStyleCount + ' login styles + multi-page flows, ' + r.trainerPresetCount + ' single-player trainer presets, redeem/HWID licensing pages, declarative plugins and keyless APIs.',
     'AI from a drawing/sketch description, community project bundles (share/import), F6 test, F5 build & run.',
     'Export is UI code only.',
   ].join(' ');
@@ -67,6 +80,11 @@ export function exportReadiness(project) {
     }
   }
   if (!widgets) warnings.push('Project has no widgets yet.');
+  const redirects = auditRedirects(project);
+  for (const problem of redirects.problems) {
+    if (problem.kind === 'unsafe_url') errors.push(problem.message);
+    else warnings.push(problem.message);
+  }
   if (nonUi.size) {
     warnings.push('Not UI-only: actions reach outside the interface (' + [...nonUi].join(', ') + '). Remove them for a pure UI export.');
   }

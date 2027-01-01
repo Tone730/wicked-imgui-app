@@ -968,17 +968,18 @@ check('expanded font list + text styles are available', () => {
 });
 
 // ---- AI local tools: offline registry + plan/act/verify loop ----------------
-check('AI local tools: catalog exposes sixteen tools + workflow', () => {
+check('AI local tools: catalog exposes twenty-two tools + workflow', () => {
   const names = aiTools.AI_TOOLS.map(t => t.name);
   return JSON.stringify(names) === JSON.stringify([
     'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
-    'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'batch',
+    'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'loginFlow', 'redirect',
+    'trainerPreset', 'licensing', 'plugins', 'assistant', 'batch',
   ])
     && aiTools.AI_TOOL_WORKFLOWS.some(w => w.name === 'doctor.fix')
     && aiTools.toolCatalogText().includes('LOCAL TOOLS');
 });
-check('loader styles: twenty visual templates build in bounds', () => {
-  const ids = ['aurora-orbit','terminal-boot','waveform-pulse','skeleton-pulse','checklist-steps','cinematic-bars','pixel-quest','liquid-fill','starfield-drift','blueprint-grid','sunset-wave','mono-ring','neon-tunnel','forest-mist','candy-pop','carbon-steel','hologram-deck','royal-gold','ice-crystal','lava-flow'];
+check('loader styles: thirty-two visual templates build in bounds', () => {
+  const ids = ['aurora-orbit','terminal-boot','waveform-pulse','skeleton-pulse','checklist-steps','cinematic-bars','pixel-quest','liquid-fill','starfield-drift','blueprint-grid','sunset-wave','mono-ring','neon-tunnel','forest-mist','candy-pop','carbon-steel','hologram-deck','royal-gold','ice-crystal','lava-flow','violet-split','emerald-sidebar','solar-hero','compact-pill','crimson-split','ocean-sidebar','magenta-hero','mint-compact','graphite-orbit','amber-terminal','rose-steps','arctic-wave'];
   return ids.every((id) => {
     const p = templatesMod.buildFromTemplate({ name: 'Loader', type: 'loader', language: 'cpp', backend: 'dx11', template: id });
     const ws = p.pages[0].widgets;
@@ -991,9 +992,29 @@ check('AI local tools: loaderStyle list/apply/slash routes', () => {
   const p = model.createProject({ name: 'Loader AI' });
   const list = aiTools.runAiTool(p, { tool: 'loaderStyle', args: { op: 'list' } });
   const applied = aiTools.runAiTool(p, aiTools.detectToolRequest('make an aurora orbit loader', p));
-  return list.styles.length === 20 && !list.project && applied.ok
+  return list.styles.length === 32 && !list.project && applied.ok
     && applied.project.type === 'loader' && !!applied.diff
     && aiTools.parseSlashCommand('/loader mono-ring').tool === 'loaderStyle';
+});
+check('v2.13 templates: login/trainer/licensing build in bounds, unique ids', () => {
+  const ids = ['login-aurora','login-split-violet','login-key-gold','login-terminal','login-glass','login-neon','login-mono','login-forest','login-candy','login-ice','login-flow','trainer-story','trainer-sandbox','trainer-photo','trainer-accessibility','trainer-practice','trainer-retro','trainer-cozy','trainer-modmenu','redeem-key-flow','key-status','hwid-reset','license-admin'];
+  return ids.every((id) => {
+    const p = templatesMod.buildFromTemplate({ name: 'Wickz', type: 'loader', language: 'cpp', backend: 'dx11', template: id });
+    const ws = p.pages.flatMap((pg) => pg.widgets);
+    return p.pages.length >= 1 && new Set(ws.map((w) => w.id)).size === ws.length
+      && ws.every((w) => w.x >= 0 && w.y >= 0 && w.x + w.w <= p.window.width && w.y + w.h <= p.window.height)
+      && doctor.checkProject(p).filter((f) => f.severity === 'error').length === 0;
+  }) && templatesMod.TEMPLATES.window.length === 34 && templatesMod.TEMPLATES.loader.length === 163;
+});
+check('v2.13 AI: assistant create→edit→buildCheck, plugins disabled, licensing masked', () => {
+  const p = model.createProject({ name: 'Wickz' });
+  const created = aiTools.runAiTool(p, { tool: 'assistant', args: { op: 'create', description: 'a login flow with product selection', title: 'Wickz' } });
+  const edited = aiTools.runAiTool(created.project, { tool: 'assistant', args: { op: 'edit', instruction: 'add a save button' } });
+  const check2 = aiTools.runAiTool(edited.project, { tool: 'assistant', args: { op: 'buildCheck' } });
+  const plugin = aiTools.runAiTool(p, { tool: 'plugins', args: { op: 'install', manifest: { kind: 'wicked-plugin', id: 'wicked-themes', name: 'Themes', version: '1.0.0', permissions: ['themes'], contributes: { themes: [{ id: 'neon-one', accent: '#00E0B8' }] } } } });
+  const lic = aiTools.runAiTool(p, { tool: 'licensing', args: { op: 'checkKey', key: 'WICK-1234-5678-7300' } });
+  return created.ok && edited.ok && check2.ok && plugin.project.plugins[0].enabled === false
+    && lic.masked === 'WICK-••••-••••-7300' && aiTools.AI_TOOLS_VERSION === 10;
 });
 check('AI local tools: doctor reports duplicate ids read-only', () => {
   const p = model.createProject({ name: 'T' });

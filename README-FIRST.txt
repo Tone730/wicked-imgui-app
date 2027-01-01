@@ -1,5 +1,5 @@
 ==========================================================
- WICKED-BUILDER v2.12.0  —  READ ME FIRST
+ WICKED-BUILDER v2.13.0  —  READ ME FIRST
 ==========================================================
 
 WHAT THIS IS
@@ -15,6 +15,21 @@ HOW TO RUN
 3. Double-click  Wicked-Builder.exe.
    - No install, no account, no internet required.
    - If SmartScreen asks, choose "More info" -> "Run anyway".
+
+WHATS NEW IN 2.13.0
+-------------------
+- 32 loader styles, 10 login styles + multi-page login flows
+  (login -> products -> launch -> home) with redirect buttons,
+  8 single-player trainer presets, and redeem-key / key-status /
+  HWID-reset / license-admin pages. 197 templates total.
+- The offline AI bot can talk, plan, create, edit, explain and
+  build-check: try "make a login flow with products",
+  /trainer trainer-story, /redeem, /redirect audit, /tidy.
+- Declarative plugins (install disabled, never run code) and
+  keyless avatar/photo/placeholder URL builders.
+- Login/redeem pages are UI templates only: nothing stores or
+  sends credentials or keys. Downloadable ZIP is still 2.11.6
+  until the Windows package is built and published.
 
 WHATS NEW IN 2.12.0
 -------------------

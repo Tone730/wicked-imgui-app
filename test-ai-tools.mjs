@@ -33,9 +33,10 @@ function projectWith(widgets, extra = {}) {
 }
 
 // ---- 1. catalog ------------------------------------------------------------
-ok('catalog exposes sixteen local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
+ok('catalog exposes twenty-two local tools', () => assert.deepEqual(tools.AI_TOOLS.map((t) => t.name), [
   'doctor', 'validate', 'bulkEdit', 'applyKit', 'addWidget', 'page', 'theme', 'action', 'code',
-  'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'batch',
+  'menu', 'widget', 'usage', 'snippet', 'loaderStyle', 'capabilities', 'loginFlow', 'redirect',
+  'trainerPreset', 'licensing', 'plugins', 'assistant', 'batch',
 ]));
 ok('catalog exposes doctor.fix workflow', () => assert.equal(tools.AI_TOOL_WORKFLOWS[0].name, 'doctor.fix'));
 ok('prompt lists every tool', () => {
@@ -656,10 +657,10 @@ ok('batch threads one project and fails cleanly on a bad step', () => {
 });
 
 // ---- 11b. loader styles (visual loading screens only) ----------------------
-ok('loaderStyle lists twenty styles read-only', () => {
+ok('loaderStyle lists thirty-two styles read-only', () => {
   const r = tools.runAiTool(projectWith([]), { tool: 'loaderStyle', args: { op: 'list' } });
   assert.equal(r.ok, true);
-  assert.equal(r.styles.length, 20);
+  assert.equal(r.styles.length, 32);
   assert.equal(r.project, undefined);
   assert.ok(r.summary.includes('Aurora Orbit'));
 });
@@ -730,6 +731,136 @@ ok('capabilities report/exportCheck/share/import/drawing', () => {
   assert.equal(draw.stats.controls, 2);
   assert.deepEqual(tools.parseSlashCommand('/caps'), { tool: 'capabilities', args: { op: 'report' } });
   assert.equal(tools.detectToolRequest('what can wicked do', p).tool, 'capabilities');
+});
+
+// ---- 11c. v2.13: login flows, redirects, trainer, licensing, plugins, assistant
+ok('loginFlow lists ten styles + flows, apply is UI-only', () => {
+  const before = projectWith([]);
+  const list = tools.runAiTool(before, { tool: 'loginFlow', args: { op: 'list' } });
+  assert.equal(list.styles.length, 10);
+  assert.ok(list.flows.includes('login-products-launch'));
+  const r = tools.runAiTool(before, { tool: 'loginFlow', args: { style: 'login-neon', title: 'Wickz' } });
+  assert.equal(r.ok, true);
+  const widgets = r.project.pages[0].widgets;
+  assert.ok(widgets.some((w) => w.type === 'password'));
+  assert.ok(!widgets.some((w) => (w.actions || []).some((a) => a.type === 'login' || a.type === 'keyLogin')),
+    'login template must not embed credential-checking actions');
+  assert.equal(before.pages[0].widgets.length, 0);
+});
+ok('loginFlow flow builds login→products→launch→home with clean redirects', () => {
+  const r = tools.runAiTool(projectWith([]), { tool: 'loginFlow',
+    args: { op: 'flow', style: 'login-aurora', products: ['Starter', 'Pro'], helpUrl: 'https://example.com/help' } });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.project.pages.map((p) => p.id), ['login', 'products', 'launch', 'home']);
+  assert.equal(r.project.startPage, 'login');
+  const audit = tools.runAiTool(r.project, { tool: 'redirect', args: { op: 'audit' } });
+  assert.equal(audit.ok, true, audit.summary);
+  assert.equal(tools.detectToolRequest('make a login flow with products', projectWith([])).tool, 'loginFlow');
+  assert.equal(tools.parseSlashCommand('/login flow').args.style, 'flow');
+});
+ok('redirect add validates pages and https URLs', () => {
+  const flow = tools.runAiTool(projectWith([]), { tool: 'loginFlow', args: { op: 'flow' } }).project;
+  const good = tools.runAiTool(flow, { tool: 'redirect', args: { op: 'add', label: 'Docs', page: 'home', url: 'https://example.com/docs' } });
+  assert.equal(good.ok, true);
+  const badUrl = tools.runAiTool(flow, { tool: 'redirect', args: { op: 'add', label: 'X', url: 'javascript:alert(1)' } });
+  assert.equal(badUrl.ok, false);
+  const badPage = tools.runAiTool(flow, { tool: 'redirect', args: { op: 'add', label: 'X', to: 'nope' } });
+  assert.equal(badPage.ok, false);
+  const nav = tools.runAiTool(projectWith([]), { tool: 'redirect', args: { op: 'nav' } });
+  assert.equal(nav.ok, false);
+});
+ok('trainerPreset is single-player UI only', () => {
+  const list = tools.runAiTool(projectWith([]), { tool: 'trainerPreset', args: { op: 'list' } });
+  assert.equal(list.presets.length, 8);
+  assert.ok(list.presets.every((p) => p.singlePlayerOnly));
+  const r = tools.runAiTool(projectWith([]), { tool: 'trainerPreset', args: { preset: 'trainer-story', title: 'Wickz' } });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.project.pages.map((p) => p.id), ['trainer', 'hotkeys', 'profiles']);
+  const text = JSON.stringify(r.project);
+  assert.ok(text.includes('Single-player UI only'));
+  assert.ok(!/inject|memory edit|anti-cheat bypass/i.test(text.replace('No online use', '')));
+  assert.equal(tools.detectToolRequest('make a story mode trainer', projectWith([])).tool, 'trainerPreset');
+  assert.equal(tools.detectToolRequest('create an IMGUI trainer menu', projectWith([])).tool, 'menu');
+});
+ok('licensing flow masks keys/HWID and keeps secrets out', () => {
+  const r = tools.runAiTool(projectWith([]), { tool: 'licensing', args: { op: 'flow', title: 'Wickz', supportUrl: 'https://example.com/support' } });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.project.pages.map((p) => p.id), ['redeem', 'status', 'device', 'admin']);
+  assert.ok(JSON.stringify(r.project).includes('WICK-••••-••••-7300'));
+  const env = tools.runAiTool(projectWith([]), { tool: 'licensing', args: { op: 'env' } });
+  assert.ok(env.text.includes('LICENSE_SELLER_KEY='));
+  assert.ok(!/LICENSE_SELLER_KEY=\S/.test(env.text));
+  const check = tools.runAiTool(projectWith([]), { tool: 'licensing', args: { op: 'checkKey', key: 'WICK-1234-5678-7300' } });
+  assert.equal(check.ok, true);
+  assert.equal(check.masked, 'WICK-••••-••••-7300');
+  assert.equal(tools.detectToolRequest('add redeem key pages', projectWith([])).tool, 'licensing');
+});
+ok('plugins are declarative, disabled by default, keyless APIs build URLs', () => {
+  const manifest = { kind: 'wicked-plugin', id: 'wicked-themes', name: 'Wicked Themes', version: '1.0.0',
+    permissions: ['themes'], contributes: { themes: [{ id: 'wicked-neon', accent: '#00E0B8' }] } };
+  const installed = tools.runAiTool(projectWith([]), { tool: 'plugins', args: { op: 'install', manifest } });
+  assert.equal(installed.ok, true);
+  assert.equal(installed.project.plugins[0].enabled, false);
+  const listed = tools.runAiTool(installed.project, { tool: 'plugins', args: { op: 'list' } });
+  assert.equal(listed.contributions.themes.length, 0, 'disabled plugin contributes nothing');
+  const enabled = tools.runAiTool(installed.project, { tool: 'plugins', args: { op: 'enable', id: 'wicked-themes' } });
+  const listed2 = tools.runAiTool(enabled.project, { tool: 'plugins', args: { op: 'list' } });
+  assert.equal(listed2.contributions.themes.length, 1);
+  const evil = tools.runAiTool(projectWith([]), { tool: 'plugins',
+    args: { op: 'install', manifest: { ...manifest, id: 'evil-one', script: 'alert(1)' } } });
+  assert.equal(evil.ok, false);
+  const apis = tools.runAiTool(projectWith([]), { tool: 'plugins', args: { op: 'apis' } });
+  assert.equal(apis.apis.length, 4);
+  assert.ok(apis.apis.every((a) => a.keyless));
+  const url = tools.runAiTool(projectWith([]), { tool: 'plugins', args: { op: 'url', api: 'dicebear', seed: 'john' } });
+  assert.ok(url.url.startsWith('https://api.dicebear.com/'));
+});
+ok('assistant talks, plans, creates, edits, explains, build-checks end to end', () => {
+  const before = projectWith([]);
+  const talk = tools.runAiTool(before, { tool: 'assistant', args: { op: 'talk', message: 'make a login flow' } });
+  assert.equal(talk.ok, true);
+  assert.equal(talk.offline, true);
+  assert.ok(talk.context.history.length >= 2);
+  const plan = tools.runAiTool(before, { tool: 'assistant', args: { op: 'plan', description: 'login flow with products', context: talk.context } });
+  assert.ok(plan.steps.length >= 4);
+  const created = tools.runAiTool(before, { tool: 'assistant', args: { op: 'create', description: 'a login flow with product selection', title: 'Wickz' } });
+  assert.equal(created.ok, true);
+  assert.deepEqual(created.project.pages.map((p) => p.id), ['login', 'products', 'launch', 'home']);
+  const edited = tools.runAiTool(created.project, { tool: 'assistant', args: { op: 'edit', instruction: 'add a save button' } });
+  assert.equal(edited.ok, true);
+  assert.ok(edited.diff.count >= 1);
+  const explained = tools.runAiTool(edited.project, { tool: 'assistant', args: { op: 'explain' } });
+  assert.ok(explained.summary.includes('login'));
+  const check = tools.runAiTool(edited.project, { tool: 'assistant', args: { op: 'buildCheck' } });
+  assert.equal(check.ok, true, check.summary);
+  const unclear = tools.runAiTool(before, { tool: 'assistant', args: { op: 'create', description: 'something vague and unspecified' } });
+  assert.equal(unclear.ok, false, 'no silent fallback');
+  const unclearEdit = tools.runAiTool(before, { tool: 'assistant', args: { op: 'edit', instruction: 'do the thing please' } });
+  assert.equal(unclearEdit.ok, false);
+});
+ok('bulkEdit snap/tidy/overlaps builder tools', () => {
+  const p = projectWith([
+    model.createWidget('button', 'btn_a', 13, 11, { w: 101, h: 41 }),
+    model.createWidget('button', 'btn_b', 20, 20, { w: 100, h: 40 }),
+  ]);
+  const overlaps = tools.runAiTool(p, { tool: 'bulkEdit', args: { op: 'overlaps' } });
+  assert.equal(overlaps.stats.overlaps, 1);
+  const tidied = tools.runAiTool(p, { tool: 'bulkEdit', args: { op: 'tidy' } });
+  assert.equal(tidied.ok, true);
+  const after = tools.runAiTool(tidied.project, { tool: 'bulkEdit', args: { op: 'overlaps' } });
+  assert.equal(after.stats.overlaps, 0);
+  const snapped = tools.runAiTool(p, { tool: 'bulkEdit', args: { op: 'snap' } });
+  assert.equal(snapped.project.pages[0].widgets[0].x % 8, 0);
+});
+ok('loaderStyle new layouts + footer/version options', () => {
+  for (const style of ['violet-split', 'emerald-sidebar', 'solar-hero', 'compact-pill']) {
+    const r = tools.runAiTool(projectWith([]), { tool: 'loaderStyle',
+      args: { style, title: 'Wickz', versionText: 'v2.13.0', footerText: 'Wicked' } });
+    assert.equal(r.ok, true, style);
+    const ws = r.project.pages[0].widgets;
+    assert.ok(ws.every((w) => w.x >= 0 && w.y >= 0 && w.x + w.w <= 760 && w.y + w.h <= 480), style + ' in bounds');
+    assert.ok(ws.some((w) => w.text === 'v2.13.0'), style + ' version label');
+  }
 });
 
 // ---- 12. dispatcher safety -------------------------------------------------

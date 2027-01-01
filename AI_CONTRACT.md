@@ -64,11 +64,20 @@ project code from it. Never duplicate kit/palette data into `ai.cjs` or `aiTools
    loading-screen styles from `loaderStyles.js`; UI templates only) and
    `capabilities` (report/exportCheck/share/importBundle/drawing from
    `capabilities.js` + `projectBundle.js`; UI-only export audit, community
-   bundles, build-from-drawing). The
+   bundles, build-from-drawing), `loginFlow` (10 login styles + multi-page
+   flows from `loginFlows.js`; UI only, credentials never stored/sent),
+   `redirect` (goto/https button audit/add/nav), `trainerPreset` (8
+   single-player UI presets from `trainerPresets.js`), `licensing`
+   (redeem/status/HWID/admin pages + masked helpers from `licensing.js`;
+   secrets host .env only), `plugins` (declarative manifests, disabled by
+   default, never code; keyless API URL builders from `plugins.js`) and
+   `assistant` (talk/plan/create/edit/explain/buildCheck/fix, multi-turn
+   context, review/undo-safe, honest offline labeling; provider chat uses
+   the user's own key/host-held secrets). The
    `batch` tool runs up to 12 local tools in order against one threaded project;
    `$last`, `$lastWidget`, `it` and `$lastPage` resolve to ids found by earlier steps.
    Slash shortcuts (`/doctor`, `/fix`, `/validate`, `/bulk`, `/kit`, `/widget`,
-   `/menu`, `/edit`, `/usage`, `/snippet`, `/page`, `/theme`, `/action`, `/code`, `/loader`, `/caps`, `/share`, `/export-check`) map to the
+   `/menu`, `/edit`, `/usage`, `/snippet`, `/page`, `/theme`, `/action`, `/code`, `/loader`, `/caps`, `/share`, `/export-check`, `/login`, `/flow`, `/redirect`, `/trainer`, `/redeem`, `/plugins`, `/apis`, `/assistant`, `/tidy`, `/snap`) map to the
    same tools; separate several with `;` or `|` for a plan. Natural compound
    requests using "then" or "a … and a …" also build a `batch` plan.
    The composite `doctor.fix` is a **plan → act → verify** loop: doctor → targeted
@@ -126,7 +135,7 @@ project code from it. Never duplicate kit/palette data into `ai.cjs` or `aiTools
   `parseToolCall`, `runAiTool`, `doctor.fix`, `bulkEdit`, `applyKit`,
   `addWidget`, `page`, `theme`, `action`, `code`, `widget`, `usage`, `snippet`, `batch`,
   `withMarkers`, `cleanCodeSnippet`, `diffProjects`, `formatToolDiff`,
-  `parseSlashCommand`, `detectToolPlan`, `loaderStyle`, `capabilities`, `AI_TOOLS_VERSION = 9`
+  `parseSlashCommand`, `detectToolPlan`, `loaderStyle`, `capabilities`, `AI_TOOLS_VERSION = 10`, `loginFlow`, `redirect`, `trainerPreset`, `licensing`, `plugins`, `assistant`
 
 `app/src/renderer/js/editor/ai.js` (minified — structural needles only):
 - `toolCatalogText`, `detectToolRequest`, `parseToolCall`, `runAiTool`,
